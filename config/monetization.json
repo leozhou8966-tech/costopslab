@@ -57,7 +57,7 @@
         "workflows/03-uptime-and-revenue-anomaly-sentinel.json",
         "README.md"
       ],
-      "checkoutUrl": "",
+      "checkoutUrl": "https://www.creem.io/product/prod_60JzN8RjOXEPb1nP36zCey",
       "fallbackCheckoutUrl": "",
       "releaseFile": "n8n-production-starter-pack.zip"
     },
@@ -80,7 +80,7 @@
         "wrangler.toml",
         "README.md"
       ],
-      "checkoutUrl": "",
+      "checkoutUrl": "https://www.creem.io/product/prod_3tTQIWfu4AKxFI48AvY6ps",
       "fallbackCheckoutUrl": "",
       "releaseFile": "ai-cost-guard-kit.zip"
     },
@@ -104,7 +104,7 @@
         "03-webhook-fulfillment-worker/ (fulfillment-worker.js, wrangler.toml)",
         "04-anomaly-sentinel/ (sentinel.mjs)"
       ],
-      "checkoutUrl": "",
+      "checkoutUrl": "https://www.creem.io/product/prod_5W8e8kdc0s524trKShBfsp",
       "fallbackCheckoutUrl": "",
       "releaseFile": "solo-ops-automation-bundle.zip"
     }
