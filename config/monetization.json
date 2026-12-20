@@ -40,12 +40,12 @@
       "priceUsd": 29,
       "compareAtUsd": 59,
       "badge": "Best Seller",
-      "summary": "Migrate off $150+/mo Zapier/Make bills in 20 minutes. Includes hardened Docker Compose, Caddy auto-HTTPS, encrypted daily backup scripts, and 3 production-ready n8n workflow JSONs.",
+      "summary": "Move high-volume workflows off $150+/mo Zapier or Make plans onto your own VPS. Includes Docker Compose with Postgres 16, Caddy auto-HTTPS, daily backup cron script, and 3 importable n8n workflow JSONs.",
       "highlights": [
-        "Hardened Docker Compose + PostgreSQL 16 + Caddy Auto-SSL",
-        "Automated daily gzipped backup & 14-day retention script",
-        "3 clean, importable n8n JSON workflows (Webhook Fulfillment, AI Cost Guard, Anomaly Sentinel)",
-        "Zero-fluff 15-minute deployment & troubleshooting playbook"
+        "Docker Compose stack with n8n + PostgreSQL 16 + Caddy automatic TLS",
+        "Automated daily gzipped Postgres backup script with 14-day retention",
+        "3 importable n8n JSON workflows (Webhook Fulfillment, AI Cost Guard, Health Sentinel)",
+        "Plain step-by-step README covering DNS, firewall, and upgrades"
       ],
       "includedFiles": [
         "docker-compose.yml",
@@ -92,8 +92,8 @@
       "name": "Complete Solo-Ops Automation Bundle (All Packs + Worker)",
       "priceUsd": 49,
       "compareAtUsd": 98,
-      "badge": "Best Value",
-      "summary": "Everything you need to run a 24/7 zero-intervention digital product & SaaS backend: both starter kits plus the Creem/Lemon Squeezy Webhook Fulfillment Worker & Anomaly Sentinel.",
+      "badge": "Best Value — Save 50%",
+      "summary": "Both starter kits plus the Creem/Lemon Squeezy HMAC webhook fulfillment worker and silent uptime sentinel used to run CostOpsLab itself.",
       "highlights": [
         "Includes Self-Hosted n8n Production Starter Pack ($29 value)",
         "Includes AI API Cost Guard & Router Kit ($19 value)",

@@ -155,29 +155,50 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
     ) ||
     flagshipModels.find((m) => m.provider !== defaultA.provider) ||
     catalog.models[1];
+  const budgetPick =
+    catalog.models
+      .filter((m) => !m.isFree && !m.id.includes(':') && m.blendedPer1M > 0.03 && m.blendedPer1M < 0.6)
+      .sort((a, b) => (b.created || 0) - (a.created || 0))[0] || defaultB;
+  const deepseekPick =
+    catalog.models.find((m) => m.provider === 'deepseek' && !m.isFree && !m.id.includes(':')) || budgetPick;
+  const geminiPick =
+    catalog.models.find((m) => m.provider === 'google' && !m.isFree && !m.id.includes(':')) || defaultB;
+
   const sampleUsage = { requestsPerDay: 2000, inputTokens: 1200, outputTokens: 450, cacheHitRate: 0.25 };
   const costA = calculateLlmMonthlyCost(defaultA, sampleUsage);
   const costB = calculateLlmMonthlyCost(defaultB, sampleUsage);
+  const maxCost = Math.max(costA.monthlyUsd, costB.monthlyUsd, 1);
 
   const bodyHtml = `
     <section class="hero">
-      <div class="hero-badge">Live Synced Daily • ${catalog.stats.totalModels} LLM Models • ${catalog.stats.totalMcpPackages} MCP Servers</div>
+      <div class="hero-badge">Synced Daily • ${catalog.stats.totalModels} LLM Models • ${catalog.stats.totalMcpPackages} MCP Packages</div>
       <h1>AI API &amp; Workflow Automation Cost Calculator</h1>
-      <p class="lead">Compare live per-token pricing across ${catalog.stats.totalModels} models, benchmark Zapier vs Make vs Self-Hosted n8n bills, and deploy production-ready automation packs in minutes.</p>
+      <p class="lead">Compare live token pricing across ${catalog.stats.totalModels} models (including prompt caching) and benchmark Zapier, Make.com, n8n Cloud, and self-hosted VPS bills. Runs 100% client-side, no login.</p>
     </section>
 
     <section class="card" aria-label="Interactive LLM API Cost Calculator">
-      <div class="flex-row" style="justify-content:space-between;margin-bottom:14px;">
-        <h2 style="margin:0;">Interactive LLM API Cost Calculator</h2>
-        <span class="pill">Includes Prompt Cache Savings</span>
+      <div class="flex-row" style="justify-content:space-between;margin-bottom:12px;">
+        <h2 style="margin:0;">LLM API Monthly Cost Calculator</h2>
+        <span class="pill">Prompt Cache Included</span>
       </div>
+
+      <div class="preset-row" aria-label="Quick presets">
+        <span class="preset-label">Presets:</span>
+        <button type="button" class="preset-btn active" data-preset="flagship">Flagship vs Mid-Tier</button>
+        <button type="button" class="preset-btn" data-preset="deepseek">DeepSeek vs Gemini</button>
+        <button type="button" class="preset-btn" data-preset="support">High-Volume Support (15k/day)</button>
+        <button type="button" class="preset-btn" data-preset="coding">Coding Agent (8k in / 1.5k out)</button>
+      </div>
+
       <div class="controls-grid">
         <label class="field">
           Model A (Primary)
+          <input id="filterA" class="mini-filter" type="search" placeholder="Filter 470 models (e.g. claude, gpt, deepseek)..." aria-label="Filter Model A" />
           <select id="modelA"></select>
         </label>
         <label class="field">
           Model B (Alternative)
+          <input id="filterB" class="mini-filter" type="search" placeholder="Filter 470 models..." aria-label="Filter Model B" />
           <select id="modelB"></select>
         </label>
         <label class="field">
@@ -210,35 +231,66 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
           <div class="stat-sub" id="subB">Annual: ${formatUsd(costB.annualUsd)} • In $${defaultB.promptPer1M}/1M • Out $${defaultB.completionPer1M}/1M</div>
         </div>
         <div class="stat-box highlight-winner">
-          <div class="stat-label">Estimated Annual Savings</div>
+          <div class="stat-label">Estimated Annual Difference</div>
           <div class="stat-value" id="savingsVal">${formatUsd(Math.abs(costA.annualUsd - costB.annualUsd))}/yr</div>
-          <div class="stat-sub" id="savingsSub">Switch &amp; enforce hard spend caps automatically.</div>
+          <div class="stat-sub" id="savingsSub">Based on 30-day billing cycle &amp; cache hit rate.</div>
         </div>
       </div>
 
-      <div class="flex-row mt-2">
-        <a class="btn btn-primary" href="/calculators/automation-cost/">Calculate Zapier vs Make vs n8n Bill →</a>
-        <a class="btn btn-outline" href="/models/">Browse All ${catalog.stats.totalModels} Live Models</a>
-        <a class="btn btn-emerald" href="/packs/#ai-cost-guard-kit">Cap API Bills Automatically ($19 Kit)</a>
+      <div class="cost-bars" aria-label="Visual monthly spend comparison">
+        <div class="cost-bars-head">
+          <span>Monthly Spend Comparison (Visual Scale)</span>
+          <span id="barRatioLabel" class="mono"></span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-name" id="barNameA">${escapeHtml(defaultA.name)}</span>
+          <div class="bar-track"><div class="bar-fill expensive" id="barFillA" style="width:${Math.round((costA.monthlyUsd / maxCost) * 100)}%"></div></div>
+          <span class="bar-val" id="barValA">${formatUsd(costA.monthlyUsd)}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-name" id="barNameB">${escapeHtml(defaultB.name)}</span>
+          <div class="bar-track"><div class="bar-fill winner" id="barFillB" style="width:${Math.max(2, Math.round((costB.monthlyUsd / maxCost) * 100))}%"></div></div>
+          <span class="bar-val winner-txt" id="barValB">${formatUsd(costB.monthlyUsd)}</span>
+        </div>
       </div>
+
+      <div class="calc-toolbar">
+        <div class="flex-row">
+          <button type="button" class="btn btn-outline btn-sm" id="copyShareLlm">Copy Share Link</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvLlm">Export CSV</button>
+          <a class="btn btn-outline btn-sm" href="/models/">All ${catalog.stats.totalModels} Models →</a>
+        </div>
+        <div class="calc-note" id="llmContextTip">
+          Running uncapped API keys? <a href="/packs/#ai-cost-guard-kit">See the $19 Cloudflare Worker daily spend-cap template</a>.
+        </div>
+      </div>
+
+      <details class="formula-box">
+        <summary>Methodology, exact formula &amp; data source</summary>
+        <div class="formula-code">monthlyReqs = requestsPerDay × 30
+inputUsd    = (monthlyReqs × inputTokens / 1e6) × ((1 - cacheRate) × inRate + cacheRate × cacheReadRate)
+outputUsd   = (monthlyReqs × outputTokens / 1e6) × outRate
+monthlyUsd  = inputUsd + outputUsd</div>
+        <p style="margin:6px 0 0;">Rates are synced daily from OpenRouter's public API (automatic fallback to LiteLLM's open pricing JSON). Reflects public list prices; excludes batch API discounts and enterprise commitments. Raw CSV/JSON available on <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">GitHub</a>.</p>
+      </details>
     </section>
 
     <h2>Specialized Cost Calculators &amp; Live Directories</h2>
     <div class="grid-3">
       <div class="card">
-        <span class="pill pill-green">Highest ROI</span>
+        <span class="pill pill-green">Most Popular</span>
         <h3 class="mt-1"><a href="/calculators/automation-cost/">Zapier vs Make vs n8n Calculator</a></h3>
-        <p class="muted" style="font-size:0.9rem;">See how multi-step workflows inflate Zapier/Make bills and calculate exact annual savings from self-hosting n8n on a $6 VPS.</p>
+        <p class="muted" style="font-size:0.88rem;">Model how multi-step workflows scale across Zapier tasks, Make credits, n8n Cloud executions, and a flat $6/mo VPS.</p>
       </div>
       <div class="card">
         <span class="pill">Voice AI</span>
         <h3 class="mt-1"><a href="/calculators/ai-voice-agent-cost/">AI Voice Agent Cost Estimator</a></h3>
-        <p class="muted" style="font-size:0.9rem;">Model end-to-end per-minute costs combining ElevenLabs TTS, speech-to-text, telephony, and live LLM inference rates.</p>
+        <p class="muted" style="font-size:0.88rem;">Break down per-minute voice agent spend across ElevenLabs TTS, STT, SIP telephony, and live LLM inference.</p>
       </div>
       <div class="card">
-        <span class="pill">Auto-Updated Daily</span>
-        <h3 class="mt-1"><a href="/mcp-directory/">Verified MCP Server Directory</a></h3>
-        <p class="muted" style="font-size:0.9rem;">Top ${catalog.stats.totalMcpPackages} open-source Model Context Protocol packages synced daily from npm with quality scores and one-click npx commands.</p>
+        <span class="pill">Synced Daily</span>
+        <h3 class="mt-1"><a href="/mcp-directory/">Open-Source MCP Directory</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Top ${catalog.stats.totalMcpPackages} Model Context Protocol npm packages ranked by maintenance scores, with copy-paste npx commands.</p>
       </div>
     </div>
 
@@ -253,35 +305,35 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         .join('')}
     </div>
 
-    <h2>Ready-to-Deploy Automation Starter Packs</h2>
+    <h2>Optional Self-Hosting &amp; Cost-Control Starter Kits</h2>
     ${renderProductCardsHtml(site, monetization, true)}
 
-    <h2>Live Benchmarks &amp; Engineering Playbooks</h2>
+    <h2>Live Benchmarks &amp; Engineering Notes</h2>
     <div class="grid-3">
       <div class="card">
-        <span class="pill pill-green">Auto-Updated Daily</span>
+        <span class="pill pill-green">Synced Daily</span>
         <h3 class="mt-1"><a href="/guides/cheapest-llm-apis-live-ranking/">Cheapest LLM APIs Live Ranking</a></h3>
-        <p class="muted" style="font-size:0.9rem;">Top 25 lowest-cost production models, best prompt-caching discounts, and largest context windows scanned daily.</p>
+        <p class="muted" style="font-size:0.88rem;">Lowest-cost paid models, highest prompt-cache discounts, and largest context windows updated automatically.</p>
       </div>
       <div class="card">
         <span class="pill">Break-Even Math</span>
         <h3 class="mt-1"><a href="/guides/self-host-n8n-vs-zapier-make/">Self-Hosted n8n vs Zapier &amp; Make</a></h3>
-        <p class="muted" style="font-size:0.9rem;">Exact monthly break-even thresholds and production migration checklist from per-task billing to a $6 VPS.</p>
+        <p class="muted" style="font-size:0.88rem;">Where per-task pricing crosses the self-hosting threshold — and when it is simpler to stay on Make.</p>
       </div>
       <div class="card">
         <span class="pill">Cost Safety</span>
-        <h3 class="mt-1"><a href="/guides/ai-api-spend-cap-playbook/">Prevent $500 Overnight AI Bills</a></h3>
-        <p class="muted" style="font-size:0.9rem;">3-layer Cloudflare Worker architecture for hard daily USD caps, budget model fallback, and silent alerts.</p>
+        <h3 class="mt-1"><a href="/guides/ai-api-spend-cap-playbook/">Preventing Runaway AI API Bills</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Edge Cloudflare Worker pattern for hard daily USD caps, automatic model downgrade, and webhook alerts.</p>
       </div>
     </div>
 
     <div class="cta-banner">
       <div>
-        <h3 style="margin:0;color:#fff;font-size:1.2rem;">Paying $100+/mo for Zapier or Make?</h3>
-        <p>Move your high-volume workflows to self-hosted n8n on a $6 VPS in 20 minutes with hardened Docker Compose, auto-SSL, encrypted backups, and 3 pre-built JSON workflows.</p>
+        <h3 style="margin:0;color:#fff;font-size:1.14rem;">Paying $100+/mo on Zapier or Make?</h3>
+        <p>Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT Docker + Caddy repo</a>, or grab the complete $29 pack if you want encrypted daily backups and 3 pre-built n8n workflows ready to import.</p>
       </div>
       <div class="flex-row">
-        <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Get Starter Pack ($29)</a>
+        <a class="btn btn-emerald" href="/calculators/automation-cost/">Check Break-Even Math →</a>
         <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
       </div>
     </div>
@@ -293,14 +345,58 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
       const models = await res.json();
       const selA = document.getElementById('modelA');
       const selB = document.getElementById('modelB');
-      for (const m of models) {
-        const label = m.name + ' ($' + m.in + ' / $' + m.out + ' per 1M)';
-        selA.add(new Option(label, m.id));
-        selB.add(new Option(label, m.id));
-      }
-      selA.value = ${JSON.stringify(defaultA.id)};
-      selB.value = ${JSON.stringify(defaultB.id)};
+      const filterA = document.getElementById('filterA');
+      const filterB = document.getElementById('filterB');
       const byId = new Map(models.map(m => [m.id, m]));
+
+      function populate(sel, query, keepVal){
+        const q = (query || '').trim().toLowerCase();
+        sel.innerHTML = '';
+        const list = q ? models.filter(m => (m.name + ' ' + m.id + ' ' + m.provider).toLowerCase().includes(q)) : models;
+        for (const m of list) {
+          sel.add(new Option(m.name + ' ($' + m.in + ' / $' + m.out + ')', m.id));
+        }
+        if (keepVal && list.some(m => m.id === keepVal)) sel.value = keepVal;
+        else if (list.length > 0) sel.value = list[0].id;
+      }
+
+      const qp = new URLSearchParams(location.search);
+      const initA = byId.has(qp.get('a')) ? qp.get('a') : ${JSON.stringify(defaultA.id)};
+      const initB = byId.has(qp.get('b')) ? qp.get('b') : ${JSON.stringify(defaultB.id)};
+      populate(selA, '', initA);
+      populate(selB, '', initB);
+      if (qp.get('req')) document.getElementById('reqDay').value = qp.get('req');
+      if (qp.get('in')) document.getElementById('inTok').value = qp.get('in');
+      if (qp.get('out')) document.getElementById('outTok').value = qp.get('out');
+      if (qp.get('cache')) document.getElementById('cacheRate').value = qp.get('cache');
+
+      filterA.addEventListener('input', () => { populate(selA, filterA.value, selA.value); update(); });
+      filterB.addEventListener('input', () => { populate(selB, filterB.value, selB.value); update(); });
+
+      const presets = {
+        flagship: { a: ${JSON.stringify(defaultA.id)}, b: ${JSON.stringify(defaultB.id)}, req: 2000, inT: 1200, outT: 450, cache: 25 },
+        deepseek: { a: ${JSON.stringify(geminiPick.id)}, b: ${JSON.stringify(deepseekPick.id)}, req: 5000, inT: 2000, outT: 600, cache: 30 },
+        support:  { a: ${JSON.stringify(defaultA.id)}, b: ${JSON.stringify(budgetPick.id)}, req: 15000, inT: 1500, outT: 400, cache: 50 },
+        coding:   { a: ${JSON.stringify(defaultA.id)}, b: ${JSON.stringify(defaultB.id)}, req: 1000, inT: 8000, outT: 1500, cache: 65 }
+      };
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = presets[btn.dataset.preset];
+          if (!p) return;
+          document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          filterA.value = ''; filterB.value = '';
+          populate(selA, '', p.a);
+          populate(selB, '', p.b);
+          document.getElementById('reqDay').value = p.req;
+          document.getElementById('inTok').value = p.inT;
+          document.getElementById('outTok').value = p.outT;
+          document.getElementById('cacheRate').value = p.cache;
+          update();
+        });
+      });
+
       function fmt(n){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
       function calc(m, req, inT, outT, cache){
         const mr = req * 30;
@@ -311,6 +407,8 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         const outCost = (totOut / 1e6) * m.out;
         return inCost + outCost;
       }
+
+      let lastState = {};
       function update(){
         const mA = byId.get(selA.value) || models[0];
         const mB = byId.get(selB.value) || models[1];
@@ -328,10 +426,64 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         document.getElementById('monthlyB').textContent = fmt(cB) + '/mo';
         document.getElementById('subB').textContent = 'Annual: ' + fmt(cB*12) + ' • In $' + mB.in + '/1M • Out $' + mB.out + '/1M';
         const diffYr = Math.abs(cA - cB) * 12;
-        const cheaper = cA <= cB ? mA.name : mB.name;
+        const aCheaper = cA <= cB;
+        const cheaper = aCheaper ? mA.name : mB.name;
         document.getElementById('savingsVal').textContent = fmt(diffYr) + '/yr';
-        document.getElementById('savingsSub').textContent = cheaper + ' is cheaper at this workload (' + fmt(Math.abs(cA-cB)) + '/mo saved).';
+        document.getElementById('savingsSub').textContent = cheaper + ' saves ' + fmt(Math.abs(cA-cB)) + '/mo at this volume.';
+
+        // Proportional visual bars
+        const maxV = Math.max(cA, cB, 0.01);
+        const pctA = Math.max(2, Math.round((cA / maxV) * 100));
+        const pctB = Math.max(2, Math.round((cB / maxV) * 100));
+        document.getElementById('barNameA').textContent = mA.name;
+        document.getElementById('barNameB').textContent = mB.name;
+        const fillA = document.getElementById('barFillA');
+        const fillB = document.getElementById('barFillB');
+        fillA.style.width = pctA + '%';
+        fillB.style.width = pctB + '%';
+        fillA.className = 'bar-fill ' + (aCheaper ? 'winner' : 'expensive');
+        fillB.className = 'bar-fill ' + (aCheaper ? 'expensive' : 'winner');
+        const valA = document.getElementById('barValA');
+        const valB = document.getElementById('barValB');
+        valA.textContent = fmt(cA);
+        valB.textContent = fmt(cB);
+        valA.className = 'bar-val' + (aCheaper ? ' winner-txt' : '');
+        valB.className = 'bar-val' + (!aCheaper ? ' winner-txt' : '');
+        const ratio = Math.min(cA, cB) > 0 ? (Math.max(cA, cB) / Math.min(cA, cB)).toFixed(1) + 'x difference' : '';
+        document.getElementById('barRatioLabel').textContent = ratio;
+
+        lastState = { mA, mB, req, inT, outT, cachePct, cA, cB };
       }
+
+      document.getElementById('copyShareLlm').addEventListener('click', async function(){
+        const u = new URL(location.href);
+        u.searchParams.set('a', lastState.mA.id);
+        u.searchParams.set('b', lastState.mB.id);
+        u.searchParams.set('req', String(lastState.req));
+        u.searchParams.set('in', String(lastState.inT));
+        u.searchParams.set('out', String(lastState.outT));
+        u.searchParams.set('cache', String(lastState.cachePct));
+        history.replaceState(null, '', u.toString());
+        try { await navigator.clipboard.writeText(u.toString()); } catch {}
+        this.textContent = 'Link Copied ✓';
+        setTimeout(() => { this.textContent = 'Copy Share Link'; }, 1800);
+      });
+
+      document.getElementById('exportCsvLlm').addEventListener('click', () => {
+        const s = lastState;
+        const rows = [
+          ['Model', 'Model ID', 'Input $/1M', 'Output $/1M', 'Requests/Day', 'Input Tok', 'Output Tok', 'Cache %', 'Monthly USD', 'Annual USD'],
+          [s.mA.name, s.mA.id, s.mA.in, s.mA.out, s.req, s.inT, s.outT, s.cachePct, s.cA.toFixed(2), (s.cA*12).toFixed(2)],
+          [s.mB.name, s.mB.id, s.mB.in, s.mB.out, s.req, s.inT, s.outT, s.cachePct, s.cB.toFixed(2), (s.cB*12).toFixed(2)],
+        ];
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'costopslab-llm-estimate.csv';
+        a.click();
+      });
+
       ['modelA','modelB','reqDay','inTok','outTok','cacheRate'].forEach(id => document.getElementById(id).addEventListener('input', update));
       update();
     })();
@@ -404,13 +556,51 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
           .join('')}
       </div>
 
+      <div class="cost-bars" aria-label="Proportional monthly workflow cost comparison">
+        <div class="cost-bars-head">
+          <span>Monthly Cost Scale (Proportional)</span>
+          <span id="autoSavingsPct" class="mono"></span>
+        </div>
+        ${rows
+          .map((r) => {
+            const maxMo = Math.max(...rows.map((x) => x.monthlyUsd), 1);
+            const pct = Math.max(2, Math.round((r.monthlyUsd / maxMo) * 100));
+            const cls =
+              r.id === 'n8n-self-hosted' ? 'winner' : r.id === 'zapier' ? 'expensive' : 'mid';
+            return `<div class="bar-row">
+          <span class="bar-name">${escapeHtml(r.name)}</span>
+          <div class="bar-track"><div class="bar-fill ${cls}" id="bar-${escapeHtml(r.id)}" style="width:${pct}%"></div></div>
+          <span class="bar-val ${r.id === 'n8n-self-hosted' ? 'winner-txt' : ''}" id="barval-${escapeHtml(r.id)}">${formatUsd(r.monthlyUsd)}</span>
+        </div>`;
+          })
+          .join('')}
+      </div>
+
+      <div class="calc-toolbar">
+        <div class="flex-row">
+          <button type="button" class="btn btn-outline btn-sm" id="copyShareAuto">Copy Share Link</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvAuto">Export CSV</button>
+          <a class="btn btn-outline btn-sm" href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">Free MIT Docker Starter →</a>
+        </div>
+        <div class="calc-note" id="autoHonestNote">Under ~1,000 runs/mo? Make's free/core plan is usually simpler than managing a VPS.</div>
+      </div>
+
+      <details class="formula-box">
+        <summary>Billing formulas &amp; assumptions (Zapier vs Make vs n8n)</summary>
+        <div class="formula-code">Zapier tasks   = monthlyRuns × max(1, steps - 1)   // trigger step is free
+Make credits   = monthlyRuns × steps               // each executed module consumes 1 credit
+n8n Cloud      = monthlyRuns                       // billed per workflow execution regardless of steps
+Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp; steps (excludes setup time)</div>
+        <p style="margin:6px 0 0;">Tier tables updated ${escapeHtml(platformsData.updatedAt)}. Public published pricing only; enterprise SLAs and DevOps setup hours are not modeled.</p>
+      </details>
+
       <div class="cta-banner mt-3">
         <div>
-          <h3 style="margin:0;color:#fff;" id="savingsHeadline">Save ${formatUsd((zapierRow.annualUsd - selfRow.annualUsd))}/year vs Zapier (${formatUsd(Math.max(0, makeRow.annualUsd - selfRow.annualUsd))}/yr vs Make)</h3>
-          <p>Skip trial-and-error DevOps. Deploy hardened self-hosted n8n with automatic HTTPS, PostgreSQL, encrypted backups, and 3 production JSON templates in 20 minutes.</p>
+          <h3 style="margin:0;color:#fff;" id="savingsHeadline">Save ${formatUsd(zapierRow.annualUsd - selfRow.annualUsd)}/year vs Zapier (${formatUsd(Math.max(0, makeRow.annualUsd - selfRow.annualUsd))}/yr vs Make)</h3>
+          <p>Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our free MIT repo, or get the full $29 starter pack with 3 ready-to-import workflows.</p>
         </div>
         <div class="flex-row">
-          <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Get n8n Starter Pack ($29)</a>
+          <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Inspect $29 Starter Pack</a>
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.make.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.make.cta)}</a>
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
         </div>
@@ -492,6 +682,17 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
       const runsRange = document.getElementById('runsInput');
       const runsExact = document.getElementById('runsExact');
       const stepsRange = document.getElementById('stepsInput');
+      const qp = new URLSearchParams(location.search);
+      if (qp.get('runs')) {
+        const rv = Math.max(100, Number(qp.get('runs')) || 15000);
+        runsExact.value = rv;
+        runsRange.value = Math.min(200000, rv);
+      }
+      if (qp.get('steps')) {
+        stepsRange.value = Math.min(25, Math.max(2, Number(qp.get('steps')) || 6));
+      }
+
+      let lastAuto = { runs: 15000, steps: 6, map: {} };
       function update(fromExact){
         const runs = Math.max(100, Number(fromExact ? runsExact.value : runsRange.value) || 1000);
         if (!fromExact) runsExact.value = runs;
@@ -500,19 +701,58 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
         document.getElementById('runsLabel').textContent = runs.toLocaleString('en-US');
         document.getElementById('stepsLabel').textContent = steps;
         const map = {};
+        let maxMo = 1;
         for (const p of platforms) {
           const r = calcTier(p, runs, steps);
           map[p.id] = r;
+          if (r.mo > maxMo) maxMo = r.mo;
           document.getElementById('cost-' + p.id).textContent = fmt(r.mo) + '/mo';
           document.getElementById('sub-' + p.id).textContent = r.units.toLocaleString('en-US') + ' ' + p.billingUnit + ' • ' + fmt(r.yr) + '/yr';
         }
+        for (const p of platforms) {
+          const r = map[p.id];
+          const pct = Math.max(2, Math.round((r.mo / maxMo) * 100));
+          const b = document.getElementById('bar-' + p.id);
+          const bv = document.getElementById('barval-' + p.id);
+          if (b) b.style.width = pct + '%';
+          if (bv) bv.textContent = fmt(r.mo);
+        }
         const vsZap = Math.max(0, map['zapier'].yr - map['n8n-self-hosted'].yr);
         const vsMake = Math.max(0, map['make'].yr - map['n8n-self-hosted'].yr);
+        const savePct = map['zapier'].mo > 0 ? Math.round((1 - map['n8n-self-hosted'].mo / map['zapier'].mo) * 100) : 0;
+        document.getElementById('autoSavingsPct').textContent = 'Self-hosted saves ' + savePct + '% vs Zapier';
         document.getElementById('savingsHeadline').textContent = 'Save ' + fmt(vsZap) + '/year vs Zapier (' + fmt(vsMake) + '/yr vs Make)';
+        lastAuto = { runs, steps, map };
       }
+
+      document.getElementById('copyShareAuto').addEventListener('click', async function(){
+        const u = new URL(location.href);
+        u.searchParams.set('runs', String(lastAuto.runs));
+        u.searchParams.set('steps', String(lastAuto.steps));
+        history.replaceState(null, '', u.toString());
+        try { await navigator.clipboard.writeText(u.toString()); } catch {}
+        this.textContent = 'Link Copied ✓';
+        setTimeout(() => { this.textContent = 'Copy Share Link'; }, 1800);
+      });
+
+      document.getElementById('exportCsvAuto').addEventListener('click', () => {
+        const rows = [['Platform', 'Monthly Runs', 'Steps/Workflow', 'Billable Units', 'Unit Type', 'Monthly USD', 'Annual USD']];
+        for (const p of platforms) {
+          const r = lastAuto.map[p.id];
+          rows.push([p.name, lastAuto.runs, lastAuto.steps, r.units, p.billingUnit, r.mo.toFixed(2), r.yr.toFixed(2)]);
+        }
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'costopslab-automation-tco.csv';
+        a.click();
+      });
+
       runsRange.addEventListener('input', () => update(false));
       runsExact.addEventListener('input', () => update(true));
       stepsRange.addEventListener('input', () => update(false));
+      update(true);
     })();
   `;
 
@@ -606,10 +846,45 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
         </div>
       </div>
 
-      <div class="flex-row mt-2">
-        <a class="btn btn-primary" href="${escapeHtml(monetization.affiliates.elevenlabs.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.elevenlabs.cta)} →</a>
-        <a class="btn btn-outline" href="/packs/#ai-cost-guard-kit">Add Spend Caps &amp; Model Fallback ($19 Kit)</a>
+      <div class="cost-bars" aria-label="Voice stack cost share breakdown">
+        <div class="cost-bars-head">
+          <span>Cost Share by Component</span>
+          <span id="vTtsPct" class="mono"></span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-name">Voice Synthesis (TTS)</span>
+          <div class="bar-track"><div class="bar-fill expensive" id="vBarTts" style="width:72%"></div></div>
+          <span class="bar-val" id="vBarValTts">${formatUsd(sample.ttsUsd)}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-name">Telephony &amp; STT</span>
+          <div class="bar-track"><div class="bar-fill mid" id="vBarTel" style="width:20%"></div></div>
+          <span class="bar-val" id="vBarValTel">${formatUsd(sample.telephonyUsd + sample.sttUsd)}</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-name">LLM Inference</span>
+          <div class="bar-track"><div class="bar-fill winner" id="vBarLlm" style="width:8%"></div></div>
+          <span class="bar-val winner-txt" id="vBarValLlm">${formatUsd(sample.llmUsd)}</span>
+        </div>
       </div>
+
+      <div class="calc-toolbar">
+        <div class="flex-row">
+          <button type="button" class="btn btn-outline btn-sm" id="copyShareVoice">Copy Share Link</button>
+          <button type="button" class="btn btn-outline btn-sm" id="exportCsvVoice">Export CSV</button>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(monetization.affiliates.elevenlabs.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.elevenlabs.cta)} →</a>
+        </div>
+        <div class="calc-note">Want a hard daily USD ceiling on voice LLM loops? <a href="/packs/#ai-cost-guard-kit">See the $19 Cost Guard Worker</a>.</div>
+      </div>
+
+      <details class="formula-box">
+        <summary>Voice stack formula &amp; token assumptions</summary>
+        <div class="formula-code">ttsUsd = monthlyMinutes × ttsRatePerMin
+telUsd = monthlyMinutes × (telephonyPerMin + sttPerMin)
+llmUsd = (monthlyMinutes × 650 / 1e6) × modelInRate + (monthlyMinutes × 180 / 1e6) × modelOutRate
+total  = ttsUsd + telUsd + llmUsd</div>
+        <p style="margin:6px 0 0;">Assumes ~650 input tokens and ~180 output tokens per active call minute (typical conversational turn density). Adjust TTS/STT rates above if you have custom volume tiers.</p>
+      </details>
     </section>
   `;
 
@@ -618,9 +893,15 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
       const models = await (await fetch('/data/models-compact.json')).json();
       const sel = document.getElementById('voiceModel');
       for (const m of models) sel.add(new Option(m.name + ' ($' + m.in + '/$' + m.out + ')', m.id));
-      sel.value = ${JSON.stringify(defaultModel.id)};
       const byId = new Map(models.map(m => [m.id, m]));
+      const qp = new URLSearchParams(location.search);
+      sel.value = byId.has(qp.get('model')) ? qp.get('model') : ${JSON.stringify(defaultModel.id)};
+      if (qp.get('mins')) document.getElementById('voiceMins').value = qp.get('mins');
+      if (qp.get('tts')) document.getElementById('ttsRate').value = qp.get('tts');
+      if (qp.get('tel')) document.getElementById('telRate').value = qp.get('tel');
+
       function fmt(n, d=2){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+      let lastV = {};
       function update(){
         const m = byId.get(sel.value) || models[0];
         const mins = Math.max(1, Number(document.getElementById('voiceMins').value || 0));
@@ -629,13 +910,51 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
         const tts = mins * ttsR;
         const tel = mins * telR;
         const llm = ((mins * 650) / 1e6) * m.in + ((mins * 180) / 1e6) * m.out;
-        const tot = tts + tel + llm;
+        const tot = Math.max(0.0001, tts + tel + llm);
         document.getElementById('vTotal').textContent = fmt(tot) + '/mo';
         document.getElementById('vPerMin').textContent = fmt(tot / mins, 4) + ' / minute';
         document.getElementById('vTts').textContent = fmt(tts);
         document.getElementById('vLlm').textContent = fmt(llm);
         document.getElementById('vTel').textContent = fmt(tel);
+        document.getElementById('vBarTts').style.width = Math.max(2, Math.round((tts / tot) * 100)) + '%';
+        document.getElementById('vBarTel').style.width = Math.max(2, Math.round((tel / tot) * 100)) + '%';
+        document.getElementById('vBarLlm').style.width = Math.max(2, Math.round((llm / tot) * 100)) + '%';
+        document.getElementById('vBarValTts').textContent = fmt(tts);
+        document.getElementById('vBarValTel').textContent = fmt(tel);
+        document.getElementById('vBarValLlm').textContent = fmt(llm);
+        document.getElementById('vTtsPct').textContent = 'TTS is ' + Math.round((tts / tot) * 100) + '% of total spend';
+        lastV = { m, mins, ttsR, telR, tts, tel, llm, tot };
       }
+
+      document.getElementById('copyShareVoice').addEventListener('click', async function(){
+        const u = new URL(location.href);
+        u.searchParams.set('model', lastV.m.id);
+        u.searchParams.set('mins', String(lastV.mins));
+        u.searchParams.set('tts', String(lastV.ttsR));
+        u.searchParams.set('tel', String(lastV.telR));
+        history.replaceState(null, '', u.toString());
+        try { await navigator.clipboard.writeText(u.toString()); } catch {}
+        this.textContent = 'Link Copied ✓';
+        setTimeout(() => { this.textContent = 'Copy Share Link'; }, 1800);
+      });
+
+      document.getElementById('exportCsvVoice').addEventListener('click', () => {
+        const s = lastV;
+        const rows = [
+          ['Component', 'Rate / Assumptions', 'Monthly USD', 'Per-Minute USD'],
+          ['Voice Synthesis (TTS)', '$' + s.ttsR + '/min × ' + s.mins + ' min', s.tts.toFixed(2), (s.tts/s.mins).toFixed(4)],
+          ['Telephony & STT', '$' + s.telR + '/min × ' + s.mins + ' min', s.tel.toFixed(2), (s.tel/s.mins).toFixed(4)],
+          ['LLM (' + s.m.name + ')', '650 in + 180 out tok/min', s.llm.toFixed(2), (s.llm/s.mins).toFixed(4)],
+          ['Total', s.mins + ' min/mo', s.tot.toFixed(2), (s.tot/s.mins).toFixed(4)],
+        ];
+        const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'costopslab-voice-agent-estimate.csv';
+        a.click();
+      });
+
       ['voiceModel','voiceMins','ttsRate','telRate'].forEach(id => document.getElementById(id).addEventListener('input', update));
       update();
     })();
@@ -1061,16 +1380,17 @@ function buildMcpDirectoryPage(site, monetization, catalog) {
 function buildPacksStorePage(site, monetization, catalog) {
   const bodyHtml = `
     <section class="hero">
-      <div class="hero-badge">Instant Automated Delivery • Commercial License • One-Time Payment</div>
-      <h1>Production Automation Starter Packs</h1>
-      <p class="lead">Battle-tested, cleanly documented Docker configs, Cloudflare Workers, and importable n8n JSON workflows. Pay once, receive instant download + signed license key automatically by email.</p>
+      <div class="hero-badge">Instant ZIP Download • Single-Seat Commercial License • 14-Day Refund</div>
+      <h1>Self-Hosting &amp; Cost-Control Starter Kits</h1>
+      <p class="lead">Plain, documented Docker configs, Cloudflare Worker scripts, and importable n8n workflow JSONs — packaged from our own setup so you do not spend a weekend wiring Postgres backups, Caddy TLS, and spend-cap logic from scratch.</p>
     </section>
 
     <div class="grid-3">
       ${monetization.products
         .map((p) => {
           const act = getProductActionHref(site, p);
-          return `<article class="card" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
+          const isFeatured = p.slug === 'solo-ops-automation-bundle';
+          return `<article class="card ${isFeatured ? 'card-featured' : ''}" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           ${
             p.coverImage
@@ -1078,19 +1398,19 @@ function buildPacksStorePage(site, monetization, catalog) {
               : ''
           }
           <div class="flex-row" style="justify-content:space-between;">
-            <span class="pill pill-green">${escapeHtml(p.badge)}</span>
-            <span class="mono" style="font-size:1.25rem;"><strong>$${p.priceUsd}</strong> <span class="muted" style="text-decoration:line-through;font-size:0.88rem;">$${p.compareAtUsd}</span></span>
+            <span class="pill ${isFeatured ? 'pill-dark' : 'pill-green'}">${escapeHtml(p.badge)}</span>
+            <span class="mono" style="font-size:1.22rem;"><strong>$${p.priceUsd}</strong> <span class="muted" style="text-decoration:line-through;font-size:0.86rem;">$${p.compareAtUsd}</span></span>
           </div>
-          <h2 style="margin:12px 0 8px;font-size:1.2rem;">${escapeHtml(p.name)}</h2>
-          <p class="muted" style="font-size:0.9rem;">${escapeHtml(p.summary)}</p>
-          <ul style="padding-left:18px;font-size:0.88rem;margin:14px 0 14px;">
+          <h2 style="margin:12px 0 8px;font-size:1.14rem;">${escapeHtml(p.name)}</h2>
+          <p class="muted" style="font-size:0.88rem;">${escapeHtml(p.summary)}</p>
+          <ul style="padding-left:18px;font-size:0.86rem;margin:12px 0 12px;">
             ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
           </ul>
           ${
             Array.isArray(p.includedFiles) && p.includedFiles.length
               ? `<div class="stat-box mb-2" style="padding:10px 12px;">
               <div class="stat-label" style="margin-bottom:6px;">Included Files (${escapeHtml(p.releaseFile)})</div>
-              <div class="mono" style="font-size:0.76rem;line-height:1.55;color:var(--muted);">
+              <div class="mono" style="font-size:0.75rem;line-height:1.55;color:var(--muted);">
                 ${p.includedFiles.map((f) => `• ${escapeHtml(f)}`).join('<br />')}
               </div>
             </div>`
@@ -1098,27 +1418,36 @@ function buildPacksStorePage(site, monetization, catalog) {
           }
         </div>
         <div>
-          <a class="btn btn-primary" style="width:100%;" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+          <a class="btn ${isFeatured ? 'btn-emerald' : 'btn-primary'}" style="width:100%;" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
           ${
             p.fallbackCheckoutUrl
-              ? `<a class="btn btn-outline mt-1" style="width:100%;font-size:0.84rem;padding:8px 12px;" href="${escapeHtml(p.fallbackCheckoutUrl)}" target="_blank" rel="noopener sponsored">Or Checkout via Gumroad (PayPal / Card)</a>`
+              ? `<a class="btn btn-outline mt-1" style="width:100%;font-size:0.82rem;padding:7px 11px;" href="${escapeHtml(p.fallbackCheckoutUrl)}" target="_blank" rel="noopener sponsored">Or Checkout via Gumroad (PayPal / Card)</a>`
               : ''
           }
-          <p class="muted mt-1" style="font-size:0.78rem;text-align:center;">Global taxes &amp; invoices handled via Merchant of Record. <a href="/refund-policy/">14-day refund policy</a> • <a href="/terms/">Commercial license</a>.</p>
+          <p class="muted mt-1" style="font-size:0.76rem;text-align:center;">Global taxes &amp; invoices via Merchant of Record. <a href="/refund-policy/">14-day refund</a> • <a href="/terms/">Commercial license</a>.</p>
         </div>
       </article>`;
         })
         .join('')}
     </div>
 
+    <div class="honest-box">
+      <h3 style="margin:0 0 6px;">When you do NOT need to buy any of these packs</h3>
+      <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.88rem;">
+        <li><strong>Under ~1,000 workflow runs/month?</strong> Stay on Make.com's free or $10/mo plan — managing a VPS isn't worth the saved $4/mo yet.</li>
+        <li><strong>Only need a bare Docker Compose + Caddy setup?</strong> Grab our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT lite repo on GitHub</a> — zero paywall.</li>
+        <li><strong>Already have Postgres backup cron + edge API spend caps running?</strong> You probably don't need a starter kit.</li>
+      </ul>
+    </div>
+
     <div class="cta-banner">
       <div>
-        <h3 style="margin:0;color:#fff;">Not Ready to Buy Yet? Grab Our Free Lite Stack &amp; Price-Drop Radar</h3>
-        <p>Try our free MIT-licensed n8n Docker + Caddy starter on GitHub, or subscribe free to get alerted whenever OpenAI, Anthropic, Google, or DeepSeek cut API pricing.</p>
+        <h3 style="margin:0;color:#fff;">Just want the free price-drop alerts?</h3>
+        <p>Subscribe free on Gumroad for occasional notes when OpenAI, Anthropic, Google, or DeepSeek make major API price cuts — or watch our open-source CSV repo on GitHub.</p>
       </div>
       <div class="flex-row">
-        <a class="btn btn-emerald" href="https://costopslab.gumroad.com/subscribe" target="_blank" rel="noopener">Subscribe Free (Price-Drop Alerts) →</a>
-        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">Free MIT Lite Repo</a>
+        <a class="btn btn-emerald" href="https://costopslab.gumroad.com/subscribe" target="_blank" rel="noopener">Subscribe Free →</a>
+        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">Open-Source Pricing CSV</a>
       </div>
     </div>
 
