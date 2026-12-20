@@ -1,0 +1,14 @@
+name = "ai-cost-guard-router"
+main = "src/cost-guard-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+DAILY_CAP_USD = "10"
+SOFT_CAP_RATIO = "0.8"
+FALLBACK_MODEL = "deepseek/deepseek-v4.1-flash"
+UPSTREAM_URL = "https://openrouter.ai/api/v1/chat/completions"
+
+# Create KV namespace via: npx wrangler kv namespace create BUDGET_KV
+# [[kv_namespaces]]
+# binding = "BUDGET_KV"
+# id = "REPLACE_WITH_KV_ID"

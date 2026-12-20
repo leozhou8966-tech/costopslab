@@ -1,0 +1,21 @@
+{
+  "name": "autostack-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-cost, fully automated overseas micro-tool, live pricing directory, digital product fulfillment & human-in-the-loop anomaly sentinel engine.",
+  "scripts": {
+    "sync": "node scripts/sync-data.mjs",
+    "gate": "node scripts/quality-gate.mjs",
+    "build": "node scripts/build-site.mjs",
+    "package-products": "node scripts/package-products.mjs",
+    "ping-indexnow": "node scripts/ping-indexnow.mjs",
+    "sentinel": "node scripts/sentinel.mjs",
+    "pipeline": "npm run sync && npm run gate && npm run build && npm run package-products",
+    "preview": "node scripts/preview-server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

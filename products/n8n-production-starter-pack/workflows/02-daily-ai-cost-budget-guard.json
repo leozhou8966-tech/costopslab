@@ -1,0 +1,93 @@
+{
+  "name": "02 - Daily AI API Credit & Cost Budget Guard",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+        }
+      },
+      "id": "schedule-guard-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/credits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-credits-2",
+      "name": "Fetch OpenRouter Credits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data || {};\nconst total = Number(data.total_credits || 0);\nconst usage = Number(data.total_usage || 0);\nconst remaining = Math.max(0, total - usage);\nconst minThreshold = Number($env.MIN_CREDIT_USD || 5);\nreturn [{ json: { total, usage, remaining, minThreshold, needsAlert: remaining < minThreshold } }];"
+      },
+      "id": "eval-budget-3",
+      "name": "Check Remaining Budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.needsAlert }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-low-4",
+      "name": "Below Threshold?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.HUMAN_ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[BUDGET ALERT] AI API remaining credit is $' + $json.remaining.toFixed(2) + ' (threshold: $' + $json.minThreshold + '). Top up or pause non-critical jobs.' }) }}"
+      },
+      "id": "notify-low-5",
+      "name": "Send Budget Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 220]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [[{ "node": "Fetch OpenRouter Credits", "type": "main", "index": 0 }]]
+    },
+    "Fetch OpenRouter Credits": {
+      "main": [[{ "node": "Check Remaining Budget", "type": "main", "index": 0 }]]
+    },
+    "Check Remaining Budget": {
+      "main": [[{ "node": "Below Threshold?", "type": "main", "index": 0 }]]
+    },
+    "Below Threshold?": {
+      "main": [[{ "node": "Send Budget Alert", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

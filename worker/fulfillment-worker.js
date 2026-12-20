@@ -1,0 +1,271 @@
+/**
+ * Production Serverless Auto-Fulfillment Worker (Cloudflare Workers)
+ * Supports Creem.io (Alipay-friendly for China individuals) & Lemon Squeezy webhooks.
+ * - Verifies HMAC-SHA256 signature with constant-time compare
+ * - Auto-generates deterministic signed license keys & emails buyer via Resend
+ * - Idempotent via KV (retries never double-email)
+ * - Escalates ONLY refunds, disputes, chargebacks, or fulfillment errors to human operator
+ */
+
+function toHex(buffer) {
+  return Array.from(new Uint8Array(buffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function timingSafeEqualStr(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function computeHmacSha256Hex(secret, payloadText) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(payloadText));
+  return toHex(sig);
+}
+
+export async function verifyWebhookSignature(rawBody, signatureHeader, secret) {
+  if (!secret || !signatureHeader) return false;
+  const cleanSig = signatureHeader.replace(/^sha256=/i, '').trim().toLowerCase();
+  const expected = await computeHmacSha256Hex(secret, rawBody);
+  return timingSafeEqualStr(cleanSig, expected);
+}
+
+export async function generateLicenseKey(orderId, email, signingSecret) {
+  const hash = await computeHmacSha256Hex(signingSecret || 'default-key', `${orderId}:${email}`);
+  const upper = hash.toUpperCase();
+  return `COL-${upper.slice(0, 4)}-${upper.slice(4, 8)}-${upper.slice(8, 12)}-${upper.slice(12, 16)}`;
+}
+
+/**
+ * Normalize Creem & Lemon Squeezy webhook payloads into a single clean order object.
+ */
+export function normalizeWebhookEvent(provider, payload) {
+  if (provider === 'creem') {
+    const eventType = String(payload?.eventType || payload?.type || '');
+    const obj = payload?.object || payload?.data || {};
+    const orderId = String(obj?.order?.id || obj?.id || '');
+    const email = String(obj?.customer?.email || obj?.customer_email || '');
+    const productId = String(obj?.product?.id || obj?.product_id || '');
+    const productName = String(obj?.product?.name || 'Automation Starter Pack');
+    const amountCents = Number(obj?.order?.amount || obj?.amount || 0);
+    return {
+      provider: 'creem',
+      eventType,
+      orderId,
+      email,
+      productId,
+      productName,
+      amountUsd: amountCents / 100,
+      isOrderComplete: /^(checkout\.completed|order\.paid|order\.created)$/i.test(eventType),
+      isHumanEscalation: /(refund|dispute|chargeback|cancel)/i.test(eventType),
+    };
+  }
+
+  // Lemon Squeezy format
+  const eventType = String(payload?.meta?.event_name || '');
+  const attrs = payload?.data?.attributes || {};
+  const orderId = String(payload?.data?.id || '');
+  const email = String(attrs?.user_email || '');
+  const item = attrs?.first_order_item || {};
+  return {
+    provider: 'lemonsqueezy',
+    eventType,
+    orderId,
+    email,
+    productId: String(item.product_id || ''),
+    productName: String(item.product_name || 'Automation Starter Pack'),
+    amountUsd: Number(attrs?.total || 0) / 100,
+    isOrderComplete: /^order_created$/i.test(eventType),
+    isHumanEscalation: /(refund|dispute|chargeback|subscription_payment_failed)/i.test(eventType),
+  };
+}
+
+export async function notifyHumanOperator(env, title, details) {
+  const text = `[CostOpsLab Operator Alert] ${title}\n${details}`;
+  const tasks = [];
+
+  if (env.FEISHU_WEBHOOK_URL) {
+    tasks.push(
+      fetch(env.FEISHU_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg_type: 'text', content: { text } }),
+      })
+    );
+  }
+
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    tasks.push(
+      fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+      })
+    );
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+async function sendDeliveryEmail(env, order, licenseKey) {
+  const downloadMap = (() => {
+    try {
+      return JSON.parse(env.PRODUCT_DOWNLOAD_MAP_JSON || '{}');
+    } catch {
+      return {};
+    }
+  })();
+  const downloadUrl =
+    downloadMap[order.productId] || env.DEFAULT_DOWNLOAD_URL || 'https://costopslab.com/packs/';
+
+  if (!env.RESEND_API_KEY) {
+    return { skipped: true, reason: 'RESEND_API_KEY not set' };
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: env.FROM_EMAIL || 'CostOpsLab <downloads@costopslab.com>',
+      to: [order.email],
+      subject: `Your Download & License Key: ${order.productName}`,
+      text: [
+        `Thank you for purchasing ${order.productName}!`,
+        ``,
+        `Order ID: ${order.orderId}`,
+        `License Key: ${licenseKey}`,
+        `Download Link: ${downloadUrl}`,
+        ``,
+        `Quickstart documentation is included inside the ZIP package (README.md).`,
+        `Need help? Reply directly to this email.`,
+      ].join('\n'),
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Resend HTTP ${res.status}: ${errText}`);
+  }
+  return { sent: true };
+}
+
+export async function handleFulfillmentRequest(request, env) {
+  const url = new URL(request.url);
+  if (url.pathname === '/health') {
+    return Response.json({ status: 'ok', service: 'costopslab-fulfillment-worker' });
+  }
+
+  if (request.method !== 'POST') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+  }
+
+  const provider = url.pathname.includes('creem')
+    ? 'creem'
+    : url.pathname.includes('lemonsqueezy')
+      ? 'lemonsqueezy'
+      : null;
+
+  if (!provider) {
+    return Response.json(
+      { error: 'Use POST /webhooks/creem or POST /webhooks/lemonsqueezy' },
+      { status: 404 }
+    );
+  }
+
+  const rawBody = await request.text();
+  const sigHeader =
+    provider === 'creem'
+      ? request.headers.get('creem-signature') || request.headers.get('x-creem-signature')
+      : request.headers.get('x-signature');
+  const secret =
+    provider === 'creem' ? env.CREEM_WEBHOOK_SECRET : env.LEMONSQUEEZY_WEBHOOK_SECRET;
+
+  const valid = await verifyWebhookSignature(rawBody, sigHeader, secret);
+  if (!valid) {
+    return Response.json({ error: 'Invalid webhook signature' }, { status: 401 });
+  }
+
+  const payload = JSON.parse(rawBody);
+  const order = normalizeWebhookEvent(provider, payload);
+
+  // Special case 1: Refund / dispute / chargeback -> immediately escalate to human
+  if (order.isHumanEscalation) {
+    await notifyHumanOperator(
+      env,
+      `Refund/Dispute (${provider}: ${order.eventType})`,
+      `Order: ${order.orderId}\nBuyer: ${order.email}\nProduct: ${order.productName}\nAmount: $${order.amountUsd.toFixed(2)}\nAction required: Review in ${provider} dashboard.`
+    );
+    return Response.json({ ok: true, action: 'escalated_to_human', orderId: order.orderId });
+  }
+
+  // Normal path: Completed order -> idempotent zero-touch fulfillment
+  if (order.isOrderComplete) {
+    const kvKey = `order:${provider}:${order.orderId}`;
+    if (env.ORDERS_KV) {
+      const existing = await env.ORDERS_KV.get(kvKey);
+      if (existing) {
+        return Response.json({ ok: true, action: 'duplicate_ignored', orderId: order.orderId });
+      }
+    }
+
+    const licenseKey = await generateLicenseKey(
+      order.orderId,
+      order.email,
+      env.LICENSE_SIGNING_SECRET || secret
+    );
+
+    try {
+      await sendDeliveryEmail(env, order, licenseKey);
+    } catch (err) {
+      await notifyHumanOperator(
+        env,
+        `Delivery Email Failed (${order.orderId})`,
+        `Buyer: ${order.email}\nLicense: ${licenseKey}\nError: ${err.message}`
+      );
+      return Response.json({ ok: false, error: 'delivery_failed_escalated' }, { status: 502 });
+    }
+
+    if (env.ORDERS_KV) {
+      await env.ORDERS_KV.put(
+        kvKey,
+        JSON.stringify({
+          ...order,
+          licenseKey,
+          fulfilledAt: new Date().toISOString(),
+        })
+      );
+    }
+
+    return Response.json({
+      ok: true,
+      action: 'fulfilled',
+      orderId: order.orderId,
+      licenseKey,
+    });
+  }
+
+  return Response.json({ ok: true, action: 'ignored_event', eventType: order.eventType });
+}
+
+export default {
+  async fetch(request, env) {
+    return handleFulfillmentRequest(request, env);
+  },
+};

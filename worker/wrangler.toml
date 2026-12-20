@@ -1,0 +1,21 @@
+name = "costopslab-fulfillment"
+main = "fulfillment-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+FROM_EMAIL = "CostOpsLab <downloads@costopslab.com>"
+DEFAULT_DOWNLOAD_URL = "https://costopslab.com/packs/"
+
+# Create KV namespace via: npx wrangler kv namespace create ORDERS_KV
+# [[kv_namespaces]]
+# binding = "ORDERS_KV"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Configure secrets via `wrangler secret put`:
+# - CREEM_WEBHOOK_SECRET
+# - LEMONSQUEEZY_WEBHOOK_SECRET
+# - LICENSE_SIGNING_SECRET
+# - RESEND_API_KEY
+# - FEISHU_WEBHOOK_URL (optional)
+# - TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID (optional)
+# - PRODUCT_DOWNLOAD_MAP_JSON (e.g. {"prod_123":"https://r2-signed-link/pack.zip"})

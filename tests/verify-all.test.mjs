@@ -1,0 +1,226 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import {
+  calculateLlmMonthlyCost,
+  calculatePlatformTierCost,
+  calculateVoiceAgentMonthlyCost,
+} from '../lib/pricing.mjs';
+import { evaluateCatalogQuality } from '../scripts/quality-gate.mjs';
+import { evaluateSentinelSignals } from '../scripts/sentinel.mjs';
+import {
+  computeHmacSha256Hex,
+  handleFulfillmentRequest,
+} from '../worker/fulfillment-worker.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+test('Pricing math: LLM monthly cost with prompt cache hit rate', () => {
+  const model = { promptPer1M: 2.0, completionPer1M: 10.0, cacheReadPer1M: 0.2 };
+  const res = calculateLlmMonthlyCost(model, {
+    requestsPerDay: 1000,
+    inputTokens: 1000,
+    outputTokens: 500,
+    cacheHitRate: 0.5,
+  });
+  // 30,000 reqs -> 30M input (15M uncached @ $2 = $30, 15M cached @ $0.2 = $3), 15M output @ $10 = $150 -> $183/mo
+  assert.equal(res.monthlyRequests, 30000);
+  assert.equal(res.monthlyUsd, 183);
+  assert.equal(res.annualUsd, 2196);
+});
+
+test('Pricing math: Automation platforms TCO (Zapier vs Make vs Self-Hosted n8n)', async () => {
+  const platformsData = JSON.parse(
+    await fs.readFile(path.join(ROOT, 'data/platforms.json'), 'utf8')
+  );
+  const zapier = calculatePlatformTierCost(platformsData.platforms[0], 15000, 6);
+  const make = calculatePlatformTierCost(platformsData.platforms[1], 15000, 6);
+  const selfHosted = calculatePlatformTierCost(platformsData.platforms[3], 15000, 6);
+
+  assert.equal(zapier.billableUnits, 75000);
+  assert.equal(make.billableUnits, 90000);
+  assert.equal(selfHosted.monthlyUsd, 6);
+  assert.ok(zapier.monthlyUsd > make.monthlyUsd);
+  assert.ok(make.monthlyUsd > selfHosted.monthlyUsd);
+});
+
+test('Pricing math: AI voice agent monthly estimate', async () => {
+  const platformsData = JSON.parse(
+    await fs.readFile(path.join(ROOT, 'data/platforms.json'), 'utf8')
+  );
+  const res = calculateVoiceAgentMonthlyCost(
+    { promptPer1M: 1.0, completionPer1M: 3.0 },
+    platformsData.voiceStack,
+    1000
+  );
+  assert.ok(res.monthlyUsd > 100 && res.monthlyUsd < 120);
+  assert.ok(res.costPerMinuteUsd > 0.1);
+});
+
+test('Quality gate: passes healthy catalog and blocks sudden >35% collapse', async () => {
+  const catalog = JSON.parse(await fs.readFile(path.join(ROOT, 'data/catalog.json'), 'utf8'));
+  const okRes = evaluateCatalogQuality(catalog, [
+    { totalModels: catalog.stats.totalModels },
+    { totalModels: catalog.stats.totalModels },
+  ]);
+  assert.equal(okRes.passed, true);
+
+  const collapsed = { ...catalog, models: catalog.models.slice(0, 100) };
+  const badRes = evaluateCatalogQuality(collapsed, [
+    { totalModels: 470 },
+    { totalModels: 100 },
+  ]);
+  assert.equal(badRes.passed, false);
+  assert.ok(badRes.errors.some((e) => e.includes('dropped')));
+});
+
+test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt exist', async () => {
+  const required = [
+    'dist/index.html',
+    'dist/calculators/automation-cost/index.html',
+    'dist/calculators/ai-voice-agent-cost/index.html',
+    'dist/models/index.html',
+    'dist/mcp-directory/index.html',
+    'dist/packs/index.html',
+    'dist/sitemap.xml',
+    'dist/robots.txt',
+    'dist/llms.txt',
+    'dist/feed.xml',
+    'dist/data/models-compact.json',
+    'dist/data/health.json',
+  ];
+  for (const rel of required) {
+    const stat = await fs.stat(path.join(ROOT, rel));
+    assert.ok(stat.size > 50, `${rel} should be non-empty`);
+  }
+
+  const sitemap = await fs.readFile(path.join(ROOT, 'dist/sitemap.xml'), 'utf8');
+  const urlCount = (sitemap.match(/<loc>/g) || []).length;
+  assert.ok(urlCount >= 40, `Expected >= 40 URLs in sitemap, got ${urlCount}`);
+});
+
+test('Digital products: n8n JSON workflows are valid & packaged ZIPs exist', async () => {
+  const wfDir = path.join(ROOT, 'products/n8n-production-starter-pack/workflows');
+  const files = (await fs.readdir(wfDir)).filter((f) => f.endsWith('.json'));
+  assert.equal(files.length, 3);
+  for (const f of files) {
+    const parsed = JSON.parse(await fs.readFile(path.join(wfDir, f), 'utf8'));
+    assert.ok(Array.isArray(parsed.nodes) && parsed.nodes.length >= 4);
+    assert.ok(parsed.connections && typeof parsed.connections === 'object');
+  }
+
+  const manifest = JSON.parse(await fs.readFile(path.join(ROOT, 'releases/manifest.json'), 'utf8'));
+  assert.equal(manifest.packages.length, 3);
+  for (const pkg of manifest.packages) {
+    assert.ok(pkg.bytes > 1000 && pkg.sha256.length === 64);
+  }
+});
+
+test('Fulfillment worker: validates HMAC, fulfills Creem order idempotently, escalates refunds', async () => {
+  const secret = 'test_creem_secret_123';
+  const kvStore = new Map();
+  const env = {
+    CREEM_WEBHOOK_SECRET: secret,
+    LICENSE_SIGNING_SECRET: 'license_secret_456',
+    ORDERS_KV: {
+      get: async (k) => kvStore.get(k) || null,
+      put: async (k, v) => kvStore.set(k, v),
+    },
+  };
+
+  // 1) Forged signature must be rejected (401)
+  const badReq = new Request('https://worker.example/webhooks/creem', {
+    method: 'POST',
+    headers: { 'creem-signature': 'deadbeef' },
+    body: JSON.stringify({ eventType: 'checkout.completed' }),
+  });
+  const badRes = await handleFulfillmentRequest(badReq, env);
+  assert.equal(badRes.status, 401);
+
+  // 2) Valid Creem checkout.completed -> fulfilled + license key returned
+  const orderPayload = JSON.stringify({
+    eventType: 'checkout.completed',
+    object: {
+      order: { id: 'ord_999', amount: 2900 },
+      customer: { email: 'buyer@example.com' },
+      product: { id: 'prod_n8n', name: 'Self-Hosted n8n Starter Pack' },
+    },
+  });
+  const validSig = await computeHmacSha256Hex(secret, orderPayload);
+  const okReq = new Request('https://worker.example/webhooks/creem', {
+    method: 'POST',
+    headers: { 'creem-signature': validSig },
+    body: orderPayload,
+  });
+  const okRes = await handleFulfillmentRequest(okReq, env);
+  assert.equal(okRes.status, 200);
+  const okJson = await okRes.json();
+  assert.equal(okJson.action, 'fulfilled');
+  assert.match(okJson.licenseKey, /^COL-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}-[A-F0-9]{4}$/);
+
+  // 3) Duplicate retry -> ignored idempotently
+  const dupReq = new Request('https://worker.example/webhooks/creem', {
+    method: 'POST',
+    headers: { 'creem-signature': validSig },
+    body: orderPayload,
+  });
+  const dupJson = await (await handleFulfillmentRequest(dupReq, env)).json();
+  assert.equal(dupJson.action, 'duplicate_ignored');
+
+  // 4) Refund event -> escalated to human operator
+  const refundPayload = JSON.stringify({
+    eventType: 'refund.created',
+    object: {
+      order: { id: 'ord_999', amount: 2900 },
+      customer: { email: 'buyer@example.com' },
+      product: { id: 'prod_n8n', name: 'Self-Hosted n8n Starter Pack' },
+    },
+  });
+  const refundSig = await computeHmacSha256Hex(secret, refundPayload);
+  const refReq = new Request('https://worker.example/webhooks/creem', {
+    method: 'POST',
+    headers: { 'creem-signature': refundSig },
+    body: refundPayload,
+  });
+  const refJson = await (await handleFulfillmentRequest(refReq, env)).json();
+  assert.equal(refJson.action, 'escalated_to_human');
+});
+
+test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue drop, flags 3x breakout', () => {
+  const now = Date.now();
+  const freshCatalog = {
+    syncedAt: new Date(now - 2 * 36e5).toISOString(),
+    sourceStatus: { openRouter: 'live', npmMcp: 'live' },
+    stats: { totalModels: 470 },
+  };
+  const quiet = evaluateSentinelSignals({
+    catalog: freshCatalog,
+    history: [{ totalModels: 468 }, { totalModels: 470 }],
+    liveHealth: { ok: true, latencyMs: 180 },
+    metrics: { baselineDailyUsd: 20, recent3dAvgUsd: 21 },
+    nowMs: now,
+  });
+  assert.equal(quiet.healthy, true);
+  assert.equal(quiet.shouldNotify, false);
+
+  const revenueDrop = evaluateSentinelSignals({
+    catalog: freshCatalog,
+    metrics: { baselineDailyUsd: 20, recent3dAvgUsd: 8 },
+    nowMs: now,
+  });
+  assert.equal(revenueDrop.healthy, false);
+  assert.equal(revenueDrop.shouldNotify, true);
+
+  const breakout = evaluateSentinelSignals({
+    catalog: freshCatalog,
+    metrics: { baselineDailyUsd: 15, recent3dAvgUsd: 55 },
+    nowMs: now,
+  });
+  assert.equal(breakout.healthy, true);
+  assert.equal(breakout.shouldNotify, true);
+  assert.equal(breakout.opportunities.length, 1);
+});

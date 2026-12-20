@@ -1,0 +1,19 @@
+{
+  "brandName": "CostOpsLab",
+  "tagline": "Live AI API Pricing, Automation Cost Calculators & Production n8n Starter Kits",
+  "domain": "https://costopslab.com",
+  "contactEmail": "support@costopslab.com",
+  "language": "en",
+  "gaMeasurementId": "",
+  "indexNowKey": "b8c4e7f192d04a6c9e3f5b1a7d2c8e40",
+  "dataSources": {
+    "openRouterModelsUrl": "https://openrouter.ai/api/v1/models",
+    "npmMcpSearchUrl": "https://registry.npmjs.org/-/v1/search?text=keywords:mcp-server&size=60",
+    "n8nTemplatesUrl": "https://api.n8n.io/api/templates/search?rows=30"
+  },
+  "seo": {
+    "maxComparisonPairs": 66,
+    "topFeaturedModels": 20,
+    "maxMcpPackages": 50
+  }
+}

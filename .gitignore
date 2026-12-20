@@ -1,0 +1,7 @@
+node_modules/
+dist/
+releases/
+.env
+.DS_Store
+*.log
+会话索引.md

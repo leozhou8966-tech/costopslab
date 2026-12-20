@@ -1,0 +1,32 @@
+name: Silent Anomaly Sentinel & Weekly Digest
+
+on:
+  schedule:
+    # Check health every 6 hours (silent when healthy!)
+    - cron: '15 */6 * * *'
+    # Sunday 09:00 Beijing Time (01:00 UTC) calm 5-line weekly digest
+    - cron: '0 1 * * 0'
+  workflow_dispatch:
+
+jobs:
+  sentinel-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run anomaly sentinel
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERT_TO_EMAIL: ${{ secrets.ALERT_TO_EMAIL }}
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 1 * * 0" ]; then
+            node scripts/sentinel.mjs --weekly --check-live
+          else
+            node scripts/sentinel.mjs --check-live
+          fi

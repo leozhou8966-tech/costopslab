@@ -1,0 +1,80 @@
+name: Daily Sync, Quality Gate, Build & Deploy
+
+on:
+  schedule:
+    # Runs automatically every day at 03:00 UTC (11:00 Beijing Time)
+    - cron: '0 3 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-build-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Sync official public APIs (OpenRouter + npm MCP + n8n)
+        run: npm run sync
+
+      - name: Run quality & anti-corruption gate
+        run: npm run gate
+
+      - name: Build static site & programmatic pages
+        run: npm run build
+
+      - name: Package downloadable digital products
+        run: npm run package-products
+
+      - name: Run automated verification test suite
+        run: npm test
+
+      - name: Deploy to Cloudflare Pages (if secrets configured)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'costopslab' }}
+
+      - name: Notify IndexNow (Bing / Yandex / AI search discovery)
+        if: ${{ secrets.INDEXNOW_KEY != '' }}
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: npm run ping-indexnow
+
+      - name: Commit refreshed data snapshot
+        run: |
+          git config user.name "costopslab-bot"
+          git config user.email "bot@costopslab.com"
+          git add data/catalog.json data/sync-history.json
+          git diff --staged --quiet || git commit -m "chore(data): daily automated catalog sync"
+          git push || true
+
+      - name: Escalate ONLY on pipeline failure
+        if: failure()
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          node -e "
+            const msg = '[URGENT] Daily Sync/Deploy workflow FAILED in GitHub Actions. Check run: ' + process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID;
+            (async () => {
+              if (process.env.FEISHU_WEBHOOK_URL) {
+                await fetch(process.env.FEISHU_WEBHOOK_URL, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ msg_type: 'text', content: { text: msg } }) });
+              }
+              if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+                await fetch('https://api.telegram.org/bot' + process.env.TELEGRAM_BOT_TOKEN + '/sendMessage', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: msg }) });
+              }
+            })();
+          "

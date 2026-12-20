@@ -1,0 +1,74 @@
+{
+  "updatedAt": "2026-12-20",
+  "note": "Public list pricing reference tiers (monthly USD, annual billing equivalents noted). Users can also customize rates directly in the calculator.",
+  "platforms": [
+    {
+      "id": "zapier",
+      "name": "Zapier",
+      "billingUnit": "tasks",
+      "unitNote": "Each successful action step counts as 1 task (multi-step workflows multiply task usage).",
+      "tiers": [
+        { "limit": 750, "monthlyUsd": 29.99 },
+        { "limit": 2000, "monthlyUsd": 73.50 },
+        { "limit": 5000, "monthlyUsd": 103.50 },
+        { "limit": 10000, "monthlyUsd": 154.50 },
+        { "limit": 20000, "monthlyUsd": 223.50 },
+        { "limit": 50000, "monthlyUsd": 388.50 },
+        { "limit": 100000, "monthlyUsd": 598.50 },
+        { "limit": 200000, "monthlyUsd": 998.50 },
+        { "limit": 500000, "monthlyUsd": 1998.50 }
+      ],
+      "overagePer10kUsd": 42
+    },
+    {
+      "id": "make",
+      "name": "Make.com",
+      "billingUnit": "operations",
+      "unitNote": "Every module execution (including triggers & routers) counts as 1 operation.",
+      "tiers": [
+        { "limit": 10000, "monthlyUsd": 10.59 },
+        { "limit": 20000, "monthlyUsd": 18.82 },
+        { "limit": 40000, "monthlyUsd": 34.12 },
+        { "limit": 80000, "monthlyUsd": 65.88 },
+        { "limit": 150000, "monthlyUsd": 116.47 },
+        { "limit": 300000, "monthlyUsd": 222.35 },
+        { "limit": 500000, "monthlyUsd": 351.76 }
+      ],
+      "overagePer10kUsd": 7.5
+    },
+    {
+      "id": "n8n-cloud",
+      "name": "n8n Cloud",
+      "billingUnit": "executions",
+      "unitNote": "Billed per full workflow execution regardless of how many nodes/steps run inside it.",
+      "tiers": [
+        { "limit": 2500, "monthlyUsd": 24 },
+        { "limit": 10000, "monthlyUsd": 60 },
+        { "limit": 50000, "monthlyUsd": 150 },
+        { "limit": 100000, "monthlyUsd": 260 },
+        { "limit": 250000, "monthlyUsd": 540 }
+      ],
+      "overagePer10kUsd": 20
+    },
+    {
+      "id": "n8n-self-hosted",
+      "name": "Self-Hosted n8n (VPS)",
+      "billingUnit": "unlimited executions",
+      "unitNote": "Fixed VPS server cost (~$6-$24/mo) handles 50k-500k+ workflow executions with zero per-step tax.",
+      "tiers": [
+        { "limit": 50000, "monthlyUsd": 6 },
+        { "limit": 200000, "monthlyUsd": 12 },
+        { "limit": 500000, "monthlyUsd": 24 },
+        { "limit": 2000000, "monthlyUsd": 48 }
+      ],
+      "overagePer10kUsd": 0
+    }
+  ],
+  "voiceStack": {
+    "elevenlabsPerMinUsd": 0.08,
+    "telephonyPerMinUsd": 0.015,
+    "sttPerMinUsd": 0.006,
+    "avgTokensPerMinInput": 650,
+    "avgTokensPerMinOutput": 180
+  }
+}

@@ -1,0 +1,213 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+/**
+ * Human-in-the-Loop Anomaly Sentinel.
+ * Philosophy:
+ * - Stay 100% SILENT when the system is healthy (zero notification fatigue).
+ * - Alert immediately ONLY when human judgment is genuinely required:
+ *   1. Live site unreachable or health check fails
+ *   2. Data sync stale (>36h) or sudden catalog drop (>25%)
+ *   3. All live upstream APIs failed (running on fallback)
+ *   4. Revenue/traffic drops >40% over 3-day window OR spikes >300% (opportunity signal)
+ * - Optional `--weekly` flag sends a calm 5-line Sunday digest.
+ */
+
+export function evaluateSentinelSignals({
+  catalog,
+  history = [],
+  liveHealth = null,
+  metrics = null,
+  nowMs = Date.now(),
+}) {
+  const alerts = [];
+  const opportunities = [];
+
+  if (!catalog) {
+    alerts.push('Local data/catalog.json missing.');
+  } else {
+    const ageHours = (nowMs - new Date(catalog.syncedAt || 0).getTime()) / 36e5;
+    if (!Number.isFinite(ageHours) || ageHours > 36) {
+      alerts.push(`Data sync is stale (${Number.isFinite(ageHours) ? ageHours.toFixed(1) : 'N/A'}h > 36h).`);
+    }
+
+    const statuses = Object.values(catalog.sourceStatus || {});
+    if (statuses.length > 0 && statuses.every((s) => s !== 'live')) {
+      alerts.push('All upstream public data sources failed and fell back to cached snapshots.');
+    }
+
+    if (Array.isArray(history) && history.length >= 2) {
+      const prev = history[history.length - 2];
+      if (prev?.totalModels > 0) {
+        const dropPct = ((prev.totalModels - catalog.stats.totalModels) / prev.totalModels) * 100;
+        if (dropPct > 25) {
+          alerts.push(
+            `Model catalog dropped by ${dropPct.toFixed(1)}% (${prev.totalModels} -> ${catalog.stats.totalModels}).`
+          );
+        }
+      }
+    }
+  }
+
+  if (liveHealth) {
+    if (!liveHealth.ok) {
+      alerts.push(`Live production endpoint unhealthy: ${liveHealth.error || `HTTP ${liveHealth.status}`}`);
+    } else if (liveHealth.latencyMs > 4000) {
+      alerts.push(`Live site latency high (${liveHealth.latencyMs}ms).`);
+    }
+  }
+
+  // Optional 3-day rolling traffic/revenue check
+  if (metrics && Number(metrics.baselineDailyUsd) > 0 && Number.isFinite(Number(metrics.recent3dAvgUsd))) {
+    const ratio = Number(metrics.recent3dAvgUsd) / Number(metrics.baselineDailyUsd);
+    if (ratio < 0.6) {
+      alerts.push(
+        `Revenue drop alert: 3-day avg ($${Number(metrics.recent3dAvgUsd).toFixed(2)}/d) is ${((1 - ratio) * 100).toFixed(0)}% below baseline ($${Number(metrics.baselineDailyUsd).toFixed(2)}/d).`
+      );
+    } else if (ratio >= 3.0) {
+      opportunities.push(
+        `Breakout spike detected: 3-day avg ($${Number(metrics.recent3dAvgUsd).toFixed(2)}/d) is ${ratio.toFixed(1)}x baseline! Consider doubling down on top converting page.`
+      );
+    }
+  }
+
+  const shouldNotify = alerts.length > 0 || opportunities.length > 0;
+  return {
+    healthy: alerts.length === 0,
+    shouldNotify,
+    alerts,
+    opportunities,
+  };
+}
+
+async function checkLiveSite(domain) {
+  if (!domain || domain.includes('example.com')) return null;
+  const target = `${domain.replace(/\/$/, '')}/data/health.json`;
+  const start = Date.now();
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(target, { signal: controller.signal });
+    clearTimeout(timer);
+    const latencyMs = Date.now() - start;
+    if (!res.ok) return { ok: false, status: res.status, latencyMs };
+    const json = await res.json();
+    return { ok: json?.status === 'ok', status: res.status, latencyMs, data: json };
+  } catch (err) {
+    return { ok: false, error: err.message, latencyMs: Date.now() - start };
+  }
+}
+
+async function dispatchNotification(message) {
+  const sentTo = [];
+
+  if (process.env.FEISHU_WEBHOOK_URL) {
+    const r = await fetch(process.env.FEISHU_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ msg_type: 'text', content: { text: message } }),
+    });
+    if (r.ok) sentTo.push('feishu');
+  }
+
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    const r = await fetch(
+      `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text: message }),
+      }
+    );
+    if (r.ok) sentTo.push('telegram');
+  }
+
+  if (process.env.RESEND_API_KEY && process.env.ALERT_TO_EMAIL) {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: process.env.FROM_EMAIL || 'Sentinel <alerts@costopslab.com>',
+        to: [process.env.ALERT_TO_EMAIL],
+        subject: '[CostOpsLab Sentinel] Action / Digest Notice',
+        text: message,
+      }),
+    });
+    if (r.ok) sentTo.push('email');
+  }
+
+  return sentTo;
+}
+
+async function main() {
+  const isWeekly = process.argv.includes('--weekly');
+  const checkLive = process.argv.includes('--check-live');
+
+  const site = JSON.parse(await fs.readFile(path.join(ROOT, 'config/site.json'), 'utf8'));
+  const catalog = JSON.parse(await fs.readFile(path.join(ROOT, 'data/catalog.json'), 'utf8'));
+  let history = [];
+  try {
+    history = JSON.parse(await fs.readFile(path.join(ROOT, 'data/sync-history.json'), 'utf8'));
+  } catch {
+    history = [];
+  }
+
+  let metrics = null;
+  try {
+    metrics = JSON.parse(await fs.readFile(path.join(ROOT, 'data/metrics.json'), 'utf8'));
+  } catch {
+    metrics = null;
+  }
+
+  const liveHealth = checkLive ? await checkLiveSite(process.env.SITE_URL || site.domain) : null;
+  const evalResult = evaluateSentinelSignals({ catalog, history, liveHealth, metrics });
+
+  if (!evalResult.shouldNotify && !isWeekly) {
+    console.log('[sentinel] System 100% healthy. Staying silent (no operator interruption).');
+    return;
+  }
+
+  const lines = [];
+  if (evalResult.alerts.length > 0) {
+    lines.push(`[URGENT — HUMAN DECISION NEEDED] ${site.brandName}`);
+    for (const a of evalResult.alerts) lines.push(`- ${a}`);
+  } else if (evalResult.opportunities.length > 0) {
+    lines.push(`[OPPORTUNITY SIGNAL] ${site.brandName}`);
+    for (const o of evalResult.opportunities) lines.push(`- ${o}`);
+  } else if (isWeekly) {
+    lines.push(`[WEEKLY 5-LINE DIGEST] ${site.brandName}`);
+    lines.push(`- Status: ALL GREEN (zero incidents)`);
+    lines.push(
+      `- Catalog: ${catalog.stats.totalModels} LLM models, ${catalog.stats.totalMcpPackages} MCP servers`
+    );
+    lines.push(`- Last Auto-Sync: ${catalog.syncedAt}`);
+    lines.push(`- Action Needed: None. System running on autopilot.`);
+  }
+
+  const message = lines.join('\n');
+  console.log('[sentinel] Dispatch payload:\n' + message);
+  const channels = await dispatchNotification(message);
+  console.log(
+    channels.length > 0
+      ? `[sentinel] Delivered via: ${channels.join(', ')}`
+      : '[sentinel] No webhook secrets configured yet (dry-run log only).'
+  );
+
+  if (!evalResult.healthy && process.argv.includes('--fail-on-alert')) {
+    process.exit(1);
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('[sentinel] Fatal:', err);
+    process.exit(1);
+  });
+}
