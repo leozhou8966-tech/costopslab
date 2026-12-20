@@ -253,6 +253,13 @@ export async function handleFulfillmentRequest(request, env) {
       );
     }
 
+    // Instant live sale notification to Feishu / Telegram (silent if webhook secrets unset)
+    await notifyHumanOperator(
+      env,
+      `🎉 New Sale (+$${order.amountUsd.toFixed(2)} USD via ${provider})`,
+      `Product: ${order.productName}\nOrder: ${order.orderId}\nBuyer: ${order.email}\nLicense: ${licenseKey}`
+    );
+
     return Response.json({
       ok: true,
       action: 'fulfilled',

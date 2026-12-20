@@ -58,7 +58,8 @@
         "README.md"
       ],
       "checkoutUrl": "https://www.creem.io/product/prod_60JzN8RjOXEPb1nP36zCey",
-      "fallbackCheckoutUrl": "",
+      "fallbackCheckoutUrl": "https://costopslab.gumroad.com/l/mxokft",
+      "coverImage": "/assets/covers/n8n-production-starter-pack.png",
       "releaseFile": "n8n-production-starter-pack.zip"
     },
     {
@@ -81,7 +82,8 @@
         "README.md"
       ],
       "checkoutUrl": "https://www.creem.io/product/prod_3tTQIWfu4AKxFI48AvY6ps",
-      "fallbackCheckoutUrl": "",
+      "fallbackCheckoutUrl": "https://costopslab.gumroad.com/l/ootif",
+      "coverImage": "/assets/covers/ai-cost-guard-kit.png",
       "releaseFile": "ai-cost-guard-kit.zip"
     },
     {
@@ -105,7 +107,8 @@
         "04-anomaly-sentinel/ (sentinel.mjs)"
       ],
       "checkoutUrl": "https://www.creem.io/product/prod_5W8e8kdc0s524trKShBfsp",
-      "fallbackCheckoutUrl": "",
+      "fallbackCheckoutUrl": "https://costopslab.gumroad.com/l/nvxsyk",
+      "coverImage": "/assets/covers/solo-ops-automation-bundle.png",
       "releaseFile": "solo-ops-automation-bundle.zip"
     }
   ],

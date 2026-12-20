@@ -1072,6 +1072,11 @@ function buildPacksStorePage(site, monetization, catalog) {
           const act = getProductActionHref(site, p);
           return `<article class="card" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
+          ${
+            p.coverImage
+              ? `<img src="${escapeHtml(p.coverImage)}" alt="${escapeHtml(p.name)}" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-bottom:14px;display:block;" />`
+              : ''
+          }
           <div class="flex-row" style="justify-content:space-between;">
             <span class="pill pill-green">${escapeHtml(p.badge)}</span>
             <span class="mono" style="font-size:1.25rem;"><strong>$${p.priceUsd}</strong> <span class="muted" style="text-decoration:line-through;font-size:0.88rem;">$${p.compareAtUsd}</span></span>
@@ -1094,11 +1099,27 @@ function buildPacksStorePage(site, monetization, catalog) {
         </div>
         <div>
           <a class="btn btn-primary" style="width:100%;" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+          ${
+            p.fallbackCheckoutUrl
+              ? `<a class="btn btn-outline mt-1" style="width:100%;font-size:0.84rem;padding:8px 12px;" href="${escapeHtml(p.fallbackCheckoutUrl)}" target="_blank" rel="noopener sponsored">Or Checkout via Gumroad (PayPal / Card)</a>`
+              : ''
+          }
           <p class="muted mt-1" style="font-size:0.78rem;text-align:center;">Global taxes &amp; invoices handled via Merchant of Record. <a href="/refund-policy/">14-day refund policy</a> • <a href="/terms/">Commercial license</a>.</p>
         </div>
       </article>`;
         })
         .join('')}
+    </div>
+
+    <div class="cta-banner">
+      <div>
+        <h3 style="margin:0;color:#fff;">Not Ready to Buy Yet? Grab Our Free Lite Stack &amp; Price-Drop Radar</h3>
+        <p>Try our free MIT-licensed n8n Docker + Caddy starter on GitHub, or subscribe free to get alerted whenever OpenAI, Anthropic, Google, or DeepSeek cut API pricing.</p>
+      </div>
+      <div class="flex-row">
+        <a class="btn btn-emerald" href="https://costopslab.gumroad.com/subscribe" target="_blank" rel="noopener">Subscribe Free (Price-Drop Alerts) →</a>
+        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">Free MIT Lite Repo</a>
+      </div>
     </div>
 
     <h2>Frequently Asked Questions</h2>
@@ -1145,8 +1166,18 @@ async function main() {
   const topSingleModels = selectTopIndividualModels(catalog.models, 100);
   const singleModelSlugs = new Set(topSingleModels.map((m) => m.slug));
 
-  // Static assets, live SVG badges, OG preview card & compact JSON data
+  // Static assets, live SVG badges, OG preview card, product cover PNGs & compact JSON data
   await writePage('assets/style.css', SITE_CSS.trim() + '\n');
+  const coversSrcDir = path.join(ROOT, 'assets/covers');
+  try {
+    const coverFiles = (await fs.readdir(coversSrcDir)).filter((f) => /\.(png|jpg|jpeg|webp|svg)$/i.test(f));
+    await fs.mkdir(path.join(DIST, 'assets/covers'), { recursive: true });
+    for (const f of coverFiles) {
+      await fs.copyFile(path.join(coversSrcDir, f), path.join(DIST, 'assets/covers', f));
+    }
+  } catch {
+    // Optional covers directory
+  }
   const badgeAssets = buildBadgesAndOgAssets(site, catalog);
   for (const [relPath, svgContent] of Object.entries(badgeAssets)) {
     await writePage(relPath, svgContent);

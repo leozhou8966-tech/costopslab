@@ -117,6 +117,61 @@ function normalizeOpenRouterModels(rawData) {
   });
 }
 
+function normalizeLiteLlmModels(rawObj) {
+  const seenSlugs = new Set();
+  const normalized = [];
+  for (const [key, item] of Object.entries(rawObj || {})) {
+    if (!item || typeof item !== 'object' || key === 'sample_spec') continue;
+    if (item.mode && item.mode !== 'chat') continue;
+    const promptPerToken = Number(item.input_cost_per_token);
+    const completionPerToken = Number(item.output_cost_per_token);
+    if (!Number.isFinite(promptPerToken) || !Number.isFinite(completionPerToken)) continue;
+    if (promptPerToken <= 0 || completionPerToken <= 0) continue;
+
+    const provider = String(item.litellm_provider || (key.includes('/') ? key.split('/')[0] : 'other')).toLowerCase();
+    const id = key.includes('/') ? key : `${provider}/${key}`;
+    const baseSlug = slugify(id);
+    if (!baseSlug || seenSlugs.has(baseSlug)) continue;
+    seenSlugs.add(baseSlug);
+
+    const promptPer1M = roundMoney(promptPerToken * 1_000_000, 4);
+    const completionPer1M = roundMoney(completionPerToken * 1_000_000, 4);
+    if (promptPer1M > 5000 || completionPer1M > 5000) continue;
+    const blendedPer1M = roundMoney((promptPer1M * 3 + completionPer1M) / 4, 4);
+    const cacheReadRaw = item.cache_read_input_token_cost;
+    const cacheReadPer1M =
+      cacheReadRaw !== undefined && cacheReadRaw !== null && Number.isFinite(Number(cacheReadRaw))
+        ? roundMoney(Number(cacheReadRaw) * 1_000_000, 4)
+        : null;
+
+    let flagshipRank = 0;
+    const lowerId = id.toLowerCase();
+    for (let idx = 0; idx < CURATED_POPULAR_PREFIXES.length; idx++) {
+      if (lowerId.startsWith(CURATED_POPULAR_PREFIXES[idx])) {
+        flagshipRank = 100 - idx * 4;
+        break;
+      }
+    }
+
+    normalized.push({
+      id,
+      slug: baseSlug,
+      name: `${provider}: ${key.split('/').pop()}`,
+      provider,
+      description: `Live API token pricing for ${id} (synced from LiteLLM open pricing registry fallback).`,
+      contextLength: Number(item.max_input_tokens || item.max_tokens || 0),
+      promptPer1M,
+      completionPer1M,
+      blendedPer1M,
+      cacheReadPer1M,
+      isFree: false,
+      created: 0,
+      flagshipRank,
+    });
+  }
+  return normalized.sort((a, b) => b.flagshipRank - a.flagshipRank || a.id.localeCompare(b.id)).slice(0, 600);
+}
+
 function normalizeNpmMcpPackages(rawObjects, limit = 50) {
   const items = [];
   for (const entry of rawObjects || []) {
@@ -224,7 +279,21 @@ async function main() {
     models = normalizeOpenRouterModels(orRes.value.data);
     sourceStatus.openRouter = 'live';
   } else {
-    console.warn('[sync] OpenRouter fetch failed; keeping previous snapshot:', orRes.reason?.message);
+    console.warn('[sync] OpenRouter fetch failed; trying LiteLLM secondary open registry:', orRes.reason?.message);
+    try {
+      const liteUrl =
+        siteConfig.dataSources.liteLlmFallbackUrl ||
+        'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json';
+      const liteRaw = await fetchJsonWithRetry(liteUrl, 'LiteLLM Pricing Registry', 2);
+      const liteModels = normalizeLiteLlmModels(liteRaw);
+      if (liteModels.length >= 150) {
+        models = liteModels;
+        sourceStatus.openRouter = 'litellm_fallback';
+        console.log(`[sync] Secondary LiteLLM mirror succeeded (${liteModels.length} models).`);
+      }
+    } catch (liteErr) {
+      console.warn('[sync] LiteLLM secondary fallback also failed; keeping previous snapshot:', liteErr.message);
+    }
   }
 
   let mcpPackages = previousCatalog?.mcpPackages || [];

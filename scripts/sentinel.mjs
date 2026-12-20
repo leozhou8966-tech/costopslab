@@ -189,12 +189,24 @@ async function main() {
     lines.push(`[OPPORTUNITY SIGNAL] ${site.brandName}`);
     for (const o of evalResult.opportunities) lines.push(`- ${o}`);
   } else if (isWeekly) {
+    let n8nTag = 'unknown';
+    try {
+      const r = await fetch('https://api.github.com/repos/n8n-io/n8n/releases/latest', {
+        headers: { 'User-Agent': 'CostOpsLab-Sentinel/1.0' },
+      });
+      if (r.ok) {
+        const j = await r.json();
+        n8nTag = j.tag_name || 'unknown';
+      }
+    } catch {
+      // Non-fatal
+    }
     lines.push(`[WEEKLY 5-LINE DIGEST] ${site.brandName}`);
     lines.push(`- Status: ALL GREEN (zero incidents)`);
     lines.push(
-      `- Catalog: ${catalog.stats.totalModels} LLM models, ${catalog.stats.totalMcpPackages} MCP servers`
+      `- Catalog: ${catalog.stats.totalModels} LLM models (${catalog.sourceStatus?.openRouter || 'live'}), ${catalog.stats.totalMcpPackages} MCP servers`
     );
-    lines.push(`- Last Auto-Sync: ${catalog.syncedAt}`);
+    lines.push(`- Upstream Watch: latest n8n release ${n8nTag} | Last sync: ${catalog.syncedAt}`);
     lines.push(`- Action Needed: None. System running on autopilot.`);
   }
 
