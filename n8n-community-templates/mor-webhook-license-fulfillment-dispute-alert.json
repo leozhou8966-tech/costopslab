@@ -1,0 +1,110 @@
+{
+  "name": "Automate Digital Product Order Fulfillment & Escalate Refunds (Creem / Lemon Squeezy)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Digital Product Webhook Fulfillment & Refund Escalation\n\n**What this workflow does:**\n1. Receives order webhooks from Merchant-of-Record checkouts (Creem or Lemon Squeezy).\n2. Normalizes buyer email, order ID, product name, and generates a deterministic license key.\n3. Branches automatically:\n   - **Completed order:** Sends instant onboarding & license delivery email via Resend.\n   - **Refund / dispute / chargeback:** Escalates immediately to your Slack/Discord/Feishu ops channel.\n\n### Setup (3 Minutes)\n- Copy the Webhook node's Production URL into Creem or Lemon Squeezy Webhooks.\n- Set environment variables: `RESEND_API_KEY`, `FROM_EMAIL`, `DOWNLOAD_PORTAL_URL`, `OPS_ALERT_WEBHOOK_URL`.\n\n*Compare workflow automation TCO at https://costopslab.com/calculators/automation-cost/*",
+        "height": 420,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-fulfill-0",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, 100]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mor-order-fulfillment",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-in-1",
+      "name": "MoR Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst eventName = String(body.eventType || body.meta?.event_name || 'unknown');\nconst isRefund = /refund|dispute|chargeback/i.test(eventName);\nconst email = String(body.object?.customer?.email || body.data?.attributes?.user_email || '');\nconst orderId = String(body.object?.order?.id || body.data?.id || ('ord_' + Date.now()));\nconst productName = String(body.object?.product?.name || body.data?.attributes?.first_order_item?.product_name || 'Digital Pack');\nconst licenseKey = 'LIC-' + Buffer.from(orderId + ':' + email).toString('base64').replace(/[^A-Z0-9]/gi, '').slice(0, 16).toUpperCase();\n\nreturn [{ json: { eventName, isRefund, email, orderId, productName, licenseKey } }];"
+      },
+      "id": "normalize-2",
+      "name": "Normalize Order & License",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.isRefund }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "branch-refund-3",
+      "name": "Is Refund or Dispute?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.OPS_ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[URGENT DISPUTE/REFUND] Order ' + $json.orderId + ' (' + $json.email + ') — Event: ' + $json.eventName }) }}"
+      },
+      "id": "alert-ops-4",
+      "name": "Escalate Refund to Operator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RESEND_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: $env.FROM_EMAIL || 'downloads@yourdomain.com', to: [$json.email], subject: 'Your download & license key: ' + $json.productName, text: 'Thank you for your purchase!\\n\\nProduct: ' + $json.productName + '\\nOrder ID: ' + $json.orderId + '\\nLicense Key: ' + $json.licenseKey + '\\nDownload Portal: ' + ($env.DOWNLOAD_PORTAL_URL || 'https://yourdomain.com/packs/') }) }}"
+      },
+      "id": "deliver-email-5",
+      "name": "Send License Email via Resend",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1020, 420]
+    }
+  ],
+  "connections": {
+    "MoR Order Webhook": {
+      "main": [[{ "node": "Normalize Order & License", "type": "main", "index": 0 }]]
+    },
+    "Normalize Order & License": {
+      "main": [[{ "node": "Is Refund or Dispute?", "type": "main", "index": 0 }]]
+    },
+    "Is Refund or Dispute?": {
+      "main": [
+        [{ "node": "Escalate Refund to Operator", "type": "main", "index": 0 }],
+        [{ "node": "Send License Email via Resend", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

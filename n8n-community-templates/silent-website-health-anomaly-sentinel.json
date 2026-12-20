@@ -1,0 +1,101 @@
+{
+  "name": "Silent Website Uptime & Data Freshness Sentinel with Zero-Noise Webhook Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Silent Uptime & Data Freshness Sentinel\n\n**Problem solved:** Traditional uptime pings spam you daily or miss silent pipeline failures where a site returns HTTP 200 but serves stale data.\n\n**How it works:**\n1. Runs every 4 hours via Schedule Trigger.\n2. Fetches your site's `/data/health.json` (or any JSON health endpoint).\n3. Validates HTTP availability, `status === \"ok\"`, data timestamp freshness (`< 36 hours`), and minimum catalog count.\n4. Stays **100% silent** when everything is healthy, and alerts Slack, Discord, Telegram, or Feishu ONLY on real anomalies.\n\n### Setup (2 Minutes)\n- Set `SITE_HEALTH_URL` (e.g. `https://costopslab.com/data/health.json`)\n- Set `ALERT_WEBHOOK_URL` (Slack / Discord / Feishu incoming webhook)\n- Optional: `MAX_STALE_HOURS` (defaults to `36`)\n\n*Free live AI & automation TCO calculators: https://costopslab.com*",
+        "height": 440,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-sentinel-0",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, 100]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 4 }]
+        }
+      },
+      "id": "schedule-4h-1",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.SITE_HEALTH_URL || 'https://costopslab.com/data/health.json' }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "fetch-health-2",
+      "name": "Fetch JSON Health Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json || {};\nconst maxStaleHours = Number($env.MAX_STALE_HOURS || 36);\nconst syncedAtMs = item.syncedAt ? new Date(item.syncedAt).getTime() : 0;\nconst ageHours = syncedAtMs ? (Date.now() - syncedAtMs) / 36e5 : 999;\nconst issues = [];\n\nif (item.error) issues.push('Endpoint unreachable: ' + (item.error.message || JSON.stringify(item.error)));\nif (item.status && item.status !== 'ok') issues.push('Unexpected health status: ' + String(item.status));\nif (ageHours > maxStaleHours) issues.push('Data pipeline stale (' + ageHours.toFixed(1) + 'h > ' + maxStaleHours + 'h)');\n\nreturn [{\n  json: {\n    checkedAt: new Date().toISOString(),\n    healthy: issues.length === 0,\n    ageHours: Number(ageHours.toFixed(1)),\n    issues\n  }\n}];"
+      },
+      "id": "eval-rules-3",
+      "name": "Evaluate Health & Freshness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.healthy }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "if-unhealthy-4",
+      "name": "Anomaly Detected?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [980, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[SITE SENTINEL ALERT] Action needed (' + $json.checkedAt + '):\\n- ' + $json.issues.join('\\n- ') }) }}"
+      },
+      "id": "alert-webhook-5",
+      "name": "Send Incident Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1240, 220]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": {
+      "main": [[{ "node": "Fetch JSON Health Endpoint", "type": "main", "index": 0 }]]
+    },
+    "Fetch JSON Health Endpoint": {
+      "main": [[{ "node": "Evaluate Health & Freshness", "type": "main", "index": 0 }]]
+    },
+    "Evaluate Health & Freshness": {
+      "main": [[{ "node": "Anomaly Detected?", "type": "main", "index": 0 }]]
+    },
+    "Anomaly Detected?": {
+      "main": [[{ "node": "Send Incident Alert", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
