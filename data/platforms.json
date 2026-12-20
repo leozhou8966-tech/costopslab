@@ -23,8 +23,8 @@
     {
       "id": "make",
       "name": "Make.com",
-      "billingUnit": "operations",
-      "unitNote": "Every module execution (including triggers & routers) counts as 1 operation.",
+      "billingUnit": "credits",
+      "unitNote": "Every module execution (including triggers & routers) consumes 1+ credit (formerly operations; AI modules consume higher multipliers).",
       "tiers": [
         { "limit": 10000, "monthlyUsd": 10.59 },
         { "limit": 20000, "monthlyUsd": 18.82 },
