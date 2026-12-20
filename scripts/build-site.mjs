@@ -719,7 +719,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
         }
         const vsZap = Math.max(0, map['zapier'].yr - map['n8n-self-hosted'].yr);
         const vsMake = Math.max(0, map['make'].yr - map['n8n-self-hosted'].yr);
-        const savePct = map['zapier'].mo > 0 ? Math.round((1 - map['n8n-self-hosted'].mo / map['zapier'].mo) * 100) : 0;
+        const savePct = map['zapier'].mo > 0 ? ((1 - map['n8n-self-hosted'].mo / map['zapier'].mo) * 100).toFixed(1) : '0.0';
         document.getElementById('autoSavingsPct').textContent = 'Self-hosted saves ' + savePct + '% vs Zapier';
         document.getElementById('savingsHeadline').textContent = 'Save ' + fmt(vsZap) + '/year vs Zapier (' + fmt(vsMake) + '/yr vs Make)';
         lastAuto = { runs, steps, map };
@@ -1394,7 +1394,7 @@ function buildPacksStorePage(site, monetization, catalog) {
         <div>
           ${
             p.coverImage
-              ? `<img src="${escapeHtml(p.coverImage)}" alt="${escapeHtml(p.name)}" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-bottom:14px;display:block;" />`
+              ? `<img src="${escapeHtml(p.coverImage)}" alt="${escapeHtml(p.name)}" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-bottom:14px;display:block;background:#0f172a;" />`
               : ''
           }
           <div class="flex-row" style="justify-content:space-between;">
