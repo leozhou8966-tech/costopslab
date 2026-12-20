@@ -1,0 +1,111 @@
+{
+  "name": "Monitor OpenRouter AI API Credits & Send Low-Budget Webhook Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## OpenRouter Daily AI Credit & Budget Guard\n\n**What this workflow does:**\n1. Checks your live OpenRouter credit balance every 6 hours.\n2. Calculates remaining USD budget (`total_credits - total_usage`).\n3. Stays completely silent when healthy, and fires an instant alert to Slack, Discord, Telegram, or Feishu if remaining balance drops below your threshold (default `$5`).\n\n### Quick Setup (2 Minutes)\n1. Set environment variables in n8n:\n   - `OPENROUTER_API_KEY`: Your OpenRouter API key\n   - `ALERT_WEBHOOK_URL`: Your Slack/Discord/Feishu incoming webhook URL\n   - `MIN_CREDIT_USD`: Alert threshold in USD (optional, defaults to `5`)\n2. Click **Test workflow** to verify output, then toggle **Active**.\n\n*Need live per-model cost estimates? Benchmark 470+ models at https://costopslab.com*",
+        "height": 420,
+        "width": 440,
+        "color": 4
+      },
+      "id": "sticky-overview-0",
+      "name": "Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-260, 120]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 6 }]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/credits",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "fetch-credits-2",
+      "name": "Fetch OpenRouter Credits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json.data || {};\nconst totalCreditsUsd = Number(data.total_credits || 0);\nconst totalUsageUsd = Number(data.total_usage || 0);\nconst remainingUsd = Math.max(0, totalCreditsUsd - totalUsageUsd);\nconst minThresholdUsd = Number($env.MIN_CREDIT_USD || 5);\nconst needsAlert = remainingUsd < minThresholdUsd;\n\nreturn [{\n  json: {\n    checkedAt: new Date().toISOString(),\n    totalCreditsUsd: Number(totalCreditsUsd.toFixed(4)),\n    totalUsageUsd: Number(totalUsageUsd.toFixed(4)),\n    remainingUsd: Number(remainingUsd.toFixed(4)),\n    minThresholdUsd,\n    needsAlert\n  }\n}];"
+      },
+      "id": "calc-budget-3",
+      "name": "Calculate Remaining Budget",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.needsAlert }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-low-4",
+      "name": "Below Threshold?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [960, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[AI BUDGET ALERT] OpenRouter remaining credit is $' + $json.remainingUsd.toFixed(2) + ' (threshold: $' + $json.minThresholdUsd + '). Checked at ' + $json.checkedAt }) }}"
+      },
+      "id": "send-alert-5",
+      "name": "Send Low-Credit Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 220]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [[{ "node": "Fetch OpenRouter Credits", "type": "main", "index": 0 }]]
+    },
+    "Fetch OpenRouter Credits": {
+      "main": [[{ "node": "Calculate Remaining Budget", "type": "main", "index": 0 }]]
+    },
+    "Calculate Remaining Budget": {
+      "main": [[{ "node": "Below Threshold?", "type": "main", "index": 0 }]]
+    },
+    "Below Threshold?": {
+      "main": [[{ "node": "Send Low-Credit Webhook Alert", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
