@@ -38,21 +38,12 @@ jobs:
       - name: Run automated verification test suite
         run: npm test
 
-      - name: Deploy to Cloudflare Pages (if secrets configured)
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=${{ vars.CF_PAGES_PROJECT || 'costopslab' }}
-
       - name: Notify IndexNow (Bing / Yandex / AI search discovery)
-        if: ${{ secrets.INDEXNOW_KEY != '' }}
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: npm run ping-indexnow
 
-      - name: Commit refreshed data snapshot
+      - name: Commit refreshed data snapshot (auto-triggers Cloudflare Pages deploy)
         run: |
           git config user.name "costopslab-bot"
           git config user.email "bot@costopslab.com"
