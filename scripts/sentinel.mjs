@@ -109,6 +109,68 @@ async function checkLiveSite(domain) {
   }
 }
 
+async function checkWeeklyGrowthAndLinks(monetization) {
+  const ua = { 'User-Agent': 'CostOpsLab-Sentinel/1.0' };
+  const safeJson = async (url) => {
+    try {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 8000);
+      const r = await fetch(url, { headers: ua, signal: c.signal });
+      clearTimeout(t);
+      return r.ok ? await r.json() : null;
+    } catch {
+      return null;
+    }
+  };
+  const checkHttp = async (url) => {
+    try {
+      const c = new AbortController();
+      const t = setTimeout(() => c.abort(), 8000);
+      const r = await fetch(url, { method: 'GET', redirect: 'follow', headers: ua, signal: c.signal });
+      clearTimeout(t);
+      return r.status;
+    } catch {
+      return 0;
+    }
+  };
+
+  const [n8nRel, pricingRepo, starterRepo, pr91, workerStatus, gumroadStatus] = await Promise.all([
+    safeJson('https://api.github.com/repos/n8n-io/n8n/releases/latest'),
+    safeJson('https://api.github.com/repos/leozhou8966-tech/llm-api-pricing-live'),
+    safeJson('https://api.github.com/repos/leozhou8966-tech/n8n-docker-caddy-starter'),
+    safeJson('https://api.github.com/repos/restyler/awesome-n8n/pulls/91'),
+    checkHttp('https://costopslab-fulfillment.leozhou8966.workers.dev/health'),
+    checkHttp('https://costopslab.gumroad.com/'),
+  ]);
+
+  const brokenLinks = [];
+  if (workerStatus !== 200) brokenLinks.push(`订单Worker异常(HTTP ${workerStatus})`);
+  // Only flag 404/5xx/network failure (ignore 403 WAF bot challenges from datacenter IPs)
+  if (gumroadStatus === 404 || gumroadStatus >= 500 || gumroadStatus === 0) {
+    brokenLinks.push(`Gumroad店异常(HTTP ${gumroadStatus})`);
+  }
+
+  for (const p of monetization?.products || []) {
+    if (p.checkoutUrl && /^https?:\/\//i.test(p.checkoutUrl)) {
+      const code = await checkHttp(p.checkoutUrl);
+      if (code === 404 || code >= 500 || code === 0) {
+        brokenLinks.push(`Creem商品(${p.slug})异常(HTTP ${code})`);
+      }
+    }
+  }
+
+  return {
+    n8nTag: n8nRel?.tag_name || 'unknown',
+    pricingStars: pricingRepo?.stargazers_count ?? '?',
+    pricingForks: pricingRepo?.forks_count ?? '?',
+    starterStars: starterRepo?.stargazers_count ?? '?',
+    starterForks: starterRepo?.forks_count ?? '?',
+    pr91State: pr91?.merged ? '已合并 ✅' : pr91?.state === 'open' ? '审核中(open)' : pr91?.state || '未知',
+    workerOk: workerStatus === 200,
+    brokenLinks,
+  };
+}
+
 async function dispatchNotification(message) {
   const sentTo = [];
 
@@ -189,25 +251,42 @@ async function main() {
     lines.push(`[OPPORTUNITY SIGNAL] ${site.brandName}`);
     for (const o of evalResult.opportunities) lines.push(`- ${o}`);
   } else if (isWeekly) {
-    let n8nTag = 'unknown';
+    let monetization = null;
     try {
-      const r = await fetch('https://api.github.com/repos/n8n-io/n8n/releases/latest', {
-        headers: { 'User-Agent': 'CostOpsLab-Sentinel/1.0' },
-      });
-      if (r.ok) {
-        const j = await r.json();
-        n8nTag = j.tag_name || 'unknown';
-      }
+      monetization = JSON.parse(await fs.readFile(path.join(ROOT, 'config/monetization.json'), 'utf8'));
     } catch {
-      // Non-fatal
+      monetization = null;
     }
-    lines.push(`[WEEKLY 5-LINE DIGEST] ${site.brandName}`);
-    lines.push(`- Status: ALL GREEN (zero incidents)`);
+    const diag = await checkWeeklyGrowthAndLinks(monetization);
+    const findings = [];
+    if (diag.brokenLinks.length > 0) {
+      findings.push(`收款/外链异常：${diag.brokenLinks.join('、')}`);
+    }
+    if (catalog.sourceStatus?.openRouter && catalog.sourceStatus.openRouter !== 'live') {
+      findings.push(`主数据源降级运行中(${catalog.sourceStatus.openRouter})，建议排查 OpenRouter 接口`);
+    }
+    if (liveHealth && liveHealth.latencyMs > 2500) {
+      findings.push(`主站响应偏慢(${liveHealth.latencyMs}ms)`);
+    }
+
+    lines.push(`📊 【${site.brandName} 周度巡检与诊断周报】`);
     lines.push(
-      `- Catalog: ${catalog.stats.totalModels} LLM models (${catalog.sourceStatus?.openRouter || 'live'}), ${catalog.stats.totalMcpPackages} MCP servers`
+      `1. 站点与订单引擎：主站 ${liveHealth?.ok ? `正常 (${liveHealth.latencyMs}ms)` : '需检查'} | 订单Worker ${diag.workerOk ? '正常' : '异常'} | 模型 ${catalog.stats.totalModels} 个 (${catalog.sourceStatus?.openRouter || 'live'})`
     );
-    lines.push(`- Upstream Watch: latest n8n release ${n8nTag} | Last sync: ${catalog.syncedAt}`);
-    lines.push(`- Action Needed: None. System running on autopilot.`);
+    lines.push(
+      `2. 开源引流资产：llm-api-pricing-live (⭐${diag.pricingStars} / 🍴${diag.pricingForks}) | n8n-starter (⭐${diag.starterStars} / 🍴${diag.starterForks}) | awesome-n8n PR#91: ${diag.pr91State}`
+    );
+    lines.push(
+      `3. 变现外链与版本：Creem/Gumroad 链接 ${diag.brokenLinks.length === 0 ? '全部存活 ✅' : `发现 ${diag.brokenLinks.length} 处异常 ⚠️`} | 上游最新 n8n: ${diag.n8nTag}`
+    );
+    if (findings.length > 0) {
+      lines.push(`4. 🚨 硬伤诊断（需你决策）：${findings.join('；')}`);
+    } else {
+      lines.push(`4. ✅ 硬伤诊断：本周零紧急硬伤，继续全自动静跑，无需人工干预。`);
+    }
+    lines.push(
+      `5. 提示：Cloudflare 访客量与 Google 搜索词受登录权限保护，满 30 天或随时想看时在 Antigravity 喊我一键拉取复盘即可。`
+    );
   }
 
   const message = lines.join('\n');
