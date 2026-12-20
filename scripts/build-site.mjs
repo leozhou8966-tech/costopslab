@@ -19,6 +19,13 @@ import {
   buildSpendCapGuide,
   buildTermsPage,
 } from '../lib/extra-pages.mjs';
+import {
+  buildBadgesAndOgAssets,
+  buildBadgesPage,
+  buildLlmsFullTxt,
+  buildSingleModelPage,
+  selectTopIndividualModels,
+} from '../lib/model-pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -856,7 +863,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
   });
 }
 
-function buildModelsDirectoryPage(site, monetization, catalog, providerFilter = null) {
+function buildModelsDirectoryPage(site, monetization, catalog, providerFilter = null, singleModelSlugs = new Set()) {
   const filtered = providerFilter
     ? catalog.models.filter((m) => m.provider === providerFilter)
     : catalog.models;
@@ -913,7 +920,11 @@ function buildModelsDirectoryPage(site, monetization, catalog, providerFilter = 
           ${filtered
             .map(
               (m) => `<tr data-search="${escapeHtml((m.name + ' ' + m.id + ' ' + m.provider).toLowerCase())}" data-blended="${m.blendedPer1M}" data-ctx="${m.contextLength}">
-            <td><strong>${escapeHtml(m.name)}</strong><br /><span class="mono muted" style="font-size:0.78rem;">${escapeHtml(m.id)}</span></td>
+            <td>${
+              singleModelSlugs.has(m.slug)
+                ? `<a href="/pricing/${escapeHtml(m.slug)}/"><strong>${escapeHtml(m.name)}</strong></a>`
+                : `<strong>${escapeHtml(m.name)}</strong>`
+            }<br /><span class="mono muted" style="font-size:0.78rem;">${escapeHtml(m.id)}</span></td>
             <td><a href="/models/${escapeHtml(m.provider)}/">${escapeHtml(m.provider)}</a></td>
             <td class="mono">${m.isFree ? '<span class="pill pill-green">Free</span>' : `$${m.promptPer1M}`}</td>
             <td class="mono">${m.isFree ? '<span class="pill pill-green">Free</span>' : `$${m.completionPer1M}`}</td>
@@ -1131,9 +1142,15 @@ async function main() {
 
   const flagshipModels = selectFlagshipModelsForComparisons(catalog.models);
   const pairs = generateComparisonPairs(flagshipModels, site.seo.maxComparisonPairs || 66);
+  const topSingleModels = selectTopIndividualModels(catalog.models, 80);
+  const singleModelSlugs = new Set(topSingleModels.map((m) => m.slug));
 
-  // Static assets & compact JSON data for fast client interactivity
+  // Static assets, live SVG badges, OG preview card & compact JSON data
   await writePage('assets/style.css', SITE_CSS.trim() + '\n');
+  const badgeAssets = buildBadgesAndOgAssets(site, catalog);
+  for (const [relPath, svgContent] of Object.entries(badgeAssets)) {
+    await writePage(relPath, svgContent);
+  }
   const compactModels = catalog.models.map((m) => ({
     id: m.id,
     name: m.name,
@@ -1153,6 +1170,7 @@ async function main() {
       builtAt: new Date().toISOString(),
       totalModels: catalog.stats.totalModels,
       totalComparisons: pairs.length,
+      totalSingleModelCalculators: topSingleModels.length,
       totalMcpPackages: catalog.stats.totalMcpPackages,
     })
   );
@@ -1167,9 +1185,13 @@ async function main() {
     'calculators/ai-voice-agent-cost/index.html',
     buildVoiceAgentCostPage(site, monetization, catalog, platformsData, flagshipModels)
   );
-  await writePage('models/index.html', buildModelsDirectoryPage(site, monetization, catalog, null));
+  await writePage(
+    'models/index.html',
+    buildModelsDirectoryPage(site, monetization, catalog, null, singleModelSlugs)
+  );
   await writePage('mcp-directory/index.html', buildMcpDirectoryPage(site, monetization, catalog));
   await writePage('packs/index.html', buildPacksStorePage(site, monetization, catalog));
+  await writePage('badges/index.html', buildBadgesPage(site, monetization, catalog));
 
   // Mandatory compliance/trust pages (required for MoR & AdSense approval)
   await writePage('about/index.html', buildAboutPage(site, monetization, catalog));
@@ -1199,6 +1221,7 @@ async function main() {
     '/models/',
     '/mcp-directory/',
     '/packs/',
+    '/badges/',
     '/guides/cheapest-llm-apis-live-ranking/',
     '/guides/self-host-n8n-vs-zapier-make/',
     '/guides/ai-api-spend-cap-playbook/',
@@ -1213,9 +1236,18 @@ async function main() {
   for (const prov of catalog.providers.slice(0, 15)) {
     await writePage(
       `models/${prov.id}/index.html`,
-      buildModelsDirectoryPage(site, monetization, catalog, prov.id)
+      buildModelsDirectoryPage(site, monetization, catalog, prov.id, singleModelSlugs)
     );
     urls.push(`/models/${prov.id}/`);
+  }
+
+  // Top 80 high-intent single-model interactive pricing calculator pages
+  for (const model of topSingleModels) {
+    await writePage(
+      `pricing/${model.slug}/index.html`,
+      buildSingleModelPage(site, monetization, catalog, model, topSingleModels, pairs)
+    );
+    urls.push(`/pricing/${model.slug}/`);
   }
 
   // Programmatic comparison pages
@@ -1264,6 +1296,8 @@ ${urls
 - [470+ LLM Pricing Table](${baseUrl}/models/): Structured input, output, and prompt cache token rates.
 - [MCP Server Directory](${baseUrl}/mcp-directory/): Top ${catalog.stats.totalMcpPackages} open-source Model Context Protocol packages from npm.
 - [Production Automation Starter Packs](${baseUrl}/packs/): Hardened self-hosted n8n Docker configs and AI spend-cap Cloudflare Workers.
+- [Embeddable Live Pricing SVG Badges](${baseUrl}/badges/): Auto-updated shields for GitHub READMEs.
+- [Full Structured AI Reference (llms-full.txt)](${baseUrl}/llms-full.txt): Complete Markdown pricing tables for Top ${topSingleModels.length} models, TCO benchmarks, and comparisons.
 
 ## Top Live Model Comparisons
 ${pairs
@@ -1275,6 +1309,10 @@ ${pairs
   .join('\n')}
 `;
   await writePage('llms.txt', llmsTxt);
+  await writePage(
+    'llms-full.txt',
+    buildLlmsFullTxt(site, catalog, platformsData, topSingleModels, pairs)
+  );
 
   const feedXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
@@ -1313,6 +1351,9 @@ ${pairs
 
 /data/*
   Cache-Control: public, max-age=3600
+
+/badges/*
+  Cache-Control: public, max-age=3600
 `
   );
 
@@ -1322,7 +1363,7 @@ ${pairs
   }
 
   console.log(
-    `[build] Generated ${urls.length} HTML pages (${pairs.length} comparisons, ${Math.min(15, catalog.providers.length)} provider hubs) + sitemap.xml + llms.txt + feed.xml -> dist/`
+    `[build] Generated ${urls.length} HTML pages (${topSingleModels.length} single-model calculators, ${pairs.length} comparisons, ${Math.min(15, catalog.providers.length)} provider hubs) + badges + og-card + llms-full.txt + sitemap.xml -> dist/`
   );
 }
 

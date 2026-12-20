@@ -86,6 +86,11 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/models/index.html',
     'dist/mcp-directory/index.html',
     'dist/packs/index.html',
+    'dist/badges/index.html',
+    'dist/badges/models-tracked.svg',
+    'dist/badges/cheapest-llm.svg',
+    'dist/badges/n8n-vs-zapier.svg',
+    'dist/assets/og-card.svg',
     'dist/about/index.html',
     'dist/privacy/index.html',
     'dist/terms/index.html',
@@ -97,6 +102,7 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/sitemap.xml',
     'dist/robots.txt',
     'dist/llms.txt',
+    'dist/llms-full.txt',
     'dist/feed.xml',
     'dist/data/models-compact.json',
     'dist/data/health.json',
@@ -111,10 +117,14 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
   const homeHtml = await fs.readFile(path.join(ROOT, 'dist/index.html'), 'utf8');
   assert.ok(!packsHtml.includes('YOUR_'), 'packs/index.html must not contain placeholder URLs');
   assert.ok(!homeHtml.includes('YOUR_'), 'index.html must not contain placeholder URLs');
+  assert.ok(homeHtml.includes('assets/og-card.svg'), 'index.html must include OG preview card meta');
+
+  const pricingDirs = await fs.readdir(path.join(ROOT, 'dist/pricing'));
+  assert.ok(pricingDirs.length >= 75, `Expected >= 75 single-model pricing calculators, got ${pricingDirs.length}`);
 
   const sitemap = await fs.readFile(path.join(ROOT, 'dist/sitemap.xml'), 'utf8');
   const urlCount = (sitemap.match(/<loc>/g) || []).length;
-  assert.ok(urlCount >= 90, `Expected >= 90 URLs in sitemap, got ${urlCount}`);
+  assert.ok(urlCount >= 170, `Expected >= 170 URLs in sitemap, got ${urlCount}`);
 });
 
 test('Digital products: n8n JSON workflows are valid & packaged ZIPs exist', async () => {
