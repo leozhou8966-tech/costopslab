@@ -8,10 +8,10 @@
       "cta": "Try Make Free (1,000 ops/mo)"
     },
     "vps_hetzner": {
-      "name": "Hetzner Cloud VPS",
-      "url": "https://www.hetzner.com/cloud/",
-      "commissionNote": "Cloud referral credits / VPS affiliate (replace with referral link once approved)",
-      "cta": "Deploy n8n on €4.5/mo VPS"
+      "name": "Hostinger VPS (n8n Hosting)",
+      "url": "https://www.hostinger.com?REFERRALCODE=ZAVLEOZHOHLX",
+      "commissionNote": "20% referral commission up to $245/sale via Hostinger Refer & Earn (LIVE)",
+      "cta": "Deploy n8n on VPS (20% Off)"
     },
     "vps_digitalocean": {
       "name": "DigitalOcean",
