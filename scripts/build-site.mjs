@@ -1142,7 +1142,7 @@ async function main() {
 
   const flagshipModels = selectFlagshipModelsForComparisons(catalog.models);
   const pairs = generateComparisonPairs(flagshipModels, site.seo.maxComparisonPairs || 66);
-  const topSingleModels = selectTopIndividualModels(catalog.models, 80);
+  const topSingleModels = selectTopIndividualModels(catalog.models, 100);
   const singleModelSlugs = new Set(topSingleModels.map((m) => m.slug));
 
   // Static assets, live SVG badges, OG preview card & compact JSON data
