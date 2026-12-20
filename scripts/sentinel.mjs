@@ -86,17 +86,24 @@ export function evaluateSentinelSignals({
 
 async function checkLiveSite(domain) {
   if (!domain || domain.includes('example.com')) return null;
-  const target = `${domain.replace(/\/$/, '')}/data/health.json`;
+  const base = domain.replace(/\/$/, '');
+  const target = `${base}/data/health.json`;
   const start = Date.now();
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
-    const res = await fetch(target, { signal: controller.signal });
+    const [healthRes, packsRes, sitemapRes] = await Promise.all([
+      fetch(target, { signal: controller.signal }),
+      fetch(`${base}/packs/`, { signal: controller.signal }),
+      fetch(`${base}/sitemap.xml`, { signal: controller.signal }),
+    ]);
     clearTimeout(timer);
     const latencyMs = Date.now() - start;
-    if (!res.ok) return { ok: false, status: res.status, latencyMs };
-    const json = await res.json();
-    return { ok: json?.status === 'ok', status: res.status, latencyMs, data: json };
+    if (!healthRes.ok) return { ok: false, status: healthRes.status, latencyMs };
+    if (!packsRes.ok) return { ok: false, error: `/packs/ HTTP ${packsRes.status}`, latencyMs };
+    if (!sitemapRes.ok) return { ok: false, error: `/sitemap.xml HTTP ${sitemapRes.status}`, latencyMs };
+    const json = await healthRes.json();
+    return { ok: json?.status === 'ok', status: healthRes.status, latencyMs, data: json };
   } catch (err) {
     return { ok: false, error: err.message, latencyMs: Date.now() - start };
   }

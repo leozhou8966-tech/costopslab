@@ -1,34 +1,34 @@
 {
-  "disclosureText": "Transparency notice: Some links on this page are affiliate links. If you sign up through them, CostOpsLab may earn a commission at zero extra cost to you. All pricing formulas and live API rates remain 100% objective.",
+  "disclosureText": "Transparency notice: Some outbound links on this site may be affiliate links. If you sign up through them, CostOpsLab may earn a referral commission at zero extra cost to you. All pricing formulas and live API rates remain 100% objective and independently calculated.",
   "affiliates": {
     "make": {
       "name": "Make.com",
-      "url": "https://www.make.com/en/register?pc=YOUR_MAKE_AFFILIATE_ID",
-      "commissionNote": "35% recurring for 12 months via Make Partner Program",
+      "url": "https://www.make.com/en/register",
+      "commissionNote": "35% recurring for 12 months via Make Partner Program (replace url with affiliate link once approved)",
       "cta": "Try Make Free (1,000 ops/mo)"
     },
     "vps_hetzner": {
       "name": "Hetzner Cloud VPS",
-      "url": "https://hetzner.cloud/?ref=YOUR_HETZNER_REF",
-      "commissionNote": "Cloud referral credits / VPS affiliate (or swap to DigitalOcean/Hostinger/Railway)",
+      "url": "https://www.hetzner.com/cloud/",
+      "commissionNote": "Cloud referral credits / VPS affiliate (replace with referral link once approved)",
       "cta": "Deploy n8n on €4.5/mo VPS"
     },
     "vps_digitalocean": {
       "name": "DigitalOcean",
-      "url": "https://m.do.co/c/YOUR_DO_REF",
-      "commissionNote": "10% recurring or $25-$200 referral credit",
-      "cta": "Get $200 Cloud Credit"
+      "url": "https://www.digitalocean.com/",
+      "commissionNote": "10% recurring or $200 cloud referral credit",
+      "cta": "Explore DigitalOcean VPS"
     },
     "elevenlabs": {
       "name": "ElevenLabs",
-      "url": "https://try.elevenlabs.io/YOUR_ELEVENLABS_REF",
-      "commissionNote": "22% recurring for 12 months via PartnerStack",
+      "url": "https://elevenlabs.io/",
+      "commissionNote": "22% recurring for 12 months via PartnerStack (replace url once approved)",
       "cta": "Estimate & Test ElevenLabs"
     },
     "openrouter": {
       "name": "OpenRouter",
       "url": "https://openrouter.ai/",
-      "commissionNote": "Unified API across 400+ models",
+      "commissionNote": "Unified API across 470+ models",
       "cta": "Compare Models on OpenRouter"
     }
   },
@@ -42,13 +42,23 @@
       "badge": "Best Seller",
       "summary": "Migrate off $150+/mo Zapier/Make bills in 20 minutes. Includes hardened Docker Compose, Caddy auto-HTTPS, encrypted daily backup scripts, and 3 production-ready n8n workflow JSONs.",
       "highlights": [
-        "Hardened Docker Compose + PostgreSQL + Caddy Auto-SSL",
-        "Automated daily encrypted backup & 14-day retention script",
+        "Hardened Docker Compose + PostgreSQL 16 + Caddy Auto-SSL",
+        "Automated daily gzipped backup & 14-day retention script",
         "3 clean, importable n8n JSON workflows (Webhook Fulfillment, AI Cost Guard, Anomaly Sentinel)",
         "Zero-fluff 15-minute deployment & troubleshooting playbook"
       ],
-      "checkoutUrl": "https://www.creem.io/payment/YOUR_CREEM_PRODUCT_ID_1",
-      "fallbackCheckoutUrl": "https://YOUR_STORE.lemonsqueezy.com/buy/YOUR_LS_ID_1",
+      "includedFiles": [
+        "docker-compose.yml",
+        "Caddyfile",
+        ".env.example",
+        "scripts/backup-n8n.sh",
+        "workflows/01-webhook-payment-fulfillment.json",
+        "workflows/02-daily-ai-cost-budget-guard.json",
+        "workflows/03-uptime-and-revenue-anomaly-sentinel.json",
+        "README.md"
+      ],
+      "checkoutUrl": "",
+      "fallbackCheckoutUrl": "",
       "releaseFile": "n8n-production-starter-pack.zip"
     },
     {
@@ -58,15 +68,20 @@
       "priceUsd": 19,
       "compareAtUsd": 39,
       "badge": "Developer Favorite",
-      "summary": "Stop runaway LLM API bills. Deploy a zero-cost Cloudflare Worker proxy that enforces daily USD spend caps, caches repeated prompts, and auto-falls back to cheaper models.",
+      "summary": "Stop runaway LLM API bills. Deploy a zero-cost Cloudflare Worker proxy that enforces daily USD spend caps, auto-downgrades to budget models near limit, and fires instant alerts.",
       "highlights": [
         "Cloudflare Worker spend-cap & fallback router (zero server cost)",
-        "Daily spend tracking & instant Telegram/Slack/Feishu budget alerts",
-        "Pre-configured OpenRouter + OpenAI + Anthropic + Gemini routing presets",
-        "Drop-in setup guide + automated unit test suite"
+        "Daily spend tracking in KV & instant Telegram/Slack/Feishu budget alerts",
+        "OpenAI-compatible drop-in proxy across OpenRouter / OpenAI / Anthropic / Gemini",
+        "5-minute Wrangler deploy guide"
       ],
-      "checkoutUrl": "https://www.creem.io/payment/YOUR_CREEM_PRODUCT_ID_2",
-      "fallbackCheckoutUrl": "https://YOUR_STORE.lemonsqueezy.com/buy/YOUR_LS_ID_2",
+      "includedFiles": [
+        "src/cost-guard-worker.js",
+        "wrangler.toml",
+        "README.md"
+      ],
+      "checkoutUrl": "",
+      "fallbackCheckoutUrl": "",
       "releaseFile": "ai-cost-guard-kit.zip"
     },
     {
@@ -81,10 +96,16 @@
         "Includes Self-Hosted n8n Production Starter Pack ($29 value)",
         "Includes AI API Cost Guard & Router Kit ($19 value)",
         "Production Creem + Lemon Squeezy HMAC Fulfillment Worker + License Key Generator",
-        "Human-in-the-Loop Anomaly Sentinel script (alerts only on real incidents)"
+        "Human-in-the-Loop Anomaly Sentinel script (silent when green, alerts only on real incidents)"
       ],
-      "checkoutUrl": "https://www.creem.io/payment/YOUR_CREEM_PRODUCT_ID_3",
-      "fallbackCheckoutUrl": "https://YOUR_STORE.lemonsqueezy.com/buy/YOUR_LS_ID_3",
+      "includedFiles": [
+        "01-n8n-production-starter-pack/ (8 files)",
+        "02-ai-cost-guard-kit/ (3 files)",
+        "03-webhook-fulfillment-worker/ (fulfillment-worker.js, wrangler.toml)",
+        "04-anomaly-sentinel/ (sentinel.mjs)"
+      ],
+      "checkoutUrl": "",
+      "fallbackCheckoutUrl": "",
       "releaseFile": "solo-ops-automation-bundle.zip"
     }
   ],

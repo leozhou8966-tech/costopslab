@@ -86,6 +86,14 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/models/index.html',
     'dist/mcp-directory/index.html',
     'dist/packs/index.html',
+    'dist/about/index.html',
+    'dist/privacy/index.html',
+    'dist/terms/index.html',
+    'dist/refund-policy/index.html',
+    'dist/guides/cheapest-llm-apis-live-ranking/index.html',
+    'dist/guides/self-host-n8n-vs-zapier-make/index.html',
+    'dist/guides/ai-api-spend-cap-playbook/index.html',
+    'dist/price-changes/index.html',
     'dist/sitemap.xml',
     'dist/robots.txt',
     'dist/llms.txt',
@@ -98,9 +106,15 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     assert.ok(stat.size > 50, `${rel} should be non-empty`);
   }
 
+  // Zero broken placeholder links allowed in built production HTML
+  const packsHtml = await fs.readFile(path.join(ROOT, 'dist/packs/index.html'), 'utf8');
+  const homeHtml = await fs.readFile(path.join(ROOT, 'dist/index.html'), 'utf8');
+  assert.ok(!packsHtml.includes('YOUR_'), 'packs/index.html must not contain placeholder URLs');
+  assert.ok(!homeHtml.includes('YOUR_'), 'index.html must not contain placeholder URLs');
+
   const sitemap = await fs.readFile(path.join(ROOT, 'dist/sitemap.xml'), 'utf8');
   const urlCount = (sitemap.match(/<loc>/g) || []).length;
-  assert.ok(urlCount >= 40, `Expected >= 40 URLs in sitemap, got ${urlCount}`);
+  assert.ok(urlCount >= 90, `Expected >= 90 URLs in sitemap, got ${urlCount}`);
 });
 
 test('Digital products: n8n JSON workflows are valid & packaged ZIPs exist', async () => {

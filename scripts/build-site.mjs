@@ -9,6 +9,16 @@ import {
   roundMoney,
 } from '../lib/pricing.mjs';
 import { SITE_CSS, escapeHtml, renderLayout } from '../lib/templates.mjs';
+import {
+  buildAboutPage,
+  buildCheapestLlmsGuide,
+  buildPriceChangesPage,
+  buildPrivacyPage,
+  buildRefundPolicyPage,
+  buildSelfHostN8nGuide,
+  buildSpendCapGuide,
+  buildTermsPage,
+} from '../lib/extra-pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -85,12 +95,29 @@ function generateComparisonPairs(flagshipModels, maxPairs = 66) {
   return pairs.slice(0, maxPairs);
 }
 
-function renderProductCardsHtml(monetization, compact = false) {
+function getProductActionHref(site, product) {
+  const url = String(product.checkoutUrl || '').trim();
+  if (url && !url.includes('YOUR_') && /^https?:\/\//i.test(url)) {
+    return { href: url, isLiveCheckout: true, label: `Instant Download — $${product.priceUsd}` };
+  }
+  const subj = encodeURIComponent(`Purchase Request: ${product.name} ($${product.priceUsd})`);
+  const body = encodeURIComponent(
+    `Hi ${site.brandName} team,\n\nPlease send me the checkout link for ${product.name} ($${product.priceUsd}).`
+  );
+  return {
+    href: `mailto:${site.contactEmail}?subject=${subj}&body=${body}`,
+    isLiveCheckout: false,
+    label: `Get Pack — $${product.priceUsd} (Direct Checkout)`,
+  };
+}
+
+function renderProductCardsHtml(site, monetization, compact = false) {
   const items = compact ? monetization.products.slice(0, 2) : monetization.products;
   return `<div class="${compact ? 'grid-2' : 'grid-3'}">
     ${items
-      .map(
-        (p) => `
+      .map((p) => {
+        const act = getProductActionHref(site, p);
+        return `
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           <div class="flex-row" style="justify-content:space-between;">
@@ -104,11 +131,11 @@ function renderProductCardsHtml(monetization, compact = false) {
           </ul>
         </div>
         <div class="flex-row">
-          <a class="btn btn-primary" href="${escapeHtml(p.checkoutUrl)}" target="_blank" rel="noopener sponsored">Instant Download — $${p.priceUsd}</a>
-          <a class="btn btn-outline" href="/packs/#${escapeHtml(p.slug)}">Details</a>
+          <a class="btn btn-primary" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+          <a class="btn btn-outline" href="/packs/#${escapeHtml(p.slug)}">Inspect Files</a>
         </div>
-      </div>`
-      )
+      </div>`;
+      })
       .join('')}
   </div>`;
 }
@@ -220,7 +247,26 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
     </div>
 
     <h2>Ready-to-Deploy Automation Starter Packs</h2>
-    ${renderProductCardsHtml(monetization, true)}
+    ${renderProductCardsHtml(site, monetization, true)}
+
+    <h2>Live Benchmarks &amp; Engineering Playbooks</h2>
+    <div class="grid-3">
+      <div class="card">
+        <span class="pill pill-green">Auto-Updated Daily</span>
+        <h3 class="mt-1"><a href="/guides/cheapest-llm-apis-live-ranking/">Cheapest LLM APIs Live Ranking</a></h3>
+        <p class="muted" style="font-size:0.9rem;">Top 25 lowest-cost production models, best prompt-caching discounts, and largest context windows scanned daily.</p>
+      </div>
+      <div class="card">
+        <span class="pill">Break-Even Math</span>
+        <h3 class="mt-1"><a href="/guides/self-host-n8n-vs-zapier-make/">Self-Hosted n8n vs Zapier &amp; Make</a></h3>
+        <p class="muted" style="font-size:0.9rem;">Exact monthly break-even thresholds and production migration checklist from per-task billing to a $6 VPS.</p>
+      </div>
+      <div class="card">
+        <span class="pill">Cost Safety</span>
+        <h3 class="mt-1"><a href="/guides/ai-api-spend-cap-playbook/">Prevent $500 Overnight AI Bills</a></h3>
+        <p class="muted" style="font-size:0.9rem;">3-layer Cloudflare Worker architecture for hard daily USD caps, budget model fallback, and silent alerts.</p>
+      </div>
+    </div>
 
     <div class="cta-banner">
       <div>
@@ -1011,8 +1057,9 @@ function buildPacksStorePage(site, monetization, catalog) {
 
     <div class="grid-3">
       ${monetization.products
-        .map(
-          (p) => `<article class="card" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
+        .map((p) => {
+          const act = getProductActionHref(site, p);
+          return `<article class="card" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           <div class="flex-row" style="justify-content:space-between;">
             <span class="pill pill-green">${escapeHtml(p.badge)}</span>
@@ -1020,16 +1067,26 @@ function buildPacksStorePage(site, monetization, catalog) {
           </div>
           <h2 style="margin:12px 0 8px;font-size:1.2rem;">${escapeHtml(p.name)}</h2>
           <p class="muted" style="font-size:0.9rem;">${escapeHtml(p.summary)}</p>
-          <ul style="padding-left:18px;font-size:0.88rem;margin:14px 0 20px;">
+          <ul style="padding-left:18px;font-size:0.88rem;margin:14px 0 14px;">
             ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
           </ul>
+          ${
+            Array.isArray(p.includedFiles) && p.includedFiles.length
+              ? `<div class="stat-box mb-2" style="padding:10px 12px;">
+              <div class="stat-label" style="margin-bottom:6px;">Included Files (${escapeHtml(p.releaseFile)})</div>
+              <div class="mono" style="font-size:0.76rem;line-height:1.55;color:var(--muted);">
+                ${p.includedFiles.map((f) => `• ${escapeHtml(f)}`).join('<br />')}
+              </div>
+            </div>`
+              : ''
+          }
         </div>
         <div>
-          <a class="btn btn-primary" style="width:100%;" href="${escapeHtml(p.checkoutUrl)}" target="_blank" rel="noopener sponsored">Buy Now — $${p.priceUsd} (Instant Delivery)</a>
-          <p class="muted mt-1" style="font-size:0.78rem;text-align:center;">Global taxes &amp; invoices handled via Merchant of Record. 14-day no-hassle refund policy.</p>
+          <a class="btn btn-primary" style="width:100%;" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+          <p class="muted mt-1" style="font-size:0.78rem;text-align:center;">Global taxes &amp; invoices handled via Merchant of Record. <a href="/refund-policy/">14-day refund policy</a> • <a href="/terms/">Commercial license</a>.</p>
         </div>
-      </article>`
-        )
+      </article>`;
+        })
         .join('')}
     </div>
 
@@ -1114,6 +1171,27 @@ async function main() {
   await writePage('mcp-directory/index.html', buildMcpDirectoryPage(site, monetization, catalog));
   await writePage('packs/index.html', buildPacksStorePage(site, monetization, catalog));
 
+  // Mandatory compliance/trust pages (required for MoR & AdSense approval)
+  await writePage('about/index.html', buildAboutPage(site, monetization, catalog));
+  await writePage('privacy/index.html', buildPrivacyPage(site, monetization, catalog));
+  await writePage('terms/index.html', buildTermsPage(site, monetization, catalog));
+  await writePage('refund-policy/index.html', buildRefundPolicyPage(site, monetization, catalog));
+
+  // High-intent evergreen live-data guides & price-change radar
+  await writePage(
+    'guides/cheapest-llm-apis-live-ranking/index.html',
+    buildCheapestLlmsGuide(site, monetization, catalog)
+  );
+  await writePage(
+    'guides/self-host-n8n-vs-zapier-make/index.html',
+    buildSelfHostN8nGuide(site, monetization, catalog, platformsData)
+  );
+  await writePage(
+    'guides/ai-api-spend-cap-playbook/index.html',
+    buildSpendCapGuide(site, monetization, catalog)
+  );
+  await writePage('price-changes/index.html', buildPriceChangesPage(site, monetization, catalog));
+
   const urls = [
     '/',
     '/calculators/automation-cost/',
@@ -1121,6 +1199,14 @@ async function main() {
     '/models/',
     '/mcp-directory/',
     '/packs/',
+    '/guides/cheapest-llm-apis-live-ranking/',
+    '/guides/self-host-n8n-vs-zapier-make/',
+    '/guides/ai-api-spend-cap-playbook/',
+    '/price-changes/',
+    '/about/',
+    '/privacy/',
+    '/terms/',
+    '/refund-policy/',
   ];
 
   // Top 15 provider pages
