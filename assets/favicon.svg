@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CostOpsLab Logo Concept A — Precision C-Cap Monogram">
+  <defs>
+    <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="emA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="rimA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bgA)"/>
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="none" stroke="url(#rimA)" stroke-width="4"/>
+
+  <!-- Geometric outer 'C' shell (CostOps) -->
+  <path d="M 350 156
+           A 126 126 0 1 0 350 356"
+        fill="none"
+        stroke="#f8fafc"
+        stroke-width="46"
+        stroke-linecap="round"/>
+
+  <!-- Crisp inner emerald ring/node ('O' / Lab Core) -->
+  <circle cx="268" cy="256" r="46" fill="url(#emA)"/>
+  <circle cx="268" cy="256" r="18" fill="#0f172a"/>
+</svg>

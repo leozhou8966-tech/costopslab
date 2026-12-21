@@ -1573,8 +1573,15 @@ async function main() {
   const topSingleModels = selectTopIndividualModels(catalog.models, 100);
   const singleModelSlugs = new Set(topSingleModels.map((m) => m.slug));
 
-  // Static assets, live SVG badges, OG preview card, product cover PNGs & compact JSON data
+  // Static assets, favicons, live SVG badges, OG preview card, product cover PNGs & compact JSON data
   await writePage('assets/style.css', SITE_CSS.trim() + '\n');
+  for (const iconFile of ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png']) {
+    try {
+      await fs.copyFile(path.join(ROOT, 'assets', iconFile), path.join(DIST, iconFile));
+    } catch {
+      // Optional icon asset
+    }
+  }
   const coversSrcDir = path.join(ROOT, 'assets/covers');
   try {
     const coverFiles = (await fs.readdir(coversSrcDir)).filter((f) => /\.(png|jpg|jpeg|webp|svg)$/i.test(f));
