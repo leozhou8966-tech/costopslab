@@ -8,7 +8,7 @@ import {
   formatUsd,
   roundMoney,
 } from '../lib/pricing.mjs';
-import { SITE_CSS, escapeHtml, renderLayout } from '../lib/templates.mjs';
+import { SITE_CSS, escapeHtml, renderLayout, renderPriceAlertBox } from '../lib/templates.mjs';
 import {
   buildAboutPage,
   buildCheapestLlmsGuide,
@@ -326,6 +326,8 @@ monthlyUsd  = inputUsd + outputUsd</div>
         <p class="muted" style="font-size:0.88rem;">Edge Cloudflare Worker pattern for hard daily USD caps, automatic model downgrade, and webhook alerts.</p>
       </div>
     </div>
+
+    ${renderPriceAlertBox()}
 
     <div class="cta-banner">
       <div>
@@ -974,8 +976,10 @@ total  = ttsUsd + telUsd + llmUsd</div>
   });
 }
 
-function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
+function buildComparisonPage(site, monetization, catalog, pair, allPairs, singleModelSlugs = new Set()) {
   const { a, b, slug } = pair;
+  const shortA = String(a.name || '').replace(/^[^:]+:\s*/, '').trim() || a.name;
+  const shortB = String(b.name || '').replace(/^[^:]+:\s*/, '').trim() || b.name;
   const scenarios = [
     { name: 'Solo Side Project', reqDay: 500, inTok: 1000, outTok: 400, cache: 0.1 },
     { name: 'Growing Micro-SaaS', reqDay: 5000, inTok: 1500, outTok: 500, cache: 0.25 },
@@ -1001,10 +1005,56 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
 
   const cheaperBase = a.blendedPer1M <= b.blendedPer1M ? a : b;
   const pricierBase = a.blendedPer1M <= b.blendedPer1M ? b : a;
+  const cheaperShort = cheaperBase.id === a.id ? shortA : shortB;
+  const pricierShort = pricierBase.id === a.id ? shortA : shortB;
   const multiple =
     cheaperBase.blendedPer1M > 0
       ? roundMoney(pricierBase.blendedPer1M / cheaperBase.blendedPer1M, 1)
       : 1;
+
+  // Data-driven scenario verdict & fit/anti-fit analysis
+  const prodRow = computed[2];
+  const saasRow = computed[1];
+  const prodHigher = Math.max(prodRow.ca.monthlyUsd, prodRow.cb.monthlyUsd);
+  const prodSavePct = prodHigher > 0 ? Math.max(1, Math.round((prodRow.diffMonthly / prodHigher) * 100)) : 0;
+  const prodWinnerShort = prodRow.winner.id === a.id ? shortA : shortB;
+  const prodLoserShort = prodRow.winner.id === a.id ? shortB : shortA;
+
+  const cacheDiscA =
+    a.cacheReadPer1M !== null && a.promptPer1M > 0
+      ? Math.round((1 - a.cacheReadPer1M / a.promptPer1M) * 100)
+      : 0;
+  const cacheDiscB =
+    b.cacheReadPer1M !== null && b.promptPer1M > 0
+      ? Math.round((1 - b.cacheReadPer1M / b.promptPer1M) * 100)
+      : 0;
+  const cacheNote =
+    Math.abs(cacheDiscA - cacheDiscB) >= 20
+      ? cacheDiscA > cacheDiscB
+        ? `${shortA} offers a deeper prompt-cache read discount (${cacheDiscA}% vs ${cacheDiscB}%), which narrows the gap on repeated system prompts and RAG pipelines.`
+        : `${shortB} offers a deeper prompt-cache read discount (${cacheDiscB}% vs ${cacheDiscA}%), which narrows the gap on repeated system prompts and RAG pipelines.`
+      : `Output tokens carry the biggest weight here (${shortA}: $${a.completionPer1M}/1M out vs ${shortB}: $${b.completionPer1M}/1M out), so long-form generation shifts total spend faster than prompt length.`;
+
+  const cheaperCtxK = cheaperBase.contextLength ? Math.round(cheaperBase.contextLength / 1000) : 0;
+  const pricierCtxK = pricierBase.contextLength ? Math.round(pricierBase.contextLength / 1000) : 0;
+  const skipCheaperReasons = [];
+  if (pricierCtxK > cheaperCtxK && pricierCtxK >= 128) {
+    skipCheaperReasons.push(
+      `your prompts exceed ${cheaperShort}'s ${cheaperCtxK.toLocaleString('en-US')}K context limit (${pricierShort} supports up to ${pricierCtxK.toLocaleString('en-US')}K tokens)`
+    );
+  }
+  const cheaperCacheDisc = cheaperBase.id === a.id ? cacheDiscA : cacheDiscB;
+  const pricierCacheDisc = pricierBase.id === a.id ? cacheDiscA : cacheDiscB;
+  if (pricierCacheDisc >= cheaperCacheDisc + 25) {
+    skipCheaperReasons.push(
+      `your workload hits >70% prompt caching where ${pricierShort}'s ${pricierCacheDisc}% cache discount offsets part of its list price`
+    );
+  }
+  skipCheaperReasons.push(
+    `you need complex multi-step coding, nuanced reasoning, or high-stakes customer responses where ${pricierShort}'s quality justifies the extra ${formatUsd(saasRow.diffMonthly)}/mo at 5,000 reqs/day`
+  );
+
+  const mainCalcHref = `/?a=${encodeURIComponent(a.id)}&b=${encodeURIComponent(b.id)}&req=5000&in=1500&out=500&cache=25`;
 
   // Smart internal linking: related sibling pairs sharing Model A or Model B
   const relatedPairs = allPairs
@@ -1070,7 +1120,27 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
           <div class="stat-sub" id="pWinner">${escapeHtml(computed[1].winner.name)} saves ${formatUsd(computed[1].diffMonthly)}/mo</div>
         </div>
       </div>
+
+      <div class="calc-toolbar">
+        <div class="flex-row">
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(mainCalcHref)}">Open in Full 470-Model Calculator →</a>
+          ${singleModelSlugs.has(a.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(a.slug)}/">${escapeHtml(shortA)} Calculator</a>` : ''}
+          ${singleModelSlugs.has(b.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(b.slug)}/">${escapeHtml(shortB)} Calculator</a>` : ''}
+        </div>
+        <div class="calc-note">Want to export CSV or compare a 3rd model? Jump into the <a href="${escapeHtml(mainCalcHref)}">main LLM cost calculator</a> with these models pre-loaded.</div>
+      </div>
     </section>
+
+    <h2>Decision Verdict: ${escapeHtml(shortA)} vs ${escapeHtml(shortB)}</h2>
+    <div class="honest-box" style="margin-top:0;">
+      <p style="margin:0 0 10px;">
+        <strong>Scenario Takeaway:</strong> For high-volume customer support or automated agent pipelines (50,000 reqs/day at 40% prompt cache hit), <strong>${escapeHtml(prodWinnerShort)}</strong> cuts your monthly bill by <strong>${prodSavePct}%</strong> — saving ${formatUsd(prodRow.diffMonthly)}/mo (${formatUsd(prodRow.diffMonthly * 12)}/yr) compared to ${escapeHtml(prodLoserShort)}. ${escapeHtml(cacheNote)}
+      </p>
+      <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.9rem;">
+        <li><strong>Choose ${escapeHtml(cheaperShort)} when:</strong> unit economics dominate — batch summarization, ticket triage, structured extraction, or high-frequency n8n workflows${cheaperCtxK ? ` fitting within its ${cheaperCtxK.toLocaleString('en-US')}K context window` : ''}.</li>
+        <li><strong>Skip ${escapeHtml(cheaperShort)} (pick ${escapeHtml(pricierShort)}) when:</strong> ${escapeHtml(skipCheaperReasons.join('; '))}. In production, routing simple calls to ${escapeHtml(cheaperShort)} and escalating hard prompts to ${escapeHtml(pricierShort)} usually gives the best cost-quality ratio.</li>
+      </ul>
+    </div>
 
     <h2>Pre-Computed Monthly Cost Scenarios</h2>
     <div class="table-wrap">
@@ -1100,6 +1170,8 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
       </table>
     </div>
 
+    ${renderPriceAlertBox({ compact: true, contextLabel: `${shortA} vs ${shortB}` })}
+
     <div class="cta-banner">
       <div>
         <h3 style="margin:0;color:#fff;">Route easy prompts to ${escapeHtml(cheaperBase.name)} &amp; complex tasks to ${escapeHtml(pricierBase.name)}</h3>
@@ -1107,7 +1179,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs) {
       </div>
       <div class="flex-row">
         <a class="btn btn-emerald" href="/packs/#ai-cost-guard-kit">Get AI Cost Guard Kit ($19)</a>
-        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="/models/${escapeHtml(a.provider)}/">More ${escapeHtml(a.provider)} Models</a>
+        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(mainCalcHref)}">Open in Main Calculator</a>
       </div>
     </div>
 
@@ -1614,7 +1686,7 @@ async function main() {
   for (const pair of pairs) {
     await writePage(
       `compare/${pair.slug}/index.html`,
-      buildComparisonPage(site, monetization, catalog, pair, pairs)
+      buildComparisonPage(site, monetization, catalog, pair, pairs, singleModelSlugs)
     );
     urls.push(`/compare/${pair.slug}/`);
   }

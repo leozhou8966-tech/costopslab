@@ -125,6 +125,31 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
   const pricingDirs = await fs.readdir(path.join(ROOT, 'dist/pricing'));
   assert.ok(pricingDirs.length >= 75, `Expected >= 75 single-model pricing calculators, got ${pricingDirs.length}`);
 
+  // Anti-thin-content & price-drop alert checks on programmatic pages + homepage + price-changes
+  assert.ok(homeHtml.includes('costopslab.gumroad.com/subscribe'), 'index.html should surface free price-drop email alerts');
+  const priceChangesHtml = await fs.readFile(path.join(ROOT, 'dist/price-changes/index.html'), 'utf8');
+  assert.ok(priceChangesHtml.includes('costopslab.gumroad.com/subscribe'), 'price-changes page should surface free price-drop email alerts');
+
+  const compareDirs = await fs.readdir(path.join(ROOT, 'dist/compare'));
+  assert.ok(compareDirs.length >= 40, `Expected >= 40 comparison pages, got ${compareDirs.length}`);
+  const sampleCompareHtml = await fs.readFile(
+    path.join(ROOT, 'dist/compare', compareDirs[0], 'index.html'),
+    'utf8'
+  );
+  assert.ok(sampleCompareHtml.includes('Decision Verdict:'), 'compare page should include scenario decision verdict');
+  assert.ok(sampleCompareHtml.includes('Scenario Takeaway:'), 'compare page should include scenario takeaway');
+  assert.ok(sampleCompareHtml.includes('/?a='), 'compare page should deep-link to main calculator with pre-filled models');
+  assert.ok(sampleCompareHtml.includes('costopslab.gumroad.com/subscribe'), 'compare page should include price-drop alert link');
+
+  const samplePricingHtml = await fs.readFile(
+    path.join(ROOT, 'dist/pricing', pricingDirs[0], 'index.html'),
+    'utf8'
+  );
+  assert.ok(samplePricingHtml.includes('When to Use (and When to Skip)'), 'pricing page should include fit/anti-fit guidance');
+  assert.ok(samplePricingHtml.includes('Scenario Takeaway:'), 'pricing page should include scenario takeaway');
+  assert.ok(samplePricingHtml.includes('/?a='), 'pricing page should deep-link to main calculator');
+  assert.ok(samplePricingHtml.includes('costopslab.gumroad.com/subscribe'), 'pricing page should include price-drop alert link');
+
   const sitemap = await fs.readFile(path.join(ROOT, 'dist/sitemap.xml'), 'utf8');
   const urlCount = (sitemap.match(/<loc>/g) || []).length;
   assert.ok(urlCount >= 170, `Expected >= 170 URLs in sitemap, got ${urlCount}`);
