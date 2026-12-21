@@ -271,8 +271,134 @@ export async function handleFulfillmentRequest(request, env) {
   return Response.json({ ok: true, action: 'ignored_event', eventType: order.eventType });
 }
 
+export function extractEmailPreview(rawText, maxLen = 500) {
+  const raw = String(rawText || '');
+  // Split headers from body
+  const splitIdx = raw.search(/\r?\n\r?\n/);
+  let body = splitIdx >= 0 ? raw.slice(splitIdx + 2) : raw;
+
+  // Prefer text/plain part if multipart
+  const plainMatch = body.match(/Content-Type:\s*text\/plain[^\r\n]*(?:\r?\n[^\r\n]*)*?\r?\n\r?\n([\s\S]*?)(?:\r?\n--|$)/i);
+  if (plainMatch && plainMatch[1]) {
+    body = plainMatch[1];
+  }
+
+  // Decode basic quoted-printable soft breaks and common hex escapes
+  body = body
+    .replace(/=\r?\n/g, '')
+    .replace(/=([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!body) return '(空正文或纯附件邮件，请在 Gmail 查看原件)';
+  return body.length > maxLen ? `${body.slice(0, maxLen)}…` : body;
+}
+
+async function readStreamHead(readable, maxBytes = 65536) {
+  if (!readable) return '';
+  if (typeof readable === 'string') return readable.slice(0, maxBytes);
+  const reader = readable.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (value) {
+        chunks.push(value);
+        total += value.byteLength || value.length || 0;
+      }
+    }
+  } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      // Ignore cancel error
+    }
+  }
+  const merged = new Uint8Array(Math.min(total, maxBytes));
+  let offset = 0;
+  for (const c of chunks) {
+    const slice = c.subarray(0, merged.length - offset);
+    merged.set(slice, offset);
+    offset += slice.length;
+    if (offset >= merged.length) break;
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(merged);
+}
+
+export async function handleInboundEmail(message, env) {
+  const forwardTo = env?.SUPPORT_FORWARD_EMAIL || 'leozhou8966@gmail.com';
+  const from = String(message?.from || 'unknown');
+  const to = String(message?.to || 'support@costopslab.com');
+  const subject = String(message?.headers?.get?.('subject') || '(无主题)');
+
+  // 1. Always forward full untouched email to Gmail backup first
+  let forwarded = false;
+  let forwardErr = '';
+  try {
+    if (typeof message?.forward === 'function') {
+      await message.forward(forwardTo);
+      forwarded = true;
+    }
+  } catch (err) {
+    forwardErr = err?.message || String(err);
+  }
+
+  // 2. Extract readable preview from first 64KB
+  let preview = '';
+  try {
+    const rawHead = await readStreamHead(message?.raw, 65536);
+    preview = extractEmailPreview(rawHead, 480);
+  } catch {
+    preview = '(正文解析失败，请在 Gmail 查看原件)';
+  }
+
+  // 3. Push instant summary to Feishu (and Telegram if configured)
+  const text = [
+    `📩 【CostOpsLab 客服新邮件】`,
+    `发件人: ${from}`,
+    `收件人: ${to}`,
+    `主题: ${subject}`,
+    `正文预览: ${preview}`,
+    `---`,
+    forwarded
+      ? `✅ 已同步转发至 ${forwardTo} 存档（平时不用盯邮箱；要回复直接把这段发给 Antigravity 拟英文稿）。`
+      : `⚠️ 转发至 ${forwardTo} 异常: ${forwardErr || 'forward unavailable'}`,
+  ].join('\n');
+
+  const tasks = [];
+  if (env?.FEISHU_WEBHOOK_URL) {
+    tasks.push(
+      fetch(env.FEISHU_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ msg_type: 'text', content: { text } }),
+      })
+    );
+  }
+  if (env?.TELEGRAM_BOT_TOKEN && env?.TELEGRAM_CHAT_ID) {
+    tasks.push(
+      fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+      })
+    );
+  }
+  await Promise.allSettled(tasks);
+
+  return { ok: true, forwarded, from, to, subject, preview };
+}
+
 export default {
   async fetch(request, env) {
     return handleFulfillmentRequest(request, env);
+  },
+  async email(message, env) {
+    return handleInboundEmail(message, env);
   },
 };

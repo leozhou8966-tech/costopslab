@@ -13,7 +13,9 @@ import { evaluateCatalogQuality } from '../scripts/quality-gate.mjs';
 import { buildWeeklyCommunityDraft, evaluateSentinelSignals } from '../scripts/sentinel.mjs';
 import {
   computeHmacSha256Hex,
+  extractEmailPreview,
   handleFulfillmentRequest,
+  handleInboundEmail,
 } from '../worker/fulfillment-worker.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -247,6 +249,33 @@ test('Fulfillment worker: validates HMAC, fulfills Creem order idempotently, esc
   });
   const refJson = await (await handleFulfillmentRequest(refReq, env)).json();
   assert.equal(refJson.action, 'escalated_to_human');
+
+  // 5) Inbound support email -> forwards to Gmail + extracts clean preview
+  let forwardedTo = null;
+  const rawEmail = [
+    'From: customer@example.com',
+    'To: support@costopslab.com',
+    'Subject: Question about client license',
+    'Content-Type: text/plain; charset=utf-8',
+    '',
+    'Hi Leo, can I use the $29 n8n starter pack for 3 client VPS deployments?',
+  ].join('\r\n');
+  const emailRes = await handleInboundEmail(
+    {
+      from: 'customer@example.com',
+      to: 'support@costopslab.com',
+      headers: new Headers({ subject: 'Question about client license' }),
+      raw: rawEmail,
+      forward: async (dest) => {
+        forwardedTo = dest;
+      },
+    },
+    {}
+  );
+  assert.equal(forwardedTo, 'leozhou8966@gmail.com');
+  assert.equal(emailRes.forwarded, true);
+  assert.ok(emailRes.preview.includes('client VPS deployments'));
+  assert.ok(extractEmailPreview('Subject: x\r\n\r\n<p>Hello <b>world</b></p>').includes('Hello world'));
 });
 
 test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue drop, flags 3x breakout', async () => {
