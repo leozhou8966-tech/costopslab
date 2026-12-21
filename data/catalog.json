@@ -1,31 +1,130 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-20T16:16:06.439Z",
+  "syncedAt": "2026-12-21T03:44:57.693Z",
   "sourceStatus": {
     "openRouter": "live",
     "npmMcp": "live",
     "n8nTemplates": "live"
   },
   "stats": {
-    "totalModels": 470,
-    "paidModels": 452,
+    "totalModels": 471,
+    "paidModels": 453,
     "freeModels": 18,
     "totalProviders": 65,
     "totalMcpPackages": 50,
     "totalN8nTemplates": 24
   },
   "changes": {
-    "newlyAdded": [],
+    "newlyAdded": [
+      {
+        "id": "thinkingmachines/inkling-2-small:tee",
+        "name": "Thinking Machines: Inkling 2 Small (TEE)",
+        "promptPer1M": 0.3,
+        "completionPer1M": 1
+      }
+    ],
     "priceDrops": [
+      {
+        "id": "deepseek/deepseek-v4.1-flash-1214",
+        "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
+        "oldBlended": 0.1755,
+        "newBlended": 0.1115,
+        "deltaPct": -36.5
+      },
+      {
+        "id": "qwen/qwen3.8-27b:tee",
+        "name": "Qwen: Qwen3.8 27B (TEE)",
+        "oldBlended": 0.4463,
+        "newBlended": 0.3425,
+        "deltaPct": -23.3
+      },
+      {
+        "id": "qwen/qwen3.6-35b-a3b",
+        "name": "Qwen: Qwen3.6 35B A3B",
+        "oldBlended": 0.315,
+        "newBlended": 0.292,
+        "deltaPct": -7.3
+      },
+      {
+        "id": "~deepseek/deepseek-flash-latest",
+        "name": "DeepSeek: DeepSeek Flash Latest",
+        "oldBlended": 0.1755,
+        "newBlended": 0.1115,
+        "deltaPct": -36.5
+      },
+      {
+        "id": "google/gemma-3-27b-it",
+        "name": "Google: Gemma 3 27B",
+        "oldBlended": 0.1725,
+        "newBlended": 0.1,
+        "deltaPct": -42
+      }
+    ],
+    "priceIncreases": [
+      {
+        "id": "deepseek/deepseek-v4.1-flash",
+        "name": "DeepSeek: DeepSeek V4.1 Flash",
+        "oldBlended": 0.1575,
+        "newBlended": 0.245,
+        "deltaPct": 55.6
+      },
+      {
+        "id": "deepseek/deepseek-v4-pro-0813",
+        "name": "DeepSeek: DeepSeek V4 Pro 0813",
+        "oldBlended": 0.99,
+        "newBlended": 1.98,
+        "deltaPct": 100
+      },
       {
         "id": "qwen/qwen3.5-9b",
         "name": "Qwen: Qwen3.5-9B",
-        "oldBlended": 0.095,
-        "newBlended": 0.0795,
-        "deltaPct": -16.3
+        "oldBlended": 0.0795,
+        "newBlended": 0.0837,
+        "deltaPct": 5.3
+      },
+      {
+        "id": "qwen/qwen3-235b-a22b-2507",
+        "name": "Qwen: Qwen3 235B A22B Instruct 2507",
+        "oldBlended": 0.205,
+        "newBlended": 0.305,
+        "deltaPct": 48.8
+      },
+      {
+        "id": "minimax/minimax-m3.1-flash",
+        "name": "MiniMax: MiniMax M3.1 Flash",
+        "oldBlended": 0.1312,
+        "newBlended": 0.2625,
+        "deltaPct": 100.1
+      },
+      {
+        "id": "~deepseek/deepseek-pro-latest",
+        "name": "DeepSeek: DeepSeek Pro Latest",
+        "oldBlended": 0.99,
+        "newBlended": 1.98,
+        "deltaPct": 100
+      },
+      {
+        "id": "nvidia/nemotron-3.5-lightning",
+        "name": "NVIDIA: Nemotron 3.5 Lightning",
+        "oldBlended": 0.039,
+        "newBlended": 0.0438,
+        "deltaPct": 12.3
+      },
+      {
+        "id": "moonshotai/kimi-k2.5",
+        "name": "MoonshotAI: Kimi K2.5",
+        "oldBlended": 1,
+        "newBlended": 1.2,
+        "deltaPct": 20
+      },
+      {
+        "id": "google/gemma-3-4b-it",
+        "name": "Google: Gemma 3 4B",
+        "oldBlended": 0.0425,
+        "newBlended": 0.0625,
+        "deltaPct": 47.1
       }
-    ],
-    "priceIncreases": []
+    ]
   },
   "providers": [
     {
@@ -38,7 +137,7 @@
       "id": "google",
       "count": 55,
       "paidCount": 50,
-      "cheapestBlended": 0.0425
+      "cheapestBlended": 0.0533
     },
     {
       "id": "qwen",
@@ -86,13 +185,13 @@
       "id": "nvidia",
       "count": 9,
       "paidCount": 5,
-      "cheapestBlended": 0.039
+      "cheapestBlended": 0.0438
     },
     {
       "id": "moonshotai",
       "count": 8,
       "paidCount": 8,
-      "cheapestBlended": 1
+      "cheapestBlended": 1.2
     },
     {
       "id": "meta-llama",
@@ -107,16 +206,16 @@
       "cheapestBlended": 0.0613
     },
     {
+      "id": "thinkingmachines",
+      "count": 7,
+      "paidCount": 7,
+      "cheapestBlended": 0.0434
+    },
+    {
       "id": "minimax",
       "count": 6,
       "paidCount": 6,
-      "cheapestBlended": 0.1312
-    },
-    {
-      "id": "thinkingmachines",
-      "count": 6,
-      "paidCount": 6,
-      "cheapestBlended": 0.0434
+      "cheapestBlended": 0.2625
     },
     {
       "id": "aion-labs",
@@ -2077,10 +2176,10 @@
       "provider": "deepseek",
       "description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
       "contextLength": 1048576,
-      "promptPer1M": 0.034,
-      "completionPer1M": 0.6,
-      "blendedPer1M": 0.1755,
-      "cacheReadPer1M": 0.0165,
+      "promptPer1M": 0.032,
+      "completionPer1M": 0.35,
+      "blendedPer1M": 0.1115,
+      "cacheReadPer1M": 0.0089,
       "isFree": false,
       "created": 1797250980,
       "flagshipRank": 87
@@ -2093,8 +2192,8 @@
       "description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
       "contextLength": 1048576,
       "promptPer1M": 0.045,
-      "completionPer1M": 0.2,
-      "blendedPer1M": 0.0838,
+      "completionPer1M": 0.191,
+      "blendedPer1M": 0.0815,
       "cacheReadPer1M": 0.002,
       "isFree": false,
       "created": 1797250980,
@@ -2167,10 +2266,10 @@
       "provider": "deepseek",
       "description": "DeepSeek V4.1 Flash is a sparse mixture-of-experts model from DeepSeek, and the first built on the company's Causal Encoder-Decoder (CED) architecture. It activates 8B parameters on input and 16B on...",
       "contextLength": 1048576,
-      "promptPer1M": 0.05,
-      "completionPer1M": 0.48,
-      "blendedPer1M": 0.1575,
-      "cacheReadPer1M": 0.018,
+      "promptPer1M": 0.13,
+      "completionPer1M": 0.59,
+      "blendedPer1M": 0.245,
+      "cacheReadPer1M": 0.002,
       "isFree": false,
       "created": 1789021285,
       "flagshipRank": 87
@@ -2212,10 +2311,10 @@
       "provider": "deepseek",
       "description": "DeepSeek V4 Pro 0813 is a large-scale mixture-of-experts model from DeepSeek. This is the GA release of DeepSeek V4 Pro.",
       "contextLength": 1048576,
-      "promptPer1M": 0.66,
-      "completionPer1M": 1.98,
-      "blendedPer1M": 0.99,
-      "cacheReadPer1M": 0.022,
+      "promptPer1M": 1.32,
+      "completionPer1M": 3.96,
+      "blendedPer1M": 1.98,
+      "cacheReadPer1M": 0.044,
       "isFree": false,
       "created": 1786549364,
       "flagshipRank": 87
@@ -2257,9 +2356,9 @@
       "provider": "deepseek",
       "description": "DeepSeek V4 Pro is a large-scale Mixture-of-Experts model from DeepSeek with 1.6T total parameters and 49B activated parameters, supporting a 1M-token context window. It is designed for advanced reasoning, coding,...",
       "contextLength": 1048576,
-      "promptPer1M": 0.8812,
+      "promptPer1M": 0.8882,
       "completionPer1M": 1.5082,
-      "blendedPer1M": 1.038,
+      "blendedPer1M": 1.0432,
       "cacheReadPer1M": 0.2,
       "isFree": false,
       "created": 1777000679,
@@ -2722,10 +2821,10 @@
       "provider": "qwen",
       "description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
       "contextLength": 262144,
-      "promptPer1M": 0.075,
-      "completionPer1M": 1.56,
-      "blendedPer1M": 0.4463,
-      "cacheReadPer1M": 0.0204,
+      "promptPer1M": 0.04,
+      "completionPer1M": 1.25,
+      "blendedPer1M": 0.3425,
+      "cacheReadPer1M": 0.0163,
       "isFree": false,
       "created": 1786722910,
       "flagshipRank": 71
@@ -2842,10 +2941,10 @@
       "provider": "qwen",
       "description": "Qwen3.6-35B-A3B is an open-weight multimodal model from Alibaba Cloud with 35 billion total parameters and 3 billion active parameters per token. It uses a hybrid sparse mixture-of-experts architecture combining Gated...",
       "contextLength": 262144,
-      "promptPer1M": 0.12,
-      "completionPer1M": 0.9,
-      "blendedPer1M": 0.315,
-      "cacheReadPer1M": 0.108,
+      "promptPer1M": 0.111,
+      "completionPer1M": 0.835,
+      "blendedPer1M": 0.292,
+      "cacheReadPer1M": 0.1,
       "isFree": false,
       "created": 1777260255,
       "flagshipRank": 71
@@ -2902,10 +3001,10 @@
       "provider": "qwen",
       "description": "Qwen3.5-9B is a multimodal foundation model from the Qwen3.5 family, designed to deliver strong reasoning, coding, and visual understanding in an efficient 9B-parameter architecture. It uses a unified vision-language design...",
       "contextLength": 262144,
-      "promptPer1M": 0.071,
-      "completionPer1M": 0.105,
-      "blendedPer1M": 0.0795,
-      "cacheReadPer1M": 0.064,
+      "promptPer1M": 0.075,
+      "completionPer1M": 0.11,
+      "blendedPer1M": 0.0837,
+      "cacheReadPer1M": 0.067,
       "isFree": false,
       "created": 1773152396,
       "flagshipRank": 71
@@ -3157,10 +3256,10 @@
       "provider": "qwen",
       "description": "Qwen3-235B-A22B-Instruct-2507 is a multilingual, instruction-tuned mixture-of-experts language model based on the Qwen3-235B architecture, with 22B active parameters per forward pass. It is optimized for general-purpose text generation, including instruction f",
       "contextLength": 262144,
-      "promptPer1M": 0.09,
-      "completionPer1M": 0.55,
-      "blendedPer1M": 0.205,
-      "cacheReadPer1M": null,
+      "promptPer1M": 0.14,
+      "completionPer1M": 0.8,
+      "blendedPer1M": 0.305,
+      "cacheReadPer1M": 0.05,
       "isFree": false,
       "created": 1753119555,
       "flagshipRank": 71
@@ -4291,6 +4390,21 @@
       "flagshipRank": 15
     },
     {
+      "id": "thinkingmachines/inkling-2-small:tee",
+      "slug": "thinkingmachines-inkling-2-small-tee",
+      "name": "Thinking Machines: Inkling 2 Small (TEE)",
+      "provider": "thinkingmachines",
+      "description": "Inkling 2 Small is an open-weight multimodal mixture-of-experts reasoning model from Thinking Machines Lab, with 17B active parameters out of 594B total. It is the first model in the second...",
+      "contextLength": 524288,
+      "promptPer1M": 0.3,
+      "completionPer1M": 1,
+      "blendedPer1M": 0.475,
+      "cacheReadPer1M": 0.03,
+      "isFree": false,
+      "created": 1794261847,
+      "flagshipRank": 15
+    },
+    {
       "id": "meta/muse-ember",
       "slug": "meta-muse-ember",
       "name": "Meta: Muse Ember",
@@ -4552,10 +4666,10 @@
       "provider": "minimax",
       "description": "MiniMax-M3.1-Flash is a multimodal model from MiniMax. Compared with M3, it delivers significant improvements across multiple benchmarks, particularly in complex agentic tasks, coding, and cybersecurity. It is built for complex,...",
       "contextLength": 1048576,
-      "promptPer1M": 0.075,
-      "completionPer1M": 0.3,
-      "blendedPer1M": 0.1312,
-      "cacheReadPer1M": 0.0075,
+      "promptPer1M": 0.15,
+      "completionPer1M": 0.6,
+      "blendedPer1M": 0.2625,
+      "cacheReadPer1M": 0.015,
       "isFree": false,
       "created": 1792379569,
       "flagshipRank": 15
@@ -5137,10 +5251,10 @@
       "provider": "~deepseek",
       "description": "This model always redirects to the latest model in the DeepSeek Pro family.",
       "contextLength": 1048576,
-      "promptPer1M": 0.66,
-      "completionPer1M": 1.98,
-      "blendedPer1M": 0.99,
-      "cacheReadPer1M": 0.022,
+      "promptPer1M": 1.32,
+      "completionPer1M": 3.96,
+      "blendedPer1M": 1.98,
+      "cacheReadPer1M": 0.044,
       "isFree": false,
       "created": 1789399174,
       "flagshipRank": 15
@@ -5152,10 +5266,10 @@
       "provider": "~deepseek",
       "description": "This model always redirects to the latest model in the DeepSeek Flash family.",
       "contextLength": 1048576,
-      "promptPer1M": 0.034,
-      "completionPer1M": 0.6,
-      "blendedPer1M": 0.1755,
-      "cacheReadPer1M": 0.0165,
+      "promptPer1M": 0.032,
+      "completionPer1M": 0.35,
+      "blendedPer1M": 0.1115,
+      "cacheReadPer1M": 0.0089,
       "isFree": false,
       "created": 1789399150,
       "flagshipRank": 15
@@ -5602,10 +5716,10 @@
       "provider": "nvidia",
       "description": "NVIDIA Nemotron 3.5 Lightning is an open mixture-of-experts model from NVIDIA, with 3B active parameters out of 30B total. It is suited for high-throughput agentic workloads and specialized tasks that...",
       "contextLength": 262144,
-      "promptPer1M": 0.02,
-      "completionPer1M": 0.096,
-      "blendedPer1M": 0.039,
-      "cacheReadPer1M": 0.01,
+      "promptPer1M": 0.025,
+      "completionPer1M": 0.1,
+      "blendedPer1M": 0.0438,
+      "cacheReadPer1M": 0.005,
       "isFree": false,
       "created": 1786452751,
       "flagshipRank": 15
@@ -6502,10 +6616,10 @@
       "provider": "moonshotai",
       "description": "Kimi K2.5 is Moonshot AI's native multimodal model, delivering state-of-the-art visual coding capability and a self-directed agent swarm paradigm. Built on Kimi K2 with continued pretraining over approximately 15T mixed...",
       "contextLength": 262144,
-      "promptPer1M": 0.5,
-      "completionPer1M": 2.5,
-      "blendedPer1M": 1,
-      "cacheReadPer1M": 0.15,
+      "promptPer1M": 0.6,
+      "completionPer1M": 3,
+      "blendedPer1M": 1.2,
+      "cacheReadPer1M": 0.1,
       "isFree": false,
       "created": 1769487076,
       "flagshipRank": 15
@@ -7102,10 +7216,10 @@
       "provider": "google",
       "description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities,...",
       "contextLength": 131072,
-      "promptPer1M": 0.04,
-      "completionPer1M": 0.05,
-      "blendedPer1M": 0.0425,
-      "cacheReadPer1M": 0.02,
+      "promptPer1M": 0.05,
+      "completionPer1M": 0.1,
+      "blendedPer1M": 0.0625,
+      "cacheReadPer1M": null,
       "isFree": false,
       "created": 1741905510,
       "flagshipRank": 15
@@ -7163,9 +7277,9 @@
       "description": "Gemma 3 introduces multimodality, supporting vision-language input and text outputs. It handles context windows up to 128k tokens, understands over 140 languages, and offers improved math, reasoning, and chat capabilities,...",
       "contextLength": 131072,
       "promptPer1M": 0.08,
-      "completionPer1M": 0.45,
-      "blendedPer1M": 0.1725,
-      "cacheReadPer1M": 0.04,
+      "completionPer1M": 0.16,
+      "blendedPer1M": 0.1,
+      "cacheReadPer1M": null,
       "isFree": false,
       "created": 1741756359,
       "flagshipRank": 15
@@ -7480,7 +7594,7 @@
       "npmUrl": "https://www.npmjs.com/package/agent-device",
       "repoUrl": "git+https://github.com/callstack/agent-device.git",
       "updatedAt": "2026-12-18T20:59:30.820Z",
-      "score": 4958.5,
+      "score": 4883.3,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y agent-device"
@@ -7493,7 +7607,7 @@
       "npmUrl": "https://www.npmjs.com/package/@bytebase/dbhub",
       "repoUrl": "git+https://github.com/bytebase/dbhub.git",
       "updatedAt": "2026-12-18T10:58:47.183Z",
-      "score": 4515.8,
+      "score": 4468.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @bytebase/dbhub"
@@ -7506,7 +7620,7 @@
       "npmUrl": "https://www.npmjs.com/package/rea-agents",
       "repoUrl": "git+https://github.com/morluto/rea.git",
       "updatedAt": "2026-12-17T00:53:31.670Z",
-      "score": 4326.5,
+      "score": 4282,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y rea-agents"
@@ -7519,7 +7633,7 @@
       "npmUrl": "https://www.npmjs.com/package/@mcp-b/transports",
       "repoUrl": "git+https://github.com/WebMCP-org/npm-packages.git",
       "updatedAt": "2026-12-14T03:14:37.030Z",
-      "score": 4228.3,
+      "score": 4183.6,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @mcp-b/transports"
@@ -7527,12 +7641,12 @@
     {
       "name": "@zereight/mcp-gitlab",
       "slug": "zereight-mcp-gitlab",
-      "version": "3.4.1",
+      "version": "3.4.2",
       "description": "GitLab MCP server for projects, merge requests, issues, pipelines, wiki, releases, and more",
       "npmUrl": "https://www.npmjs.com/package/@zereight/mcp-gitlab",
       "repoUrl": "git+https://github.com/zereight/gitlab-mcp.git",
-      "updatedAt": "2026-12-18T01:39:36.452Z",
-      "score": 4225.4,
+      "updatedAt": "2026-12-20T18:21:39.446Z",
+      "score": 4166.8,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @zereight/mcp-gitlab"
@@ -7545,7 +7659,7 @@
       "npmUrl": "https://www.npmjs.com/package/yahoo-finance2",
       "repoUrl": "git+https://github.com/gadicc/yahoo-finance2.git",
       "updatedAt": "2026-11-08T13:05:08.873Z",
-      "score": 4170,
+      "score": 4127.2,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y yahoo-finance2"
@@ -7558,7 +7672,7 @@
       "npmUrl": "https://www.npmjs.com/package/@mcp-b/webmcp-ts-sdk",
       "repoUrl": "git+https://github.com/WebMCP-org/npm-packages.git",
       "updatedAt": "2026-12-14T03:16:36.245Z",
-      "score": 4165.2,
+      "score": 4122.9,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @mcp-b/webmcp-ts-sdk"
@@ -7571,7 +7685,7 @@
       "npmUrl": "https://www.npmjs.com/package/@cargo-ai/cli",
       "repoUrl": "git+https://github.com/getcargohq/cargo.git",
       "updatedAt": "2026-12-19T03:53:54.939Z",
-      "score": 4125.4,
+      "score": 4088.4,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @cargo-ai/cli"
@@ -7584,7 +7698,7 @@
       "npmUrl": "https://www.npmjs.com/package/@claude-flow/cli",
       "repoUrl": "git+https://github.com/ruvnet/ruflo.git",
       "updatedAt": "2026-12-14T02:48:38.948Z",
-      "score": 3996.8,
+      "score": 3954.6,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @claude-flow/cli"
@@ -7597,7 +7711,7 @@
       "npmUrl": "https://www.npmjs.com/package/dsh-windows-parallel-mcp",
       "repoUrl": "git+https://github.com/drscrewdriver/dsh-windows-parallel-mcp.git",
       "updatedAt": "2026-12-18T10:17:58.696Z",
-      "score": 3990.7,
+      "score": 3949.7,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y dsh-windows-parallel-mcp"
@@ -7610,23 +7724,10 @@
       "npmUrl": "https://www.npmjs.com/package/kordoc",
       "repoUrl": "git+https://github.com/chrisryugj/kordoc.git",
       "updatedAt": "2026-12-20T12:57:32.345Z",
-      "score": 3963,
+      "score": 3922.3,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y kordoc"
-    },
-    {
-      "name": "ruflo",
-      "slug": "ruflo",
-      "version": "3.88.0",
-      "description": "Ruflo - Enterprise AI agent orchestration platform. Deploy 60+ specialized agents in coordinated swarms with self-learning, fault-tolerant consensus, vector memory, and MCP integration",
-      "npmUrl": "https://www.npmjs.com/package/ruflo",
-      "repoUrl": "git+https://github.com/ruvnet/ruflo.git",
-      "updatedAt": "2026-12-14T02:42:16.426Z",
-      "score": 3921.2,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y ruflo"
     },
     {
       "name": "@imgly/codesign-mcp",
@@ -7636,10 +7737,23 @@
       "npmUrl": "https://www.npmjs.com/package/@imgly/codesign-mcp",
       "repoUrl": "git+https://github.com/imgly/imgly-codesign.git",
       "updatedAt": "2026-11-30T11:53:37.677Z",
-      "score": 3910.3,
+      "score": 3870.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @imgly/codesign-mcp"
+    },
+    {
+      "name": "ruflo",
+      "slug": "ruflo",
+      "version": "3.88.0",
+      "description": "Ruflo - Enterprise AI agent orchestration platform. Deploy 60+ specialized agents in coordinated swarms with self-learning, fault-tolerant consensus, vector memory, and MCP integration",
+      "npmUrl": "https://www.npmjs.com/package/ruflo",
+      "repoUrl": "git+https://github.com/ruvnet/ruflo.git",
+      "updatedAt": "2026-12-14T02:42:16.426Z",
+      "score": 3861.8,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y ruflo"
     },
     {
       "name": "@serdnaley/metabase-mcp",
@@ -7649,7 +7763,7 @@
       "npmUrl": "https://www.npmjs.com/package/@serdnaley/metabase-mcp",
       "repoUrl": "git+https://github.com/Serdnaley/metabase-mcp.git",
       "updatedAt": "2026-11-03T09:56:06.977Z",
-      "score": 3714.2,
+      "score": 3680.9,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @serdnaley/metabase-mcp"
@@ -7662,10 +7776,23 @@
       "npmUrl": "https://www.npmjs.com/package/@yawlabs/ctxlint",
       "repoUrl": "git+https://github.com/YawLabs/ctxlint.git",
       "updatedAt": "2026-12-16T21:29:42.533Z",
-      "score": 3701.2,
+      "score": 3662.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @yawlabs/ctxlint"
+    },
+    {
+      "name": "dsh-mcp-connector",
+      "slug": "dsh-mcp-connector",
+      "version": "0.2.132",
+      "description": "MCP Connector for DeepSeek Harness: a data marketplace connecting enterprise, financial, legal, patent and research data. Manage authorization, search tools and troubleshoot MCP connections. Supports OAuth, API keys and ",
+      "npmUrl": "https://www.npmjs.com/package/dsh-mcp-connector",
+      "repoUrl": "git+https://github.com/duhu2000/dsh-mcp-connector.git",
+      "updatedAt": "2026-12-21T02:56:35.496Z",
+      "score": 3659.5,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y dsh-mcp-connector"
     },
     {
       "name": "@currents/mcp",
@@ -7675,7 +7802,7 @@
       "npmUrl": "https://www.npmjs.com/package/@currents/mcp",
       "repoUrl": "git+https://github.com/currents-dev/currents-mcp.git",
       "updatedAt": "2026-11-20T16:59:49.936Z",
-      "score": 3678.3,
+      "score": 3641,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @currents/mcp"
@@ -7688,23 +7815,10 @@
       "npmUrl": "https://www.npmjs.com/package/agnost",
       "repoUrl": "git+https://github.com/agnostai/agnostai.git",
       "updatedAt": "2026-11-27T10:08:34.868Z",
-      "score": 3678.1,
+      "score": 3640.3,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y agnost"
-    },
-    {
-      "name": "dsh-mcp-connector",
-      "slug": "dsh-mcp-connector",
-      "version": "0.2.131",
-      "description": "MCP Connector for DeepSeek Harness: a data marketplace connecting enterprise, financial, legal, patent and research data. Manage authorization, search tools and troubleshoot MCP connections. Supports OAuth, API keys and ",
-      "npmUrl": "https://www.npmjs.com/package/dsh-mcp-connector",
-      "repoUrl": "git+https://github.com/duhu2000/dsh-mcp-connector.git",
-      "updatedAt": "2026-12-17T03:23:02.693Z",
-      "score": 3677.1,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y dsh-mcp-connector"
     },
     {
       "name": "xmcp",
@@ -7714,7 +7828,7 @@
       "npmUrl": "https://www.npmjs.com/package/xmcp",
       "repoUrl": "git+https://github.com/basementstudio/xmcp.git",
       "updatedAt": "2026-12-17T17:23:28.575Z",
-      "score": 3620.5,
+      "score": 3588,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y xmcp"
@@ -7727,7 +7841,7 @@
       "npmUrl": "https://www.npmjs.com/package/@nestjs/mcp",
       "repoUrl": "git+https://github.com/nestjs/mcp.git",
       "updatedAt": "2026-12-04T11:47:40.400Z",
-      "score": 3620,
+      "score": 3582.7,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @nestjs/mcp"
@@ -7740,7 +7854,7 @@
       "npmUrl": "https://www.npmjs.com/package/comfyui-mcp",
       "repoUrl": "git+https://github.com/artokun/comfyui-mcp.git",
       "updatedAt": "2026-12-19T09:07:15.537Z",
-      "score": 3608.6,
+      "score": 3571.5,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y comfyui-mcp"
@@ -7753,7 +7867,7 @@
       "npmUrl": "https://www.npmjs.com/package/@benborla29/mcp-server-mysql",
       "repoUrl": "git+https://github.com/benborla/mcp-server-mysql.git",
       "updatedAt": "2026-06-19T04:18:10.644Z",
-      "score": 3532.8,
+      "score": 3501.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @benborla29/mcp-server-mysql"
@@ -7766,7 +7880,7 @@
       "npmUrl": "https://www.npmjs.com/package/@next-ai-drawio/mcp-server",
       "repoUrl": "git+https://github.com/DayuanJiang/next-ai-draw-io.git",
       "updatedAt": "2026-11-14T00:21:11.703Z",
-      "score": 3529.6,
+      "score": 3493.4,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @next-ai-drawio/mcp-server"
@@ -7779,23 +7893,10 @@
       "npmUrl": "https://www.npmjs.com/package/@docmd/core",
       "repoUrl": "git+https://github.com/docmd-io/docmd.git",
       "updatedAt": "2026-12-09T13:22:20.535Z",
-      "score": 3529.4,
+      "score": 3493.2,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @docmd/core"
-    },
-    {
-      "name": "@bitbonsai/mcpvault",
-      "slug": "bitbonsai-mcpvault",
-      "version": "0.19.1",
-      "description": "Universal AI bridge for Obsidian vaults - connect any MCP-compatible assistant",
-      "npmUrl": "https://www.npmjs.com/package/@bitbonsai/mcpvault",
-      "repoUrl": "git+https://github.com/bitbonsai/mcpvault.git",
-      "updatedAt": "2026-12-14T14:30:46.582Z",
-      "score": 3518.2,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y @bitbonsai/mcpvault"
     },
     {
       "name": "@cyanheads/mcp-ts-core",
@@ -7805,23 +7906,36 @@
       "npmUrl": "https://www.npmjs.com/package/@cyanheads/mcp-ts-core",
       "repoUrl": "git+https://github.com/cyanheads/mcp-ts-core.git",
       "updatedAt": "2026-12-13T17:04:25.602Z",
-      "score": 3511.6,
+      "score": 3474.5,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @cyanheads/mcp-ts-core"
     },
     {
-      "name": "aiwg",
-      "slug": "aiwg",
-      "version": "2026.12.6",
-      "description": "Reusable project context and specialist workflows for the AI tools you already use. AIWG places agents, skills, commands, and rules in provider-readable locations, with optional utilities for artifact memory, workflow or",
-      "npmUrl": "https://www.npmjs.com/package/aiwg",
-      "repoUrl": "git+https://github.com/jmagly/aiwg.git",
-      "updatedAt": "2026-12-14T05:46:25.949Z",
-      "score": 3500.8,
+      "name": "@agentmemory/agentmemory",
+      "slug": "agentmemory-agentmemory",
+      "version": "0.9.39",
+      "description": "Local-first memory for AI agents over MCP and REST. Ranked first in six HotpotQA and LoCoMo retrieval comparisons against archived local peers.",
+      "npmUrl": "https://www.npmjs.com/package/@agentmemory/agentmemory",
+      "repoUrl": "git+https://github.com/rohitg00/agentmemory.git",
+      "updatedAt": "2026-12-20T23:25:54.290Z",
+      "score": 3466,
       "quality": 100,
       "maintenance": 100,
-      "installCmd": "npx -y aiwg"
+      "installCmd": "npx -y @agentmemory/agentmemory"
+    },
+    {
+      "name": "@bitbonsai/mcpvault",
+      "slug": "bitbonsai-mcpvault",
+      "version": "0.19.1",
+      "description": "Universal AI bridge for Obsidian vaults - connect any MCP-compatible assistant",
+      "npmUrl": "https://www.npmjs.com/package/@bitbonsai/mcpvault",
+      "repoUrl": "git+https://github.com/bitbonsai/mcpvault.git",
+      "updatedAt": "2026-12-14T14:30:46.582Z",
+      "score": 3464.9,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y @bitbonsai/mcpvault"
     },
     {
       "name": "mcp-brave-search",
@@ -7831,7 +7945,7 @@
       "npmUrl": "https://www.npmjs.com/package/mcp-brave-search",
       "repoUrl": "git+https://github.com/yuandeshoulian/mcp-brave-search.git",
       "updatedAt": "2025-11-18T09:12:36.717Z",
-      "score": 3495.9,
+      "score": 3459.9,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y mcp-brave-search"
@@ -7839,41 +7953,28 @@
     {
       "name": "@maiaos/cli",
       "slug": "maiaos-cli",
-      "version": "0.1.0-canary.530",
+      "version": "0.1.0-canary.535",
       "description": "The maia CLI and MCP server: start, drive, observe and stop swarms of Claude Code and Codex agents from a terminal, a script or another agent.",
       "npmUrl": "https://www.npmjs.com/package/@maiaos/cli",
       "repoUrl": "git+https://github.com/vllnt/maia.git",
-      "updatedAt": "2026-12-20T15:32:44.190Z",
-      "score": 3491.9,
+      "updatedAt": "2026-12-20T19:07:05.592Z",
+      "score": 3455,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @maiaos/cli"
     },
     {
-      "name": "@agentmemory/agentmemory",
-      "slug": "agentmemory-agentmemory",
-      "version": "0.9.38",
-      "description": "Local-first memory for AI agents over MCP and REST. Ranked first in six HotpotQA and LoCoMo retrieval comparisons against archived local peers.",
-      "npmUrl": "https://www.npmjs.com/package/@agentmemory/agentmemory",
-      "repoUrl": "git+https://github.com/rohitg00/agentmemory.git",
-      "updatedAt": "2026-12-19T13:16:34.540Z",
-      "score": 3489.7,
+      "name": "aiwg",
+      "slug": "aiwg",
+      "version": "2026.12.6",
+      "description": "Reusable project context and specialist workflows for the AI tools you already use. AIWG places agents, skills, commands, and rules in provider-readable locations, with optional utilities for artifact memory, workflow or",
+      "npmUrl": "https://www.npmjs.com/package/aiwg",
+      "repoUrl": "git+https://github.com/jmagly/aiwg.git",
+      "updatedAt": "2026-12-14T05:46:25.949Z",
+      "score": 3447.8,
       "quality": 100,
       "maintenance": 100,
-      "installCmd": "npx -y @agentmemory/agentmemory"
-    },
-    {
-      "name": "@agentmemory/mcp",
-      "slug": "agentmemory-mcp",
-      "version": "0.9.38",
-      "description": "MCP server for AgentMemory. Retrieve project decisions and cited evidence across AI agents. Compare local HotpotQA and LoCoMo retrieval in the benchmarks.",
-      "npmUrl": "https://www.npmjs.com/package/@agentmemory/mcp",
-      "repoUrl": "git+https://github.com/rohitg00/agentmemory.git",
-      "updatedAt": "2026-12-19T13:18:52.378Z",
-      "score": 3469.6,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y @agentmemory/mcp"
+      "installCmd": "npx -y aiwg"
     },
     {
       "name": "@nanonets/graft",
@@ -7883,23 +7984,23 @@
       "npmUrl": "https://www.npmjs.com/package/@nanonets/graft",
       "repoUrl": "git+https://github.com/trailhq/Trail-Code.git",
       "updatedAt": "2026-12-17T00:22:03.026Z",
-      "score": 3468,
+      "score": 3432.4,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @nanonets/graft"
     },
     {
-      "name": "vibes-diy",
-      "slug": "vibes-diy",
-      "version": "14.3.603",
-      "description": "Command-line tool for vibes.diy — vibes give agents superpowers: generate, edit, pull, push, and publish AI-built apps. Login is free and easy.",
-      "npmUrl": "https://www.npmjs.com/package/vibes-diy",
-      "repoUrl": "git+https://github.com/VibesDIY/vibes.diy.git",
-      "updatedAt": "2026-12-20T14:57:30.099Z",
-      "score": 3443.4,
+      "name": "@agentmemory/mcp",
+      "slug": "agentmemory-mcp",
+      "version": "0.9.39",
+      "description": "MCP server for AgentMemory. Retrieve project decisions and cited evidence across AI agents. Compare local HotpotQA and LoCoMo retrieval in the benchmarks.",
+      "npmUrl": "https://www.npmjs.com/package/@agentmemory/mcp",
+      "repoUrl": "git+https://github.com/rohitg00/agentmemory.git",
+      "updatedAt": "2026-12-20T23:28:26.487Z",
+      "score": 3431.5,
       "quality": 100,
       "maintenance": 100,
-      "installCmd": "npx -y vibes-diy"
+      "installCmd": "npx -y @agentmemory/mcp"
     },
     {
       "name": "fettle-mcp",
@@ -7909,7 +8010,7 @@
       "npmUrl": "https://www.npmjs.com/package/fettle-mcp",
       "repoUrl": "git+https://github.com/fettlesh/monitoring-mcp.git",
       "updatedAt": "2026-12-17T07:55:38.184Z",
-      "score": 3435.3,
+      "score": 3399.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y fettle-mcp"
@@ -7922,10 +8023,23 @@
       "npmUrl": "https://www.npmjs.com/package/@bilig/headless",
       "repoUrl": "git+https://github.com/proompteng/bilig.git",
       "updatedAt": "2026-06-29T00:15:57.393Z",
-      "score": 3427.9,
+      "score": 3393,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @bilig/headless"
+    },
+    {
+      "name": "vibes-diy",
+      "slug": "vibes-diy",
+      "version": "14.3.604",
+      "description": "Command-line tool for vibes.diy — vibes give agents superpowers: generate, edit, pull, push, and publish AI-built apps. Login is free and easy.",
+      "npmUrl": "https://www.npmjs.com/package/vibes-diy",
+      "repoUrl": "git+https://github.com/VibesDIY/vibes.diy.git",
+      "updatedAt": "2026-12-20T22:33:26.397Z",
+      "score": 3391.2,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y vibes-diy"
     },
     {
       "name": "ffmpeg-skill",
@@ -7935,7 +8049,7 @@
       "npmUrl": "https://www.npmjs.com/package/ffmpeg-skill",
       "repoUrl": "git+https://github.com/kajisho5/ffmpeg-skill.git",
       "updatedAt": "2026-12-19T14:36:31.152Z",
-      "score": 3407.8,
+      "score": 3372.9,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y ffmpeg-skill"
@@ -7948,7 +8062,7 @@
       "npmUrl": "https://www.npmjs.com/package/@mcp-b/react-webmcp",
       "repoUrl": "git+https://github.com/WebMCP-org/npm-packages.git",
       "updatedAt": "2026-12-14T03:14:13.417Z",
-      "score": 3402.5,
+      "score": 3367.6,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @mcp-b/react-webmcp"
@@ -7961,7 +8075,7 @@
       "npmUrl": "https://www.npmjs.com/package/@aashari/mcp-server-atlassian-jira",
       "repoUrl": "git+https://github.com/aashari/mcp-server-atlassian-jira.git",
       "updatedAt": "2025-12-03T06:43:40.876Z",
-      "score": 3389.1,
+      "score": 3354.7,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @aashari/mcp-server-atlassian-jira"
@@ -7974,7 +8088,7 @@
       "npmUrl": "https://www.npmjs.com/package/12306-mcp",
       "repoUrl": "",
       "updatedAt": "2026-07-30T14:24:37.839Z",
-      "score": 3387.1,
+      "score": 3352.4,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y 12306-mcp"
@@ -7987,23 +8101,10 @@
       "npmUrl": "https://www.npmjs.com/package/dsh-skill-mcp-market",
       "repoUrl": "git+https://github.com/kuailexiaozixin/dsh-skill-mcp-market.git",
       "updatedAt": "2026-12-20T11:02:54.651Z",
-      "score": 3374,
+      "score": 3338.4,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y dsh-skill-mcp-market"
-    },
-    {
-      "name": "mcp-tenant-isolation",
-      "slug": "mcp-tenant-isolation",
-      "version": "2.0.0",
-      "description": "Static analysis scanner for MCP server code and multi-tenant SaaS applications. 57 deterministic rules covering tenant isolation, tool visibility, cache key scoping, RLS, IDOR, and credential vault isolation. MCP server ",
-      "npmUrl": "https://www.npmjs.com/package/mcp-tenant-isolation",
-      "repoUrl": "git+https://github.com/subodhkc/mcp-tenant-isolation.git",
-      "updatedAt": "2026-08-21T08:34:03.002Z",
-      "score": 3361.7,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y mcp-tenant-isolation"
     },
     {
       "name": "@lumeo_hq/openbooks",
@@ -8013,7 +8114,7 @@
       "npmUrl": "https://www.npmjs.com/package/@lumeo_hq/openbooks",
       "repoUrl": "git+https://github.com/openlumeo/openbooks-js.git",
       "updatedAt": "2026-12-20T12:54:02.744Z",
-      "score": 3359.8,
+      "score": 3324.3,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @lumeo_hq/openbooks"
@@ -8021,12 +8122,12 @@
     {
       "name": "@dangahagan/weather-mcp",
       "slug": "dangahagan-weather-mcp",
-      "version": "1.91.12",
+      "version": "1.91.14",
       "description": "MCP server giving AI assistants 21 weather tools with zero API keys: global forecasts, current conditions, alerts, air quality, marine conditions, lightning detection, radar imagery, river levels, wildfire tracking, and ",
       "npmUrl": "https://www.npmjs.com/package/@dangahagan/weather-mcp",
       "repoUrl": "git+https://github.com/weather-mcp/weather-mcp.git",
-      "updatedAt": "2026-12-20T11:21:18.078Z",
-      "score": 3357.1,
+      "updatedAt": "2026-12-20T23:29:06.863Z",
+      "score": 3323,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @dangahagan/weather-mcp"
@@ -8039,10 +8140,23 @@
       "npmUrl": "https://www.npmjs.com/package/semiotic",
       "repoUrl": "git+https://github.com/nteract/semiotic.git",
       "updatedAt": "2026-12-17T21:52:06.215Z",
-      "score": 3353.2,
+      "score": 3318.8,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y semiotic"
+    },
+    {
+      "name": "mcp-tenant-isolation",
+      "slug": "mcp-tenant-isolation",
+      "version": "2.0.0",
+      "description": "Static analysis scanner for MCP server code and multi-tenant SaaS applications. 57 deterministic rules covering tenant isolation, tool visibility, cache key scoping, RLS, IDOR, and credential vault isolation. MCP server ",
+      "npmUrl": "https://www.npmjs.com/package/mcp-tenant-isolation",
+      "repoUrl": "git+https://github.com/subodhkc/mcp-tenant-isolation.git",
+      "updatedAt": "2026-08-21T08:34:03.002Z",
+      "score": 3310.7,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y mcp-tenant-isolation"
     },
     {
       "name": "@cachly-dev/mcp-server",
@@ -8052,7 +8166,7 @@
       "npmUrl": "https://www.npmjs.com/package/@cachly-dev/mcp-server",
       "repoUrl": "git+https://github.com/cachly-dev/cachly-mcp.git",
       "updatedAt": "2026-12-20T12:14:01.287Z",
-      "score": 3339.1,
+      "score": 3288.5,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @cachly-dev/mcp-server"
@@ -8065,23 +8179,10 @@
       "npmUrl": "https://www.npmjs.com/package/bla-agents",
       "repoUrl": "git+https://github.com/qybaihe/bla.git",
       "updatedAt": "2026-12-20T14:25:30.739Z",
-      "score": 3314.8,
+      "score": 3285.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y bla-agents"
-    },
-    {
-      "name": "@microsoft/workiq",
-      "slug": "microsoft-workiq",
-      "version": "1.0.1",
-      "description": "MCP server for Microsoft 365 Copilot",
-      "npmUrl": "https://www.npmjs.com/package/@microsoft/workiq",
-      "repoUrl": "git+https://github.com/microsoft/work-iq.git",
-      "updatedAt": "2026-09-24T22:12:48.551Z",
-      "score": 3301.3,
-      "quality": 100,
-      "maintenance": 100,
-      "installCmd": "npx -y @microsoft/workiq"
     },
     {
       "name": "korean-law-mcp",
@@ -8091,10 +8192,23 @@
       "npmUrl": "https://www.npmjs.com/package/korean-law-mcp",
       "repoUrl": "git+https://github.com/chrisryugj/korean-law-mcp.git",
       "updatedAt": "2026-12-20T13:12:00.596Z",
-      "score": 3298.7,
+      "score": 3269.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y korean-law-mcp"
+    },
+    {
+      "name": "@microsoft/workiq",
+      "slug": "microsoft-workiq",
+      "version": "1.0.1",
+      "description": "MCP server for Microsoft 365 Copilot",
+      "npmUrl": "https://www.npmjs.com/package/@microsoft/workiq",
+      "repoUrl": "git+https://github.com/microsoft/work-iq.git",
+      "updatedAt": "2026-09-24T22:12:48.551Z",
+      "score": 3266.5,
+      "quality": 100,
+      "maintenance": 100,
+      "installCmd": "npx -y @microsoft/workiq"
     },
     {
       "name": "claude-flow",
@@ -8104,7 +8218,7 @@
       "npmUrl": "https://www.npmjs.com/package/claude-flow",
       "repoUrl": "git+https://github.com/ruvnet/ruflo.git",
       "updatedAt": "2026-12-14T02:47:47.009Z",
-      "score": 3298.4,
+      "score": 3264.9,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y claude-flow"
@@ -8117,7 +8231,7 @@
       "npmUrl": "https://www.npmjs.com/package/@ironbee-ai/cli",
       "repoUrl": "git+https://github.com/ironbee-ai/ironbee-cli.git",
       "updatedAt": "2026-12-17T19:45:33.924Z",
-      "score": 3284.8,
+      "score": 3250.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @ironbee-ai/cli"
