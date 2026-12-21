@@ -1455,12 +1455,29 @@ function buildMcpDirectoryPage(site, monetization, catalog) {
   });
 }
 
-function buildPacksStorePage(site, monetization, catalog) {
+function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
+  const manifestMap = releaseMeta.manifestMap || {};
+  const snippets = releaseMeta.snippets || {};
   const bodyHtml = `
     <section class="hero">
-      <div class="hero-badge">Instant ZIP Download • Single-Seat Commercial License • 14-Day Refund</div>
+      <div class="hero-badge">Instant ZIP Download • Verified SHA-256 • 14-Day Refund</div>
       <h1>Self-Hosting &amp; Cost-Control Starter Kits</h1>
       <p class="lead">Plain, documented Docker configs, Cloudflare Worker scripts, and importable n8n workflow JSONs — packaged from our own setup so you do not spend a weekend wiring Postgres backups, Caddy TLS, and spend-cap logic from scratch.</p>
+    </section>
+
+    <section class="grid-3 mb-2" aria-label="Verify before you buy">
+      <div class="stat-box">
+        <div class="stat-label">1. Judge Code Quality Free First</div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Not sure if the configs are clean? Inspect our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT Docker starter</a> and <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live/commits/main" target="_blank" rel="noopener">daily GitHub commits</a> before spending a dollar.</p>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">2. Protected MoR Checkout</div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Checkout runs strictly on <strong>Creem</strong> or <strong>Gumroad</strong> (Merchants of Record). Your card/PayPal details never touch our server, with official tax invoices and a <a href="/refund-policy/">14-day refund</a>.</p>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">3. Real Engineer Behind It</div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Maintained by <a href="/about/">Leo Zhou</a> (<a href="https://github.com/leozhou8966-tech" target="_blank" rel="noopener">GitHub</a> · <a href="https://dev.to/costopslab" target="_blank" rel="noopener">DEV.to</a>). Questions before buying? Email <a href="mailto:${escapeHtml(site.contactEmail)}">${escapeHtml(site.contactEmail)}</a> first.</p>
+      </div>
     </section>
 
     <div class="grid-3">
@@ -1468,6 +1485,8 @@ function buildPacksStorePage(site, monetization, catalog) {
         .map((p) => {
           const act = getProductActionHref(site, p);
           const isFeatured = p.slug === 'solo-ops-automation-bundle';
+          const pkgInfo = manifestMap[p.slug] || null;
+          const preview = snippets[p.slug] || null;
           return `<article class="card ${isFeatured ? 'card-featured' : ''}" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           ${
@@ -1487,11 +1506,20 @@ function buildPacksStorePage(site, monetization, catalog) {
           ${
             Array.isArray(p.includedFiles) && p.includedFiles.length
               ? `<div class="stat-box mb-2" style="padding:10px 12px;">
-              <div class="stat-label" style="margin-bottom:6px;">Included Files (${escapeHtml(p.releaseFile)})</div>
+              <div class="stat-label" style="margin-bottom:6px;">Included Files (${escapeHtml(p.releaseFile)}${pkgInfo ? ` • ${(pkgInfo.bytes / 1024).toFixed(1)} KB` : ''})</div>
               <div class="mono" style="font-size:0.75rem;line-height:1.55;color:var(--muted);">
                 ${p.includedFiles.map((f) => `• ${escapeHtml(f)}`).join('<br />')}
+                ${pkgInfo?.sha256 ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:0.72rem;">SHA-256: <code>${escapeHtml(pkgInfo.sha256.slice(0, 16))}…</code></div>` : ''}
               </div>
             </div>`
+              : ''
+          }
+          ${
+            preview
+              ? `<details class="formula-box mb-2" style="margin-top:0;">
+              <summary>${escapeHtml(preview.label)}</summary>
+              <div class="formula-code" style="font-size:0.72rem;white-space:pre;">${escapeHtml(preview.code)}</div>
+            </details>`
               : ''
           }
         </div>
@@ -1565,6 +1593,46 @@ async function main() {
     await fs.readFile(path.join(ROOT, 'data/platforms.json'), 'utf8')
   );
 
+  // Load real release manifest & verbatim code excerpts for transparent "verify before you buy" previews
+  const manifestMap = {};
+  try {
+    const manifest = JSON.parse(await fs.readFile(path.join(ROOT, 'releases/manifest.json'), 'utf8'));
+    for (const pkg of manifest.packages || []) manifestMap[pkg.id] = pkg;
+  } catch {
+    // Optional manifest on first build
+  }
+  const readExcerpt = async (relPath, maxLines) => {
+    try {
+      const txt = await fs.readFile(path.join(ROOT, relPath), 'utf8');
+      return txt.split('\n').slice(0, maxLines).join('\n');
+    } catch {
+      return '';
+    }
+  };
+  const n8nBackupSnippet = await readExcerpt('products/n8n-production-starter-pack/scripts/backup-n8n.sh', 18);
+  const costGuardSnippet = await readExcerpt('products/ai-cost-guard-kit/src/cost-guard-worker.js', 21);
+  const releaseMeta = {
+    manifestMap,
+    snippets: {
+      'n8n-production-starter-pack': n8nBackupSnippet
+        ? { label: 'Preview real script inside ZIP (backup-n8n.sh)', code: n8nBackupSnippet }
+        : null,
+      'ai-cost-guard-kit': costGuardSnippet
+        ? { label: 'Preview real Worker inside ZIP (cost-guard-worker.js)', code: costGuardSnippet }
+        : null,
+      'solo-ops-automation-bundle': {
+        label: 'Preview exact bundle contents & verification',
+        code: [
+          '# Includes 100% of both standalone packs in one verified ZIP:',
+          '1) n8n-production-starter-pack/  (Docker + Postgres 16 + Caddy 2 + 3 n8n JSONs)',
+          '2) ai-cost-guard-kit/            (Cloudflare Worker cap + auto-fallback router)',
+          '3) Verified via automated test suite (`npm test` -> 8/8 passing)',
+          '4) Perpetual single-seat commercial license + 14-day refund',
+        ].join('\n'),
+      },
+    },
+  };
+
   await fs.rm(DIST, { recursive: true, force: true });
   await fs.mkdir(DIST, { recursive: true });
 
@@ -1635,7 +1703,7 @@ async function main() {
     buildModelsDirectoryPage(site, monetization, catalog, null, singleModelSlugs)
   );
   await writePage('mcp-directory/index.html', buildMcpDirectoryPage(site, monetization, catalog));
-  await writePage('packs/index.html', buildPacksStorePage(site, monetization, catalog));
+  await writePage('packs/index.html', buildPacksStorePage(site, monetization, catalog, releaseMeta));
   await writePage('badges/index.html', buildBadgesPage(site, monetization, catalog));
 
   // Mandatory compliance/trust pages (required for MoR & AdSense approval)

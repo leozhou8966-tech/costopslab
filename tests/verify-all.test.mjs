@@ -122,9 +122,12 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
   // Zero broken placeholder links allowed in built production HTML
   const packsHtml = await fs.readFile(path.join(ROOT, 'dist/packs/index.html'), 'utf8');
   const homeHtml = await fs.readFile(path.join(ROOT, 'dist/index.html'), 'utf8');
+  const aboutHtml = await fs.readFile(path.join(ROOT, 'dist/about/index.html'), 'utf8');
   assert.ok(!packsHtml.includes('YOUR_'), 'packs/index.html must not contain placeholder URLs');
   assert.ok(!homeHtml.includes('YOUR_'), 'index.html must not contain placeholder URLs');
   assert.ok(homeHtml.includes('assets/og-card.svg'), 'index.html must include OG preview card meta');
+  assert.ok(aboutHtml.includes('Leo Zhou') && aboutHtml.includes('dev.to/costopslab'), 'about page should identify real maintainer');
+  assert.ok(packsHtml.includes('SHA-256:') && packsHtml.includes('backup-n8n.sh'), 'packs page should include SHA-256 and real code preview');
 
   const pricingDirs = await fs.readdir(path.join(ROOT, 'dist/pricing'));
   assert.ok(pricingDirs.length >= 75, `Expected >= 75 single-model pricing calculators, got ${pricingDirs.length}`);
