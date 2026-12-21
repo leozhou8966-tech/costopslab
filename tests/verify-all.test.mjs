@@ -10,7 +10,7 @@ import {
   calculateVoiceAgentMonthlyCost,
 } from '../lib/pricing.mjs';
 import { evaluateCatalogQuality } from '../scripts/quality-gate.mjs';
-import { evaluateSentinelSignals } from '../scripts/sentinel.mjs';
+import { buildWeeklyCommunityDraft, evaluateSentinelSignals } from '../scripts/sentinel.mjs';
 import {
   computeHmacSha256Hex,
   handleFulfillmentRequest,
@@ -98,6 +98,7 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/privacy/index.html',
     'dist/terms/index.html',
     'dist/refund-policy/index.html',
+    'dist/guides/470-llm-api-pricing-findings/index.html',
     'dist/guides/cheapest-llm-apis-live-ranking/index.html',
     'dist/guides/self-host-n8n-vs-zapier-make/index.html',
     'dist/guides/ai-api-spend-cap-playbook/index.html',
@@ -242,7 +243,7 @@ test('Fulfillment worker: validates HMAC, fulfills Creem order idempotently, esc
   assert.equal(refJson.action, 'escalated_to_human');
 });
 
-test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue drop, flags 3x breakout', () => {
+test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue drop, flags 3x breakout', async () => {
   const now = Date.now();
   const freshCatalog = {
     syncedAt: new Date(now - 2 * 36e5).toISOString(),
@@ -275,4 +276,8 @@ test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue dro
   assert.equal(breakout.healthy, true);
   assert.equal(breakout.shouldNotify, true);
   assert.equal(breakout.opportunities.length, 1);
+
+  const realCatalog = JSON.parse(await fs.readFile(path.join(ROOT, 'data/catalog.json'), 'utf8'));
+  const draft = buildWeeklyCommunityDraft(realCatalog, { domain: 'https://costopslab.com' });
+  assert.ok(draft.includes('Title:') && draft.includes('https://costopslab.com/'));
 });

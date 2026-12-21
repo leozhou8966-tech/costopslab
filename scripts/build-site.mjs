@@ -13,6 +13,7 @@ import {
   buildAboutPage,
   buildCheapestLlmsGuide,
   buildPriceChangesPage,
+  buildPricingFindingsGuide,
   buildPrivacyPage,
   buildRefundPolicyPage,
   buildSelfHostN8nGuide,
@@ -309,7 +310,12 @@ monthlyUsd  = inputUsd + outputUsd</div>
     ${renderProductCardsHtml(site, monetization, true)}
 
     <h2>Live Benchmarks &amp; Engineering Notes</h2>
-    <div class="grid-3">
+    <div class="grid-2">
+      <div class="card card-featured">
+        <span class="pill pill-dark">Live Data Report</span>
+        <h3 class="mt-1"><a href="/guides/470-llm-api-pricing-findings/">I Analyzed ${catalog.stats.totalModels} LLM API Prices — 5 Counter-Intuitive Findings</a></h3>
+        <p class="muted" style="font-size:0.88rem;">2,300× price spread, 80×+ output-token traps, 98% prompt-cache discounts, and why tokens are often not your biggest production bill.</p>
+      </div>
       <div class="card">
         <span class="pill pill-green">Synced Daily</span>
         <h3 class="mt-1"><a href="/guides/cheapest-llm-apis-live-ranking/">Cheapest LLM APIs Live Ranking</a></h3>
@@ -1633,6 +1639,10 @@ async function main() {
 
   // High-intent evergreen live-data guides & price-change radar
   await writePage(
+    'guides/470-llm-api-pricing-findings/index.html',
+    buildPricingFindingsGuide(site, monetization, catalog, platformsData)
+  );
+  await writePage(
     'guides/cheapest-llm-apis-live-ranking/index.html',
     buildCheapestLlmsGuide(site, monetization, catalog)
   );
@@ -1654,6 +1664,7 @@ async function main() {
     '/mcp-directory/',
     '/packs/',
     '/badges/',
+    '/guides/470-llm-api-pricing-findings/',
     '/guides/cheapest-llm-apis-live-ranking/',
     '/guides/self-host-n8n-vs-zapier-make/',
     '/guides/ai-api-spend-cap-playbook/',
@@ -1723,6 +1734,7 @@ ${urls
 
 ## Core Calculators & Directories
 - [Live LLM API Cost Calculator](${baseUrl}/): Real-time token pricing across ${catalog.stats.totalModels} models.
+- [5 Counter-Intuitive LLM API Pricing Findings](${baseUrl}/guides/470-llm-api-pricing-findings/): Auto-updated data study across ${catalog.stats.totalModels} models (price spread, output multipliers, cache discounts, 1M-context costs).
 - [Zapier vs Make vs n8n Cost Calculator](${baseUrl}/calculators/automation-cost/): Multi-step workflow TCO benchmark and self-hosting savings.
 - [AI Voice Agent Cost Estimator](${baseUrl}/calculators/ai-voice-agent-cost/): End-to-end per-minute cost combining TTS, STT, telephony, and LLM rates.
 - [470+ LLM Pricing Table](${baseUrl}/models/): Structured input, output, and prompt cache token rates.
@@ -1753,6 +1765,13 @@ ${pairs
     <link>${baseUrl}/</link>
     <description>${escapeHtml(site.tagline)}</description>
     <lastBuildDate>${new Date(catalog.syncedAt).toUTCString()}</lastBuildDate>
+    <item>
+      <title>I Analyzed ${catalog.stats.totalModels} LLM API Prices — 5 Counter-Intuitive Findings</title>
+      <link>${baseUrl}/guides/470-llm-api-pricing-findings/</link>
+      <guid>${baseUrl}/guides/470-llm-api-pricing-findings/</guid>
+      <pubDate>${new Date(catalog.syncedAt).toUTCString()}</pubDate>
+      <description>Live data report across ${catalog.stats.totalModels} LLM APIs updated daily: price spread, output-to-input multipliers, prompt cache discounts, and 1M-context token rates.</description>
+    </item>
     ${pairs
       .slice(0, 15)
       .map(

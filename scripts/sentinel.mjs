@@ -84,6 +84,39 @@ export function evaluateSentinelSignals({
   };
 }
 
+export function buildWeeklyCommunityDraft(catalog, site) {
+  const baseUrl = (site?.domain || 'https://costopslab.com').replace(/\/$/, '');
+  const paid = (catalog?.models || []).filter(
+    (m) =>
+      !m.isFree &&
+      !m.id.includes(':') &&
+      !m.id.startsWith('~') &&
+      m.promptPer1M > 0 &&
+      m.completionPer1M > 0
+  );
+  const drops = catalog?.changes?.priceDrops || [];
+  const added = catalog?.changes?.newlyAdded || [];
+
+  if (drops.length > 0) {
+    const top = drops[0];
+    return `Title: Quick API pricing note: ${top.name} dropped ${Math.abs(top.deltaPct)}% ($${top.oldBlended} -> $${top.newBlended}/1M blended)\nBody: Spotted this in our daily OpenRouter pricing diff — ${top.name} moved from $${top.oldBlended} to $${top.newBlended}/1M blended. Full live diff & open-source CSV: ${baseUrl}/price-changes/ (public list rates only, no login).`;
+  }
+
+  if (added.length > 0) {
+    const top = added[0];
+    return `Title: Ran the numbers on newly listed ${top.name} ($${top.promptPer1M} in / $${top.completionPer1M} out per 1M)\nBody: Just synced ${top.name} into our daily 470-model open pricing tracker. At 5,000 reqs/day (2k in / 600 out), worth checking how its output-to-input ratio stacks up against existing alternatives. Full live table + calculator: ${baseUrl}/guides/470-llm-api-pricing-findings/`;
+  }
+
+  if (paid.length === 0) return '';
+  const sorted = [...paid].sort((a, b) => a.blendedPer1M - b.blendedPer1M);
+  const median = sorted[Math.floor(sorted.length / 2)]?.blendedPer1M || 0;
+  const sub50Pct = Math.round((paid.filter((m) => m.blendedPer1M <= 0.5).length / paid.length) * 100);
+  const maxRatioModel = [...paid].sort((a, b) => b.completionPer1M / b.promptPer1M - a.completionPer1M / a.promptPer1M)[0];
+  const maxRatio = maxRatioModel ? (maxRatioModel.completionPer1M / maxRatioModel.promptPer1M).toFixed(1) : '4.0';
+
+  return `Title: Analyzed ${catalog.stats.totalModels} LLM API prices this week — median is now $${median}/1M, but output multipliers hit ${maxRatio}x\nBody: Pulls daily from OpenRouter across ${paid.length} canonical paid models: ${sub50Pct}% now sit under $0.50/1M blended, yet models like ${maxRatioModel?.name || 'frontier reasoning endpoints'} charge ${maxRatio}x more for output than input. Full live breakdown + MIT CSV: ${baseUrl}/guides/470-llm-api-pricing-findings/`;
+}
+
 async function checkLiveSite(domain) {
   if (!domain || domain.includes('example.com')) return null;
   const base = domain.replace(/\/$/, '');
@@ -287,6 +320,12 @@ async function main() {
     lines.push(
       `5. 提示：Cloudflare 访客量与 Google 搜索词受登录权限保护，满 30 天或随时想看时在 Antigravity 喊我一键拉取复盘即可。`
     );
+    const weeklyDraft = buildWeeklyCommunityDraft(catalog, site);
+    if (weeklyDraft) {
+      lines.push(
+        `6. 📝 本周社区英文干货草稿（仅建议，按需手动复制发 Reddit/Dev.to/X，绝不自动发帖防封号）：\n${weeklyDraft}`
+      );
+    }
   }
 
   const message = lines.join('\n');
