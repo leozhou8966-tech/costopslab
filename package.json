@@ -11,7 +11,7 @@
     "package-products": "node scripts/package-products.mjs",
     "ping-indexnow": "node scripts/ping-indexnow.mjs",
     "sentinel": "node scripts/sentinel.mjs",
-    "pipeline": "npm run sync && npm run gate && npm run build && npm run package-products",
+    "pipeline": "npm run sync && npm run gate && npm run package-products && npm run build",
     "preview": "node scripts/preview-server.mjs",
     "test": "node --test tests/*.test.mjs"
   },

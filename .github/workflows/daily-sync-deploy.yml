@@ -29,11 +29,11 @@ jobs:
       - name: Run quality & anti-corruption gate
         run: npm run gate
 
-      - name: Build static site & programmatic pages
-        run: npm run build
-
       - name: Package downloadable digital products
         run: npm run package-products
+
+      - name: Build static site & programmatic pages
+        run: npm run build
 
       - name: Run automated verification test suite
         run: npm test
