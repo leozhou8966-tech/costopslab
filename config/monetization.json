@@ -92,13 +92,13 @@
       "name": "Complete Solo-Ops Automation Bundle (All Packs + Worker)",
       "priceUsd": 49,
       "compareAtUsd": 98,
-      "badge": "Best Value — Save 50%",
-      "summary": "Both starter kits plus the Creem/Lemon Squeezy HMAC webhook fulfillment worker and silent uptime sentinel used to run CostOpsLab itself.",
+      "badge": "All 4 Systems — Save $49",
+      "summary": "All 4 production systems in one verified ZIP: the $29 n8n Starter Pack + $19 AI Cost Guard Kit + our $30 Creem/Lemon Squeezy Fulfillment Worker + $20 Silent Anomaly Sentinel ($98 combined value).",
       "highlights": [
-        "Includes Self-Hosted n8n Production Starter Pack ($29 value)",
-        "Includes AI API Cost Guard & Router Kit ($19 value)",
-        "Production Creem + Lemon Squeezy HMAC Fulfillment Worker + License Key Generator",
-        "Human-in-the-Loop Anomaly Sentinel script (silent when green, alerts only on real incidents)"
+        "Self-Hosted n8n Production Starter Pack ($29 standalone value)",
+        "AI API Cost Guard & Multi-Model Router Kit ($19 standalone value)",
+        "Production Creem + Lemon Squeezy HMAC Fulfillment Worker + License Key Generator + Inbound Email-to-Feishu Handler ($30 value)",
+        "Human-in-the-Loop Anomaly Sentinel & Weekly Digest script ($20 value)"
       ],
       "includedFiles": [
         "01-n8n-production-starter-pack/ (8 files)",

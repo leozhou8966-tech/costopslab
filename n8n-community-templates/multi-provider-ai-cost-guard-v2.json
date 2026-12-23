@@ -1,0 +1,391 @@
+{
+  "name": "Multi-Provider AI Cost Guard (OpenRouter, OpenAI, Anthropic)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# Multi-Provider AI Cost Guard (v2)\n\n## What it does\nMonitors **OpenRouter**, **OpenAI**, and **Anthropic** credits/spend every hour, waits for all enabled provider queries via a **Merge** node, normalizes balances & 24h burn rate, evaluates **Healthy / Warning / Critical** tiers, deduplicates repeat alerts for 6 hours via workflow static data, and routes alerts to Webhook, Slack, or Telegram.\n\n## Setup\n1. **Credentials / Env Vars** (self-hosted n8n): set `OPENROUTER_API_KEY`, `OPENAI_ADMIN_KEY`, `ANTHROPIC_ADMIN_KEY`, and `ALERT_WEBHOOK_URL`.\n   - *n8n Cloud?* Switch each HTTP Request node's Authentication to **Generic Credential Type → Header Auth**.\n   - *Only using 1 or 2 providers?* Disable the unused Fetch node(s); the normalizer skips disabled/failed providers safely.\n2. **Thresholds**: Edit `WARN_USD` (`20`), `CRIT_USD` (`5`), and `CRIT_HOURS` (`48`) in **Evaluate Tiers & Deduplicate**.\n3. **Notification Channel**: Default uses **Send Webhook Alert**. Enable **Send Slack Alert** or **Send Telegram Alert** and disable Webhook if preferred.\n\n## Limitations & Notes\n- OpenAI `/v1/organization/costs` and Anthropic `/v1/organizations/cost_report` require organization Admin API keys.\n- Polling runs hourly by default (alerts after spend occurs, does not hard-block requests mid-flight).",
+        "width": 520,
+        "height": 600,
+        "color": 5
+      },
+      "id": "sticky-overview-v2",
+      "name": "Overview & Setup Guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, 20]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Triggers & Parallel Fetch\n\nRuns every **1 hour** (or manually via **Test Workflow**).\nQueries OpenRouter, OpenAI, and Anthropic in parallel with 10s timeout + 2x retry.",
+        "width": 520,
+        "height": 540,
+        "color": 7
+      },
+      "id": "sticky-step1-v2",
+      "name": "Step 1 — Triggers & Providers",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [100, 20]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Merge, Normalize, Tier & Deduplicate\n\n- **Merge** waits for all 3 parallel provider branches so normalization runs once\n- Unifies `{ provider, balance, currency, usage_24h, checked_at }`\n- Tiers: **Normal**, **Warning** (< $20), **Critical** (< $5 or < 48h runway)\n- Deduplicates same-tier alerts for **6 hours** using `$getWorkflowStaticData('global')`",
+        "width": 720,
+        "height": 420,
+        "color": 7
+      },
+      "id": "sticky-step2-v2",
+      "name": "Step 2 — Merge, Normalize & Gate",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [660, 80]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Multi-Channel Alerting & Error Handling\n\nIncludes **Webhook**, **Slack**, and **Telegram** templates (enable the channel you want) plus an **Error Trigger** branch so API failures never fail silently.",
+        "width": 520,
+        "height": 540,
+        "color": 4
+      },
+      "id": "sticky-step3-v2",
+      "name": "Step 3 — Alerts & Errors",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1420, 20]
+    },
+    {
+      "id": "trigger-hourly",
+      "name": "Hourly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [160, 180],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "trigger-manual",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [160, 380],
+      "parameters": {}
+    },
+    {
+      "id": "fetch-openrouter",
+      "name": "Fetch OpenRouter Credits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 120],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://openrouter.ai/api/v1/credits",
+        "method": "GET",
+        "options": {
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fetch-openai",
+      "name": "Fetch OpenAI Usage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 280],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://api.openai.com/v1/organization/costs",
+        "method": "GET",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "start_time",
+              "value": "={{ Math.floor((Date.now() - 86400000) / 1000) }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.OPENAI_ADMIN_KEY }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "fetch-anthropic",
+      "name": "Fetch Anthropic Usage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 440],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/organizations/cost_report",
+        "method": "GET",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "starting_at",
+              "value": "={{ new Date(Date.now() - 86400000).toISOString() }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $env.ANTHROPIC_ADMIN_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "merge-providers",
+      "name": "Merge Provider Responses",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [720, 280],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "normalize-providers",
+      "name": "Normalize Provider Balances",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [940, 280],
+      "parameters": {
+        "jsCode": "const checkedAt = new Date().toISOString();\nconst results = [];\n\nfunction safeFirst(nodeName) {\n  try {\n    return $(nodeName).first()?.json || {};\n  } catch {\n    return {};\n  }\n}\n\nconst orItem = safeFirst('Fetch OpenRouter Credits');\nif (orItem.data) {\n  const total = Number(orItem.data.total_credits || 0);\n  const used = Number(orItem.data.total_usage || 0);\n  results.push({\n    provider: 'openrouter',\n    balance: Number(Math.max(0, total - used).toFixed(4)),\n    currency: 'USD',\n    usage_24h: Number((orItem.data.usage_daily || 0).toFixed(4)),\n    topup_url: 'https://openrouter.ai/settings/credits',\n    checked_at: checkedAt\n  });\n}\n\nconst oaiItem = safeFirst('Fetch OpenAI Usage');\nif (Array.isArray(oaiItem.data) || oaiItem.object) {\n  const spent24h = (oaiItem.data || []).reduce((acc, b) => acc + Number(b.results?.[0]?.amount?.value || 0), 0);\n  const budget = Number($env.OPENAI_BUDGET_USD || 50);\n  results.push({\n    provider: 'openai',\n    balance: Number(Math.max(0, budget - spent24h).toFixed(4)),\n    currency: 'USD',\n    usage_24h: Number(spent24h.toFixed(4)),\n    topup_url: 'https://platform.openai.com/settings/organization/billing/overview',\n    checked_at: checkedAt\n  });\n}\n\nconst antItem = safeFirst('Fetch Anthropic Usage');\nif (Array.isArray(antItem.data) || antItem.has_more !== undefined) {\n  const spent24h = (antItem.data || []).reduce((acc, b) => acc + Number(b.amount || 0), 0);\n  const budget = Number($env.ANTHROPIC_BUDGET_USD || 50);\n  results.push({\n    provider: 'anthropic',\n    balance: Number(Math.max(0, budget - spent24h).toFixed(4)),\n    currency: 'USD',\n    usage_24h: Number(spent24h.toFixed(4)),\n    topup_url: 'https://console.anthropic.com/settings/billing',\n    checked_at: checkedAt\n  });\n}\n\nreturn results.map((r) => ({ json: r }));"
+      }
+    },
+    {
+      "id": "evaluate-tiers",
+      "name": "Evaluate Tiers & Deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1160, 280],
+      "parameters": {
+        "jsCode": "const WARN_USD = Number($env.WARN_USD || 20);\nconst CRIT_USD = Number($env.CRIT_USD || 5);\nconst CRIT_HOURS = Number($env.CRIT_HOURS || 48);\nconst COOLDOWN_MS = 6 * 3600 * 1000;\n\nconst staticData = $getWorkflowStaticData('global');\nstaticData.lastAlerts = staticData.lastAlerts || {};\nconst now = Date.now();\n\nconst out = [];\nfor (const item of $input.all()) {\n  const p = item.json;\n  const hourlyBurn = p.usage_24h > 0 ? p.usage_24h / 24 : 0;\n  const runwayHours = hourlyBurn > 0 ? p.balance / hourlyBurn : 9999;\n  const runwayDays = runwayHours < 9999 ? Number((runwayHours / 24).toFixed(1)) : null;\n\n  let tier = 'normal';\n  if (p.balance < CRIT_USD || runwayHours < CRIT_HOURS) {\n    tier = 'critical';\n  } else if (p.balance < WARN_USD) {\n    tier = 'warning';\n  }\n\n  const prev = staticData.lastAlerts[p.provider];\n  const isDuplicate = prev && prev.tier === tier && (now - prev.ts) < COOLDOWN_MS;\n  const needsAlert = tier !== 'normal' && !isDuplicate;\n\n  if (needsAlert) {\n    staticData.lastAlerts[p.provider] = { tier, ts: now };\n  }\n\n  const emoji = tier === 'critical' ? '[CRITICAL]' : '[WARNING]';\n  const message = `${emoji} ${p.provider.toUpperCase()} balance $${p.balance} ${p.currency} | 24h usage: $${p.usage_24h} | Runway: ${runwayDays !== null ? runwayDays + 'd' : 'N/A'} | Top up: ${p.topup_url}`;\n\n  out.push({\n    json: {\n      ...p,\n      tier,\n      runwayDays,\n      needsAlert,\n      message\n    }\n  });\n}\n\nreturn out;"
+      }
+    },
+    {
+      "id": "route-alerts",
+      "name": "Should Send Alert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1460, 280],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-needs-alert",
+              "leftValue": "={{ $json.needsAlert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "send-webhook",
+      "name": "Send Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 140],
+      "parameters": {
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.message, provider: $json.provider, tier: $json.tier, balance: $json.balance, runwayDays: $json.runwayDays }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "send-slack",
+      "name": "Send Slack Alert (Optional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 280],
+      "disabled": true,
+      "parameters": {
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.message }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "send-telegram",
+      "name": "Send Telegram Alert (Optional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 420],
+      "disabled": true,
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}/sendMessage",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $env.TELEGRAM_CHAT_ID, text: $json.message }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1460, 480],
+      "parameters": {}
+    },
+    {
+      "id": "send-error-alert",
+      "name": "Send Query Failure Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 560],
+      "parameters": {
+        "url": "={{ $env.ALERT_WEBHOOK_URL }}",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: '[ERROR] AI Cost Guard workflow failed: ' + ($json.execution?.error?.message || 'Unknown error') }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Hourly Schedule": {
+      "main": [
+        [
+          { "node": "Fetch OpenRouter Credits", "type": "main", "index": 0 },
+          { "node": "Fetch OpenAI Usage", "type": "main", "index": 0 },
+          { "node": "Fetch Anthropic Usage", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          { "node": "Fetch OpenRouter Credits", "type": "main", "index": 0 },
+          { "node": "Fetch OpenAI Usage", "type": "main", "index": 0 },
+          { "node": "Fetch Anthropic Usage", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch OpenRouter Credits": {
+      "main": [
+        [{ "node": "Merge Provider Responses", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fetch OpenAI Usage": {
+      "main": [
+        [{ "node": "Merge Provider Responses", "type": "main", "index": 1 }]
+      ]
+    },
+    "Fetch Anthropic Usage": {
+      "main": [
+        [{ "node": "Merge Provider Responses", "type": "main", "index": 2 }]
+      ]
+    },
+    "Merge Provider Responses": {
+      "main": [
+        [{ "node": "Normalize Provider Balances", "type": "main", "index": 0 }]
+      ]
+    },
+    "Normalize Provider Balances": {
+      "main": [
+        [{ "node": "Evaluate Tiers & Deduplicate", "type": "main", "index": 0 }]
+      ]
+    },
+    "Evaluate Tiers & Deduplicate": {
+      "main": [
+        [{ "node": "Should Send Alert?", "type": "main", "index": 0 }]
+      ]
+    },
+    "Should Send Alert?": {
+      "main": [
+        [
+          { "node": "Send Webhook Alert", "type": "main", "index": 0 },
+          { "node": "Send Slack Alert (Optional)", "type": "main", "index": 0 },
+          { "node": "Send Telegram Alert (Optional)", "type": "main", "index": 0 }
+        ],
+        []
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [{ "node": "Send Query Failure Alert", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

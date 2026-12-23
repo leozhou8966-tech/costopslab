@@ -194,12 +194,12 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
       <div class="controls-grid">
         <label class="field">
           Model A (Primary)
-          <input id="filterA" class="mini-filter" type="search" placeholder="Filter 470 models (e.g. claude, gpt, deepseek)..." aria-label="Filter Model A" />
+          <input id="filterA" class="mini-filter" type="search" placeholder="Filter ${catalog.stats.totalModels} models (e.g. claude, gpt, deepseek)..." aria-label="Filter Model A" />
           <select id="modelA"></select>
         </label>
         <label class="field">
           Model B (Alternative)
-          <input id="filterB" class="mini-filter" type="search" placeholder="Filter 470 models..." aria-label="Filter Model B" />
+          <input id="filterB" class="mini-filter" type="search" placeholder="Filter ${catalog.stats.totalModels} models..." aria-label="Filter Model B" />
           <select id="modelB"></select>
         </label>
         <label class="field">
@@ -973,7 +973,7 @@ total  = ttsUsd + telUsd + llmUsd</div>
     monetization,
     title: 'AI Voice Agent Cost Calculator (ElevenLabs + LLM + Telephony)',
     description:
-      'Calculate exact per-minute and monthly costs for AI voice support agents across 470+ live LLMs, ElevenLabs TTS, STT, and SIP telephony.',
+      `Calculate exact per-minute and monthly costs for AI voice support agents across ${catalog.stats.totalModels} live LLMs, ElevenLabs TTS, STT, and SIP telephony.`,
     canonicalPath: '/calculators/ai-voice-agent-cost/',
     activeNav: 'voice',
     syncedAt: catalog.syncedAt,
@@ -1129,7 +1129,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
 
       <div class="calc-toolbar">
         <div class="flex-row">
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(mainCalcHref)}">Open in Full 470-Model Calculator →</a>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(mainCalcHref)}">Open in Full ${catalog.stats.totalModels}-Model Calculator →</a>
           ${singleModelSlugs.has(a.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(a.slug)}/">${escapeHtml(shortA)} Calculator</a>` : ''}
           ${singleModelSlugs.has(b.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(b.slug)}/">${escapeHtml(shortB)} Calculator</a>` : ''}
         </div>
@@ -1812,7 +1812,7 @@ ${urls
 - [5 Counter-Intuitive LLM API Pricing Findings](${baseUrl}/guides/470-llm-api-pricing-findings/): Auto-updated data study across ${catalog.stats.totalModels} models (price spread, output multipliers, cache discounts, 1M-context costs).
 - [Zapier vs Make vs n8n Cost Calculator](${baseUrl}/calculators/automation-cost/): Multi-step workflow TCO benchmark and self-hosting savings.
 - [AI Voice Agent Cost Estimator](${baseUrl}/calculators/ai-voice-agent-cost/): End-to-end per-minute cost combining TTS, STT, telephony, and LLM rates.
-- [470+ LLM Pricing Table](${baseUrl}/models/): Structured input, output, and prompt cache token rates.
+- [${catalog.stats.totalModels} LLM Pricing Table](${baseUrl}/models/): Structured input, output, and prompt cache token rates.
 - [MCP Server Directory](${baseUrl}/mcp-directory/): Top ${catalog.stats.totalMcpPackages} open-source Model Context Protocol packages from npm.
 - [Production Automation Starter Packs](${baseUrl}/packs/): Hardened self-hosted n8n Docker configs and AI spend-cap Cloudflare Workers.
 - [Embeddable Live Pricing SVG Badges](${baseUrl}/badges/): Auto-updated shields for GitHub READMEs.
