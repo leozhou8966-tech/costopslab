@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "syncedAt": "2026-12-23T07:59:58.600Z",
+  "syncedAt": "2026-12-23T08:00:25.405Z",
   "sourceStatus": {
     "openRouter": "live",
     "npmMcp": "live",
@@ -16,45 +16,8 @@
   },
   "changes": {
     "newlyAdded": [],
-    "priceDrops": [
-      {
-        "id": "deepseek/deepseek-v4.1-flash-1214",
-        "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
-        "oldBlended": 0.525,
-        "newBlended": 0.0468,
-        "deltaPct": -91.1
-      },
-      {
-        "id": "~moonshotai/kimi-pro-latest",
-        "name": "MoonshotAI: Kimi Pro Latest",
-        "oldBlended": 2.8293,
-        "newBlended": 2.225,
-        "deltaPct": -21.4
-      },
-      {
-        "id": "moonshotai/kimi-k3.1-pro",
-        "name": "MoonshotAI: Kimi K3.1 Pro",
-        "oldBlended": 2.8293,
-        "newBlended": 2.225,
-        "deltaPct": -21.4
-      },
-      {
-        "id": "~deepseek/deepseek-flash-latest",
-        "name": "DeepSeek: DeepSeek Flash Latest",
-        "oldBlended": 0.525,
-        "newBlended": 0.0468,
-        "deltaPct": -91.1
-      }
-    ],
-    "priceIncreases": [
-      {
-        "id": "deepseek/deepseek-v4.1-flash-1214:batch",
-        "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
-        "oldBlended": 0.0535,
-        "newBlended": 0.0565,
-        "deltaPct": 5.6
-      }
-    ]
+    "priceDrops": [],
+    "priceIncreases": []
   },
   "providers": [
     {
@@ -7670,7 +7633,7 @@
       "npmUrl": "https://www.npmjs.com/package/@mcp-b/transports",
       "repoUrl": "git+https://github.com/WebMCP-org/npm-packages.git",
       "updatedAt": "2026-12-14T03:14:37.030Z",
-      "score": 4430.1,
+      "score": 4430.2,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @mcp-b/transports"
@@ -7683,7 +7646,7 @@
       "npmUrl": "https://www.npmjs.com/package/yahoo-finance2",
       "repoUrl": "git+https://github.com/gadicc/yahoo-finance2.git",
       "updatedAt": "2026-11-08T13:05:08.873Z",
-      "score": 4243.5,
+      "score": 4243.6,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y yahoo-finance2"
@@ -7709,7 +7672,7 @@
       "npmUrl": "https://www.npmjs.com/package/rea-agents",
       "repoUrl": "git+https://github.com/morluto/rea.git",
       "updatedAt": "2026-12-17T00:53:31.670Z",
-      "score": 4209.4,
+      "score": 4209.5,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y rea-agents"
@@ -7995,7 +7958,7 @@
       "npmUrl": "https://www.npmjs.com/package/@next-ai-drawio/mcp-server",
       "repoUrl": "git+https://github.com/DayuanJiang/next-ai-draw-io.git",
       "updatedAt": "2026-11-14T00:21:11.703Z",
-      "score": 3586,
+      "score": 3586.1,
       "quality": 100,
       "maintenance": 100,
       "installCmd": "npx -y @next-ai-drawio/mcp-server"
