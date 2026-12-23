@@ -33,6 +33,35 @@ Deploy a production-grade, auto-HTTPS self-hosted n8n instance on a $5–$6/mo V
    ```
 7. Import any workflow from `workflows/*.json` via **n8n → Workflows → Import from File** and set environment variables (`RESEND_API_KEY`, `HUMAN_ALERT_WEBHOOK_URL`, `OPENROUTER_API_KEY`).
 
+## Tested Environment Matrix (Verified Dec 2026)
+- **OS**: Ubuntu 22.04 LTS & 24.04 LTS (`x86_64` and `arm64`, 2 vCPU / 4 GB RAM)
+- **Container Runtime**: Docker Engine `26.x+`, Docker Compose `v2.27+`
+- **Services**: `n8nio/n8n:1.40+`, `postgres:16-alpine`, `caddy:2.8-alpine`
+
+## Full Backup & Restore Drill (Verify Before Going Live)
+1. **Trigger an immediate backup**:
+   ```bash
+   ./scripts/backup-n8n.sh
+   ls -lh ./backups/
+   ```
+2. **Restore from a `.sql.gz` snapshot** (e.g., migrating servers or recovering from a bad upgrade):
+   ```bash
+   docker compose stop n8n
+   gunzip -c ./backups/n8n_pg_<TIMESTAMP>.sql.gz | docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+   docker compose start n8n
+   ```
+   > **Critical**: Your `.env` `N8N_ENCRYPTION_KEY` on the restored server MUST match the original server so n8n can decrypt saved API credentials.
+
+## Safe Version Upgrade & Instant Rollback Playbook
+1. Run `./scripts/backup-n8n.sh` **before** pulling a new n8n image.
+2. Pin a specific release tag in `docker-compose.yml` (e.g., `n8nio/n8n:1.70.1`) rather than unpinned `:latest` in critical client environments.
+3. If an n8n upgrade fails database migrations:
+   - Stop n8n (`docker compose stop n8n`)
+   - Revert the image tag in `docker-compose.yml` to your previous working version
+   - Drop & recreate the DB (`docker compose exec -T postgres psql -U "$POSTGRES_USER" -c "DROP DATABASE n8n; CREATE DATABASE n8n;"`), restore the pre-upgrade `.sql.gz` dump above, and run `docker compose up -d`.
+
 ## Troubleshooting FAQ
-- **SSL certificate didn't issue?** Ensure ports `80` and `443` are open in your VPS firewall and DNS propagation finished (`dig +short n8n.yourdomain.com`).
-- **Keep your `N8N_ENCRYPTION_KEY` safe:** Store a copy in your password manager—you need it to restore encrypted credentials from PostgreSQL backups.
+- **SSL certificate didn't issue?** Ensure ports `80` and `443` are open in your VPS firewall (`ufw allow 80,443/tcp`) and DNS propagation finished (`dig +short n8n.yourdomain.com`).
+- **Webhook URLs show `http://localhost:5678`?** Verify `WEBHOOK_URL=https://n8n.yourdomain.com/` is set in `.env` and restart with `docker compose up -d`.
+- ** OOM / container restart on big JSON payloads?** Add `NODE_OPTIONS=--max-old-space-size=2048` under n8n environment in `docker-compose.yml`.
+- **Support Scope**: Perpetual single-seat commercial license (unlimited internal & client deployments). Self-serve digital download; email `support@costopslab.com` (2–3 business days) for archive or reproducible template issues.

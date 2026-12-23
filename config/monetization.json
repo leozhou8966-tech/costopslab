@@ -28,8 +28,14 @@
     "openrouter": {
       "name": "OpenRouter",
       "url": "https://openrouter.ai/",
-      "commissionNote": "Unified API across 470+ models",
+      "commissionNote": "Unified API across 479+ models",
       "cta": "Compare Models on OpenRouter"
+    },
+    "n8n_cloud": {
+      "name": "n8n Cloud",
+      "url": "https://n8n.io/cloud/",
+      "commissionNote": "30% first-year recurring commission via n8n Official Affiliate Program (replace url once PartnerStack link approved)",
+      "cta": "Try n8n Cloud (Zero Server Ops)"
     }
   },
   "products": [
@@ -68,13 +74,13 @@
       "name": "AI API Cost Guard & Multi-Model Router Kit",
       "priceUsd": 19,
       "compareAtUsd": 39,
-      "badge": "Developer Favorite",
-      "summary": "Stop runaway LLM API bills. Deploy a zero-cost Cloudflare Worker proxy that enforces daily USD spend caps, auto-downgrades to budget models near limit, and fires instant alerts.",
+      "badge": "Circuit-Breaker Guard",
+      "summary": "Stop runaway agent retry loops from burning hundreds overnight. Deploy a zero-cost Cloudflare Worker circuit-breaker proxy that tracks daily USD spend, auto-downgrades to budget models at 80% budget, and alerts instantly.",
       "highlights": [
-        "Cloudflare Worker spend-cap & fallback router (zero server cost)",
-        "Daily spend tracking in KV & instant Telegram/Slack/Feishu budget alerts",
-        "OpenAI-compatible drop-in proxy across OpenRouter / OpenAI / Anthropic / Gemini",
-        "5-minute Wrangler deploy guide"
+        "Cloudflare Worker circuit-breaker spend guard & fallback router ($0/mo server cost)",
+        "Supports both JSON & SSE streaming (`stream: true`) OpenAI-compatible calls",
+        "Daily spend tracking in KV + instant Telegram/Slack/Feishu budget alerts",
+        "Transparent engineering caveats & 5-minute Wrangler deploy guide"
       ],
       "includedFiles": [
         "src/cost-guard-worker.js",
@@ -89,16 +95,16 @@
     {
       "id": "solo-ops-automation-bundle",
       "slug": "solo-ops-automation-bundle",
-      "name": "Complete Solo-Ops Automation Bundle (All Packs + Worker)",
-      "priceUsd": 49,
-      "compareAtUsd": 98,
-      "badge": "All 4 Systems — Save $49",
-      "summary": "All 4 production systems in one verified ZIP: the $29 n8n Starter Pack + $19 AI Cost Guard Kit + our $30 Creem/Lemon Squeezy Fulfillment Worker + $20 Silent Anomaly Sentinel ($98 combined value).",
+      "name": "Complete AI Automation Production Bundle (Both Kits + Bonus Tools)",
+      "priceUsd": 39,
+      "compareAtUsd": 48,
+      "badge": "Save $9 vs Separate Kits",
+      "summary": "Buy both core kits together for $39 instead of $48 ($29 n8n Starter Pack + $19 AI Cost Guard Kit) — and get our Creem/Lemon Squeezy Fulfillment Worker + Silent Anomaly Sentinel included as free bonus source code.",
       "highlights": [
-        "Self-Hosted n8n Production Starter Pack ($29 standalone value)",
-        "AI API Cost Guard & Multi-Model Router Kit ($19 standalone value)",
-        "Production Creem + Lemon Squeezy HMAC Fulfillment Worker + License Key Generator + Inbound Email-to-Feishu Handler ($30 value)",
-        "Human-in-the-Loop Anomaly Sentinel & Weekly Digest script ($20 value)"
+        "Self-Hosted n8n Production Starter Pack ($29 standalone)",
+        "AI API Cost Guard & Multi-Model Router Kit ($19 standalone)",
+        "Bonus #1: Creem/Lemon Squeezy HMAC Fulfillment & Email-to-Feishu Worker",
+        "Bonus #2: Silent Anomaly Sentinel & Daily Cloudflare Traffic Brief script"
       ],
       "includedFiles": [
         "01-n8n-production-starter-pack/ (8 files)",

@@ -166,10 +166,88 @@ async function sendDeliveryEmail(env, order, licenseKey) {
   return { sent: true };
 }
 
+export const ALLOWED_FUNNEL_EVENTS = new Set([
+  'calculator_used',
+  'result_exported',
+  'template_downloaded',
+  'product_viewed',
+  'checkout_started',
+  'affiliate_clicked',
+]);
+
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': 'https://costopslab.com',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
+
+export async function handleFunnelEvent(request, env) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
+  }
+  const url = new URL(request.url);
+
+  if (request.method === 'GET' && url.pathname === '/events/summary') {
+    const days = [];
+    const now = Date.now();
+    for (let i = 0; i < 7; i++) {
+      const dateStr = new Date(now - i * 86400000).toISOString().slice(0, 10);
+      let counts = {};
+      if (env?.ORDERS_KV) {
+        try {
+          counts = JSON.parse((await env.ORDERS_KV.get(`events:${dateStr}`)) || '{}');
+        } catch {
+          counts = {};
+        }
+      }
+      days.push({ date: dateStr, counts });
+    }
+    return Response.json({ ok: true, days }, { headers: CORS_HEADERS });
+  }
+
+  if (request.method === 'POST' && url.pathname === '/events') {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return Response.json({ ok: false, error: 'invalid_json' }, { status: 400, headers: CORS_HEADERS });
+    }
+    const evt = String(body?.event || '').trim();
+    if (!ALLOWED_FUNNEL_EVENTS.has(evt)) {
+      return Response.json({ ok: false, error: 'unsupported_event' }, { status: 400, headers: CORS_HEADERS });
+    }
+    // Ignore localhost / preview / automated test noise
+    const origin = String(request.headers.get('origin') || request.headers.get('referer') || '');
+    if (/localhost|127\.0\.0\.1|\?test=1/i.test(origin) || body?.isTest) {
+      return Response.json({ ok: true, ignored: 'test_traffic' }, { headers: CORS_HEADERS });
+    }
+
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const kvKey = `events:${dateStr}`;
+    let counts = {};
+    if (env?.ORDERS_KV) {
+      try {
+        counts = JSON.parse((await env.ORDERS_KV.get(kvKey)) || '{}');
+      } catch {
+        counts = {};
+      }
+      counts[evt] = Number(counts[evt] || 0) + 1;
+      await env.ORDERS_KV.put(kvKey, JSON.stringify(counts), { expirationTtl: 90 * 86400 });
+    }
+    return Response.json({ ok: true, date: dateStr, event: evt, count: counts[evt] || 1 }, { headers: CORS_HEADERS });
+  }
+
+  return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS_HEADERS });
+}
+
 export async function handleFulfillmentRequest(request, env) {
   const url = new URL(request.url);
   if (url.pathname === '/health') {
     return Response.json({ status: 'ok', service: 'costopslab-fulfillment-worker' });
+  }
+
+  if (url.pathname === '/events' || url.pathname === '/events/summary') {
+    return handleFunnelEvent(request, env);
   }
 
   if (request.method !== 'POST') {

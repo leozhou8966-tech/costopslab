@@ -47,8 +47,8 @@ jobs:
         run: |
           git config user.name "costopslab-bot"
           git config user.email "bot@costopslab.com"
-          git add data/catalog.json data/sync-history.json
-          git diff --staged --quiet || git commit -m "chore(data): daily automated catalog sync"
+          git add data/catalog.json data/sync-history.json data/price-index-history.json data/price-changelog.json
+          git diff --staged --quiet || git commit -m "chore(data): daily automated catalog & price index sync"
           git push || true
 
       - name: Escalate ONLY on pipeline failure

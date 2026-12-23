@@ -21,6 +21,7 @@ import {
   handleFulfillmentRequest,
   handleInboundEmail,
 } from '../worker/fulfillment-worker.js';
+import costGuardWorker from '../products/ai-cost-guard-kit/src/cost-guard-worker.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -87,8 +88,11 @@ test('Quality gate: passes healthy catalog and blocks sudden >35% collapse', asy
 test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt exist', async () => {
   const required = [
     'dist/index.html',
+    'dist/calculators/ai-automation-profit/index.html',
     'dist/calculators/automation-cost/index.html',
     'dist/calculators/ai-voice-agent-cost/index.html',
+    'dist/templates/multi-provider-ai-cost-guard/index.html',
+    'dist/downloads/multi-provider-ai-cost-guard-v2.json',
     'dist/models/index.html',
     'dist/mcp-directory/index.html',
     'dist/packs/index.html',
@@ -118,6 +122,7 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/llms-full.txt',
     'dist/feed.xml',
     'dist/data/models-compact.json',
+    'dist/data/price-index-history.json',
     'dist/data/health.json',
   ];
   for (const rel of required) {
@@ -134,6 +139,9 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
   assert.ok(homeHtml.includes('assets/og-card.svg'), 'index.html must include OG preview card meta');
   assert.ok(aboutHtml.includes('Leo Zhou') && aboutHtml.includes('dev.to/costopslab'), 'about page should identify real maintainer');
   assert.ok(packsHtml.includes('SHA-256:') && packsHtml.includes('backup-n8n.sh'), 'packs page should include SHA-256 and real code preview');
+  assert.ok(packsHtml.includes('$39') && packsHtml.includes('$48'), 'packs page should show repriced $39 bundle vs $48 separate');
+  assert.ok(packsHtml.includes('Tested Environment, Technical Boundaries'), 'packs page should disclose tested stack & KV boundaries');
+  assert.ok(!packsHtml.includes('Hard Daily USD Cap'), 'packs page must not overpromise strict atomic hard caps');
 
   const pricingDirs = await fs.readdir(path.join(ROOT, 'dist/pricing'));
   assert.ok(pricingDirs.length >= 75, `Expected >= 75 single-model pricing calculators, got ${pricingDirs.length}`);
@@ -339,7 +347,95 @@ test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue dro
       ],
     },
     realCatalog,
-    new Date('2026-12-23T01:00:00Z').getTime()
+    new Date('2026-12-23T01:00:00Z').getTime(),
+    {
+      ok: true,
+      days: [
+        { date: '2026-12-22', counts: { calculator_used: 5, template_downloaded: 2, checkout_started: 1 } },
+      ],
+    }
   );
   assert.ok(digest.includes('11 Visits / 15 PV') && digest.includes('www.google.com (2)') && digest.includes('曝光与优化建议'));
+  assert.ok(digest.includes('转化漏斗(昨/7日)：算账 5/5') && digest.includes('模板下载 2/2'), 'digest should include funnel event summary');
+});
+
+test('Funnel events & Cost Guard Worker: tracks anonymous events, ignores localhost, and passes SSE stream: true', async () => {
+  const kvStore = new Map();
+  const env = {
+    ORDERS_KV: {
+      get: async (k) => kvStore.get(k) || null,
+      put: async (k, v) => kvStore.set(k, v),
+    },
+  };
+
+  // 1) Localhost test traffic should be ignored
+  const localEvt = await handleFulfillmentRequest(
+    new Request('https://worker.example/events', {
+      method: 'POST',
+      headers: { origin: 'http://localhost:8788' },
+      body: JSON.stringify({ event: 'calculator_used' }),
+    }),
+    env
+  );
+  assert.equal((await localEvt.json()).ignored, 'test_traffic');
+
+  // 2) Real production event should increment today's KV counter
+  const prodEvt = await handleFulfillmentRequest(
+    new Request('https://worker.example/events', {
+      method: 'POST',
+      headers: { origin: 'https://costopslab.com' },
+      body: JSON.stringify({ event: 'template_downloaded', path: '/templates/multi-provider-ai-cost-guard/' }),
+    }),
+    env
+  );
+  const prodJson = await prodEvt.json();
+  assert.equal(prodJson.ok, true);
+  assert.equal(prodJson.count, 1);
+
+  const summaryRes = await handleFulfillmentRequest(
+    new Request('https://worker.example/events/summary', { method: 'GET' }),
+    env
+  );
+  const summaryJson = await summaryRes.json();
+  assert.equal(summaryJson.ok, true);
+  assert.equal(summaryJson.days[0].counts.template_downloaded, 1);
+
+  // 3) Cost Guard Worker SSE streaming (`stream: true`) pass-through without crashing on .json()
+  const origFetch = globalThis.fetch;
+  const budgetKv = new Map();
+  try {
+    globalThis.fetch = async () =>
+      new Response('data: {"choices":[{"delta":{"content":"Hi"}}]}\n\ndata: [DONE]\n\n', {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    const streamRes = await costGuardWorker.fetch(
+      new Request('https://guard.example/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer client_tok', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'openai/gpt-4o',
+          stream: true,
+          max_tokens: 256,
+          messages: [{ role: 'user', content: 'Hello streaming world' }],
+        }),
+      }),
+      {
+        PROXY_CLIENT_TOKEN: 'client_tok',
+        UPSTREAM_API_KEY: 'sk_test',
+        DAILY_CAP_USD: '5',
+        BUDGET_KV: {
+          get: async (k) => budgetKv.get(k) || null,
+          put: async (k, v) => budgetKv.set(k, v),
+        },
+      }
+    );
+    assert.equal(streamRes.status, 200);
+    assert.equal(streamRes.headers.get('X-CostGuard-Estimate-Mode'), 'stream-heuristic');
+    const sseText = await streamRes.text();
+    assert.ok(sseText.includes('[DONE]'));
+    assert.ok(budgetKv.size === 1, 'Streaming request should record estimated spend in BUDGET_KV');
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

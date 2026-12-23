@@ -12,9 +12,11 @@ import { SITE_CSS, escapeHtml, renderLayout, renderPriceAlertBox } from '../lib/
 import {
   buildAboutPage,
   buildCheapestLlmsGuide,
+  buildFreeN8nTemplatePage,
   buildPriceChangesPage,
   buildPricingFindingsGuide,
   buildPrivacyPage,
+  buildProfitCalculatorPage,
   buildRefundPolicyPage,
   buildSelfHostN8nGuide,
   buildSpendCapGuide,
@@ -172,9 +174,9 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
 
   const bodyHtml = `
     <section class="hero">
-      <div class="hero-badge">Synced Daily • ${catalog.stats.totalModels} LLM Models • ${catalog.stats.totalMcpPackages} MCP Packages</div>
-      <h1>AI API &amp; Workflow Automation Cost Calculator</h1>
-      <p class="lead">Compare live token pricing across ${catalog.stats.totalModels} models (including prompt caching) and benchmark Zapier, Make.com, n8n Cloud, and self-hosted VPS bills. Runs 100% client-side, no login.</p>
+      <div class="hero-badge">Synced Daily • ${catalog.stats.totalModels} Live LLM APIs • Built for AI Agencies &amp; Automation Builders</div>
+      <h1>Know What Your AI Automations Cost Before They Eat Your Profit</h1>
+      <p class="lead">Compare live token pricing across ${catalog.stats.totalModels} models (including prompt caching), stress-test client automation retainer margins, and benchmark Zapier, Make.com, n8n Cloud, and $6/mo self-hosted VPS bills. Runs 100% client-side, zero login.</p>
     </section>
 
     <section class="card" aria-label="Interactive LLM API Cost Calculator">
@@ -262,7 +264,7 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
           <a class="btn btn-outline btn-sm" href="/models/">All ${catalog.stats.totalModels} Models →</a>
         </div>
         <div class="calc-note" id="llmContextTip">
-          Running uncapped API keys? <a href="/packs/#ai-cost-guard-kit">See the $19 Cloudflare Worker daily spend-cap template</a>.
+          Running uncapped API keys? <a href="/packs/#ai-cost-guard-kit">See the $19 Worker daily spend circuit-breaker</a> or <a href="/templates/multi-provider-ai-cost-guard/">grab the free n8n spend alert JSON</a>.
         </div>
       </div>
 
@@ -272,16 +274,21 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
 inputUsd    = (monthlyReqs × inputTokens / 1e6) × ((1 - cacheRate) × inRate + cacheRate × cacheReadRate)
 outputUsd   = (monthlyReqs × outputTokens / 1e6) × outRate
 monthlyUsd  = inputUsd + outputUsd</div>
-        <p style="margin:6px 0 0;">Rates are synced daily from OpenRouter's public API (automatic fallback to LiteLLM's open pricing JSON). Reflects public list prices; excludes batch API discounts and enterprise commitments. Raw CSV/JSON available on <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">GitHub</a>.</p>
+        <p style="margin:6px 0 0;">Rates are synced daily from OpenRouter's public API (automatic fallback to LiteLLM's open pricing JSON). Reflects public list prices; excludes batch API discounts and enterprise commitments. Raw CSV/JSON &amp; daily historical index snapshots available on <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">GitHub</a>.</p>
       </details>
     </section>
 
-    <h2>Specialized Cost Calculators &amp; Live Directories</h2>
-    <div class="grid-3">
+    <h2>Specialized Automation &amp; Margin Calculators</h2>
+    <div class="grid-2">
+      <div class="card card-featured">
+        <span class="pill pill-dark">New • For Agencies &amp; SaaS</span>
+        <h3 class="mt-1"><a href="/calculators/ai-automation-profit/">AI Automation Profit &amp; Margin Calculator</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Model monthly client retainer margins across live LLM token pricing, multi-call workflows, retry overhead, 2×–5× usage surges, and VPS/support costs.</p>
+      </div>
       <div class="card">
         <span class="pill pill-green">Most Popular</span>
-        <h3 class="mt-1"><a href="/calculators/automation-cost/">Zapier vs Make vs n8n Calculator</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Model how multi-step workflows scale across Zapier tasks, Make credits, n8n Cloud executions, and a flat $6/mo VPS.</p>
+        <h3 class="mt-1"><a href="/calculators/automation-cost/">Zapier vs Make vs n8n TCO Calculator</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Model how multi-step workflows scale across Zapier tasks, Make credits, n8n Cloud executions, and a flat $6/mo self-hosted VPS.</p>
       </div>
       <div class="card">
         <span class="pill">Voice AI</span>
@@ -289,9 +296,9 @@ monthlyUsd  = inputUsd + outputUsd</div>
         <p class="muted" style="font-size:0.88rem;">Break down per-minute voice agent spend across ElevenLabs TTS, STT, SIP telephony, and live LLM inference.</p>
       </div>
       <div class="card">
-        <span class="pill">Synced Daily</span>
-        <h3 class="mt-1"><a href="/mcp-directory/">Open-Source MCP Directory</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Top ${catalog.stats.totalMcpPackages} Model Context Protocol npm packages ranked by maintenance scores, with copy-paste npx commands.</p>
+        <span class="pill pill-green">Free JSON Download</span>
+        <h3 class="mt-1"><a href="/templates/multi-provider-ai-cost-guard/">18-Node n8n Multi-Provider Spend Guard</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Importable n8n workflow polling OpenRouter, OpenAI, and Anthropic billing hourly with 48h runway alerts &amp; Slack/Telegram deduplication.</p>
       </div>
     </div>
 
@@ -307,7 +314,7 @@ monthlyUsd  = inputUsd + outputUsd</div>
     </div>
 
     <h2>Optional Self-Hosting &amp; Cost-Control Starter Kits</h2>
-    ${renderProductCardsHtml(site, monetization, true)}
+    ${renderProductCardsHtml(site, monetization, false)}
 
     <h2>Live Benchmarks &amp; Engineering Notes</h2>
     <div class="grid-2">
@@ -324,12 +331,12 @@ monthlyUsd  = inputUsd + outputUsd</div>
       <div class="card">
         <span class="pill">Break-Even Math</span>
         <h3 class="mt-1"><a href="/guides/self-host-n8n-vs-zapier-make/">Self-Hosted n8n vs Zapier &amp; Make</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Where per-task pricing crosses the self-hosting threshold — and when it is simpler to stay on Make.</p>
+        <p class="muted" style="font-size:0.88rem;">Where per-task pricing crosses the self-hosting threshold — and when it is simpler to stay on Make or n8n Cloud.</p>
       </div>
       <div class="card">
         <span class="pill">Cost Safety</span>
         <h3 class="mt-1"><a href="/guides/ai-api-spend-cap-playbook/">Preventing Runaway AI API Bills</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Edge Cloudflare Worker pattern for hard daily USD caps, automatic model downgrade, and webhook alerts.</p>
+        <p class="muted" style="font-size:0.88rem;">Edge Cloudflare Worker pattern for circuit-breaker daily USD guards, automatic model downgrade, and webhook alerts.</p>
       </div>
     </div>
 
@@ -588,9 +595,9 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
         <div class="flex-row">
           <button type="button" class="btn btn-outline btn-sm" id="copyShareAuto">Copy Share Link</button>
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvAuto">Export CSV</button>
-          <a class="btn btn-outline btn-sm" href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">Free MIT Docker Starter →</a>
+          <a class="btn btn-outline btn-sm" href="/templates/multi-provider-ai-cost-guard/">Free n8n Spend Guard JSON →</a>
         </div>
-        <div class="calc-note" id="autoHonestNote">Under ~1,000 runs/mo? Make's free/core plan is usually simpler than managing a VPS.</div>
+        <div class="calc-note" id="autoHonestNote">Under ~2,500 runs/mo? Make's $10/mo plan or n8n Cloud Starter ($24/mo, zero server maintenance) is often simpler than managing a VPS.</div>
       </div>
 
       <details class="formula-box">
@@ -599,16 +606,17 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
 Make credits   = monthlyRuns × steps               // each executed module consumes 1 credit
 n8n Cloud      = monthlyRuns                       // billed per workflow execution regardless of steps
 Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp; steps (excludes setup time)</div>
-        <p style="margin:6px 0 0;">Tier tables updated ${escapeHtml(platformsData.updatedAt)}. Public published pricing only; enterprise SLAs and DevOps setup hours are not modeled.</p>
+        <p style="margin:6px 0 0;">Tier tables updated ${escapeHtml(platformsData.updatedAt)}. Public published pricing only; enterprise SLAs and DevOps setup hours are not modeled. Calculator math is 100% independent of affiliate partnerships.</p>
       </details>
 
       <div class="cta-banner mt-3">
         <div>
           <h3 style="margin:0;color:#fff;" id="savingsHeadline">Save ${formatUsd(zapierRow.annualUsd - selfRow.annualUsd)}/year vs Zapier (${formatUsd(Math.max(0, makeRow.annualUsd - selfRow.annualUsd))}/yr vs Make)</h3>
-          <p>Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our free MIT repo, or get the full $29 starter pack with 3 ready-to-import workflows.</p>
+          <p>Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below.</p>
         </div>
         <div class="flex-row">
           <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Inspect $29 Starter Pack</a>
+          ${monetization.affiliates.n8n_cloud ? `<a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.n8n_cloud.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.n8n_cloud.cta)}</a>` : ''}
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.make.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.make.cta)}</a>
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
         </div>
@@ -882,7 +890,7 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvVoice">Export CSV</button>
           <a class="btn btn-primary btn-sm" href="${escapeHtml(monetization.affiliates.elevenlabs.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.elevenlabs.cta)} →</a>
         </div>
-        <div class="calc-note">Want a hard daily USD ceiling on voice LLM loops? <a href="/packs/#ai-cost-guard-kit">See the $19 Cost Guard Worker</a>.</div>
+        <div class="calc-note">Want a daily USD circuit-breaker on voice LLM loops? <a href="/packs/#ai-cost-guard-kit">See the $19 Cost Guard Worker</a>.</div>
       </div>
 
       <details class="formula-box">
@@ -1467,8 +1475,8 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
 
     <section class="grid-3 mb-2" aria-label="Verify before you buy">
       <div class="stat-box">
-        <div class="stat-label">1. Judge Code Quality Free First</div>
-        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Not sure if the configs are clean? Inspect our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT Docker starter</a> and <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live/commits/main" target="_blank" rel="noopener">daily GitHub commits</a> before spending a dollar.</p>
+        <div class="stat-label">1. Run Our Free Samples First</div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Test before spending a dollar: download our <a href="/templates/multi-provider-ai-cost-guard/">free 18-node n8n Spend Guard JSON</a>, inspect the <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT Docker starter</a>, and check <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live/commits/main" target="_blank" rel="noopener">daily GitHub commits</a>.</p>
       </div>
       <div class="stat-box">
         <div class="stat-label">2. Protected MoR Checkout</div>
@@ -1537,12 +1545,34 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
         .join('')}
     </div>
 
+    <div class="card mt-2">
+      <h2 style="margin-top:0;font-size:1.15rem;">Tested Environment, Technical Boundaries &amp; Self-Serve Support Scope</h2>
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <div class="stat-label">Verified Stack &amp; Compatibility (Dec 2026)</div>
+          <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:0.86rem;">
+            <li><strong>OS &amp; Containers:</strong> Ubuntu 22.04 / 24.04 LTS (x86_64 &amp; ARM64), Docker Engine 26+, Docker Compose v2.27+.</li>
+            <li><strong>n8n Stack ($29 Pack):</strong> PostgreSQL 16-alpine, Caddy 2.8+ (auto Let's Encrypt TLS), n8n 1.40+ (step-by-step backup, <code>psql</code> restore drill &amp; failed-upgrade rollback playbook included in <code>README.md</code>).</li>
+            <li><strong>Edge Spend Guard ($19 Kit):</strong> Cloudflare Workers + KV (<code>wrangler</code> 3+), OpenAI-compatible <code>/v1/chat/completions</code> JSON &amp; SSE streaming (<code>stream: true</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <div class="stat-label">Known Boundaries &amp; Support Policy</div>
+          <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:0.86rem;">
+            <li><strong>Circuit-Breaker vs. Billing Cap:</strong> Cloudflare KV uses ~60s eventual consistency across edge PoPs; concurrent bursts can briefly overshoot a daily threshold before HTTP <code>429</code> / fallback trips. Always keep upstream provider monthly limits enabled too.</li>
+            <li><strong>Commercial Multi-Client Rights:</strong> Single-seat license covers unlimited internal &amp; client deployments (no reselling raw ZIPs).</li>
+            <li><strong>Self-Serve Digital Product:</strong> No custom hands-on server installation or live 1-on-1 calls. Async email support at <a href="mailto:${escapeHtml(site.contactEmail)}">${escapeHtml(site.contactEmail)}</a> within <strong>2–3 business days</strong> for delivery, checksums, or reproducible template bugs.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <div class="honest-box">
       <h3 style="margin:0 0 6px;">When you do NOT need to buy any of these packs</h3>
       <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.88rem;">
-        <li><strong>Under ~1,000 workflow runs/month?</strong> Stay on Make.com's free or $10/mo plan — managing a VPS isn't worth the saved $4/mo yet.</li>
-        <li><strong>Only need a bare Docker Compose + Caddy setup?</strong> Grab our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT lite repo on GitHub</a> — zero paywall.</li>
-        <li><strong>Already have Postgres backup cron + edge API spend caps running?</strong> You probably don't need a starter kit.</li>
+        <li><strong>Under ~1,000–2,500 workflow runs/month?</strong> Stay on Make.com's $10/mo plan or n8n Cloud Starter — managing a Linux VPS isn't worth saving a few dollars yet.</li>
+        <li><strong>Only need a bare Docker Compose + Caddy setup or n8n spend alert workflow?</strong> Grab our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT lite repo</a> and <a href="/templates/multi-provider-ai-cost-guard/">free 18-node n8n Spend Guard JSON</a> — zero paywall.</li>
+        <li><strong>Already have Postgres backup cron + edge API spend circuit-breakers running?</strong> You don't need a starter kit.</li>
       </ul>
     </div>
 
@@ -1592,6 +1622,22 @@ async function main() {
   const platformsData = JSON.parse(
     await fs.readFile(path.join(ROOT, 'data/platforms.json'), 'utf8')
   );
+  let priceIndexHistory = [];
+  try {
+    priceIndexHistory = JSON.parse(
+      await fs.readFile(path.join(ROOT, 'data/price-index-history.json'), 'utf8')
+    );
+  } catch {
+    priceIndexHistory = [];
+  }
+  let priceChangelog = null;
+  try {
+    priceChangelog = JSON.parse(
+      await fs.readFile(path.join(ROOT, 'data/price-changelog.json'), 'utf8')
+    );
+  } catch {
+    priceChangelog = null;
+  }
 
   // Load real release manifest & verbatim code excerpts for transparent "verify before you buy" previews
   const manifestMap = {};
@@ -1675,6 +1721,19 @@ async function main() {
   }));
   await writePage('data/models-compact.json', JSON.stringify(compactModels));
   await writePage('data/platforms.json', JSON.stringify(platformsData));
+  await writePage('data/price-index-history.json', JSON.stringify(priceIndexHistory));
+  if (priceChangelog) {
+    await writePage('data/price-changelog.json', JSON.stringify(priceChangelog));
+  }
+  try {
+    const v2Json = await fs.readFile(
+      path.join(ROOT, 'n8n-community-templates/multi-provider-ai-cost-guard-v2.json'),
+      'utf8'
+    );
+    await writePage('downloads/multi-provider-ai-cost-guard-v2.json', v2Json);
+  } catch {
+    // Optional download asset
+  }
   await writePage(
     'data/health.json',
     JSON.stringify({
@@ -1685,11 +1744,16 @@ async function main() {
       totalComparisons: pairs.length,
       totalSingleModelCalculators: topSingleModels.length,
       totalMcpPackages: catalog.stats.totalMcpPackages,
+      priceIndexSnapshots: priceIndexHistory.length,
     })
   );
 
   // Core pages
   await writePage('index.html', buildHomePage(site, monetization, catalog, flagshipModels, pairs));
+  await writePage(
+    'calculators/ai-automation-profit/index.html',
+    buildProfitCalculatorPage(site, monetization, catalog, flagshipModels)
+  );
   await writePage(
     'calculators/automation-cost/index.html',
     buildAutomationCostPage(site, monetization, catalog, platformsData)
@@ -1697,6 +1761,10 @@ async function main() {
   await writePage(
     'calculators/ai-voice-agent-cost/index.html',
     buildVoiceAgentCostPage(site, monetization, catalog, platformsData, flagshipModels)
+  );
+  await writePage(
+    'templates/multi-provider-ai-cost-guard/index.html',
+    buildFreeN8nTemplatePage(site, monetization, catalog)
   );
   await writePage(
     'models/index.html',
@@ -1729,12 +1797,17 @@ async function main() {
     'guides/ai-api-spend-cap-playbook/index.html',
     buildSpendCapGuide(site, monetization, catalog)
   );
-  await writePage('price-changes/index.html', buildPriceChangesPage(site, monetization, catalog));
+  await writePage(
+    'price-changes/index.html',
+    buildPriceChangesPage(site, monetization, catalog, priceIndexHistory)
+  );
 
   const urls = [
     '/',
+    '/calculators/ai-automation-profit/',
     '/calculators/automation-cost/',
     '/calculators/ai-voice-agent-cost/',
+    '/templates/multi-provider-ai-cost-guard/',
     '/models/',
     '/mcp-directory/',
     '/packs/',
@@ -1809,12 +1882,14 @@ ${urls
 
 ## Core Calculators & Directories
 - [Live LLM API Cost Calculator](${baseUrl}/): Real-time token pricing across ${catalog.stats.totalModels} models.
+- [AI Automation Profit & Client Retainer Margin Calculator](${baseUrl}/calculators/ai-automation-profit/): Stress-test monthly client retainer margins across LLM calls, retry loops, 2x–5x volume spikes, and VPS/labor overhead.
+- [Free 18-Node n8n Multi-Provider AI Cost Guard Workflow](${baseUrl}/templates/multi-provider-ai-cost-guard/): Importable n8n JSON polling OpenRouter, OpenAI, and Anthropic billing hourly with Slack/Telegram alerts.
 - [5 Counter-Intuitive LLM API Pricing Findings](${baseUrl}/guides/470-llm-api-pricing-findings/): Auto-updated data study across ${catalog.stats.totalModels} models (price spread, output multipliers, cache discounts, 1M-context costs).
 - [Zapier vs Make vs n8n Cost Calculator](${baseUrl}/calculators/automation-cost/): Multi-step workflow TCO benchmark and self-hosting savings.
 - [AI Voice Agent Cost Estimator](${baseUrl}/calculators/ai-voice-agent-cost/): End-to-end per-minute cost combining TTS, STT, telephony, and LLM rates.
+- [Daily Price Change Radar & AI API Price Index](${baseUrl}/price-changes/): Daily model price drops, new launches, and historical standardized workload index.
 - [${catalog.stats.totalModels} LLM Pricing Table](${baseUrl}/models/): Structured input, output, and prompt cache token rates.
-- [MCP Server Directory](${baseUrl}/mcp-directory/): Top ${catalog.stats.totalMcpPackages} open-source Model Context Protocol packages from npm.
-- [Production Automation Starter Packs](${baseUrl}/packs/): Hardened self-hosted n8n Docker configs and AI spend-cap Cloudflare Workers.
+- [Production Automation Starter Packs](${baseUrl}/packs/): Hardened self-hosted n8n Docker configs and AI spend circuit-breaker Cloudflare Workers ($19–$39).
 - [Embeddable Live Pricing SVG Badges](${baseUrl}/badges/): Auto-updated shields for GitHub READMEs.
 - [Full Structured AI Reference (llms-full.txt)](${baseUrl}/llms-full.txt): Complete Markdown pricing tables for Top ${topSingleModels.length} models, TCO benchmarks, and comparisons.
 
@@ -1880,6 +1955,10 @@ ${pairs
 
 /badges/*
   Cache-Control: public, max-age=3600
+
+/downloads/*
+  Cache-Control: public, max-age=3600
+  Content-Type: application/json; charset=utf-8
 `
   );
 

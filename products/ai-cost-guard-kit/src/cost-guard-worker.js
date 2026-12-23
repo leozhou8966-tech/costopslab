@@ -1,7 +1,11 @@
 /**
- * AI API Cost Guard & Multi-Model Fallback Router (Cloudflare Worker)
- * Enforces hard daily USD budgets, caches deterministic requests, and auto-downgrades
- * to a budget model when spend crosses your soft warning threshold.
+ * AI API Circuit-Breaker Cost Guard & Multi-Model Fallback Router (Cloudflare Worker)
+ * Practical circuit-breaker proxy that checks cumulative daily USD spend in Cloudflare KV,
+ * auto-downgrades to a budget model above your soft threshold, blocks runaway retry loops (HTTP 429),
+ * and supports both standard JSON and SSE streaming (`stream: true`) completions.
+ *
+ * Known boundary: Cloudflare KV is eventually consistent (~60s global propagation), so concurrent
+ * in-flight requests can briefly exceed the configured threshold by a small margin before tripping.
  */
 
 const DEFAULT_RATES_PER_1M = {
@@ -64,15 +68,16 @@ export default {
     if (spent >= dailyCapUsd) {
       await sendBudgetAlert(
         env,
-        `[AI COST GUARD] Hard daily budget cap ($${dailyCapUsd}) reached ($${spent.toFixed(3)} spent). Requests blocked.`
+        `[AI COST GUARD] Daily circuit-breaker threshold ($${dailyCapUsd}) tripped ($${spent.toFixed(3)} recorded). Subsequent requests paused.`
       );
       return Response.json(
-        { error: 'Daily AI spend cap reached', spentUsd: spent, dailyCapUsd },
+        { error: 'Daily AI spend circuit-breaker tripped', spentUsd: spent, dailyCapUsd },
         { status: 429 }
       );
     }
 
     const body = await request.json();
+    const isStream = Boolean(body?.stream);
     let routedModel = body.model || fallbackModel;
     let downgraded = false;
 
@@ -82,14 +87,35 @@ export default {
     }
 
     const upstreamUrl = env.UPSTREAM_URL || 'https://openrouter.ai/api/v1/chat/completions';
+    const upstreamPayload = isStream
+      ? { ...body, model: routedModel, stream_options: { ...(body.stream_options || {}), include_usage: true } }
+      : { ...body, model: routedModel };
+
     const upstreamRes = await fetch(upstreamUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${env.UPSTREAM_API_KEY}`,
       },
-      body: JSON.stringify({ ...body, model: routedModel }),
+      body: JSON.stringify(upstreamPayload),
     });
+
+    // SSE streaming mode: pass stream straight through without buffering/crashing, estimate minimum prompt spend
+    if (isStream) {
+      const approxPromptChars = JSON.stringify(body.messages || '').length;
+      const approxPromptTokens = Math.ceil(approxPromptChars / 4);
+      const estCost = estimateRequestCostUsd(routedModel, approxPromptTokens, Number(body.max_tokens || 512));
+      const newSpent = spent + estCost;
+      if (env.BUDGET_KV && upstreamRes.ok) {
+        await env.BUDGET_KV.put(key, String(newSpent), { expirationTtl: 172800 });
+      }
+      const headers = new Headers(upstreamRes.headers);
+      headers.set('X-CostGuard-Model', routedModel);
+      headers.set('X-CostGuard-Downgraded', String(downgraded));
+      headers.set('X-CostGuard-Daily-Spend-USD', newSpent.toFixed(4));
+      headers.set('X-CostGuard-Estimate-Mode', 'stream-heuristic');
+      return new Response(upstreamRes.body, { status: upstreamRes.status, headers });
+    }
 
     const data = await upstreamRes.json();
     const usage = data.usage || {};

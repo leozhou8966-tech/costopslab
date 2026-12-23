@@ -375,6 +375,137 @@ async function main() {
   history = history.slice(-90);
   await fs.writeFile(historyPath, JSON.stringify(history, null, 2), 'utf8');
 
+  // 1) Persist daily AI API Price Index (fixed-workload longitudinal benchmark, deduplicated per UTC day)
+  const todayDate = catalog.syncedAt.slice(0, 10);
+  const canonicalPaid = models.filter(
+    (m) => !m.isFree && !m.id.includes(':') && !m.id.startsWith('~') && m.promptPer1M > 0 && m.completionPer1M > 0
+  );
+  const medianOf = (arr) => {
+    if (!arr.length) return 0;
+    const s = [...arr].sort((a, b) => a - b);
+    return roundMoney(s[Math.floor(s.length / 2)], 4);
+  };
+  const calcMonthly = (m, reqDay, inTok, outTok, cacheHit) => {
+    const mr = reqDay * 30;
+    const cRate = m.cacheReadPer1M !== null ? m.cacheReadPer1M : m.promptPer1M;
+    return (
+      ((mr * inTok * (1 - cacheHit)) / 1e6) * m.promptPer1M +
+      ((mr * inTok * cacheHit) / 1e6) * cRate +
+      ((mr * outTok) / 1e6) * m.completionPer1M
+    );
+  };
+
+  const budget128k = [...canonicalPaid]
+    .filter((m) => m.contextLength >= 128000)
+    .sort((a, b) => a.blendedPer1M - b.blendedPer1M)
+    .slice(0, 15);
+  const frontierLabs = canonicalPaid.filter(
+    (m) => ['openai', 'anthropic', 'google', 'deepseek'].includes(m.provider) && m.blendedPer1M >= 1.0
+  );
+  const midExtraction = canonicalPaid.filter((m) => m.blendedPer1M <= 1.0 && m.contextLength >= 64000);
+  const longCtxModels = [...canonicalPaid].filter((m) => m.contextLength >= 1000000).sort((a, b) => a.blendedPer1M - b.blendedPer1M);
+  const withCacheCount = canonicalPaid.filter((m) => m.cacheReadPer1M !== null && m.cacheReadPer1M < m.promptPer1M).length;
+
+  const indexEntry = {
+    date: todayDate,
+    syncedAt: catalog.syncedAt,
+    totalModels: models.length,
+    canonicalPaidModels: canonicalPaid.length,
+    medianBlendedPer1M: medianOf(canonicalPaid.map((m) => m.blendedPer1M)),
+    cheapest1MCtxBlended: longCtxModels[0]?.blendedPer1M || 0,
+    cacheAdoptionPct: canonicalPaid.length ? roundMoney((withCacheCount / canonicalPaid.length) * 100, 1) : 0,
+    workloads: {
+      supportBotMonthlyUsd: roundMoney(medianOf(budget128k.map((m) => calcMonthly(m, 15000, 1200, 350, 0.5))), 2),
+      codingAgentMonthlyUsd: roundMoney(medianOf(frontierLabs.map((m) => calcMonthly(m, 2000, 8000, 1500, 0.65))), 2),
+      docExtractionMonthlyUsd: roundMoney(medianOf(midExtraction.map((m) => calcMonthly(m, 10000, 4000, 500, 0.25))), 2),
+    },
+  };
+
+  const indexPath = path.join(DATA_DIR, 'price-index-history.json');
+  let indexHistory = [];
+  try {
+    indexHistory = JSON.parse(await fs.readFile(indexPath, 'utf8'));
+  } catch {
+    indexHistory = [];
+  }
+  const filteredIdx = indexHistory.filter((row) => row.date !== todayDate);
+  filteredIdx.push(indexEntry);
+  await fs.writeFile(indexPath, JSON.stringify(filteredIdx.slice(-730), null, 2), 'utf8');
+
+  // 2) Persist historical model lifecycle & price change ledger (firstSeen, delisted, rate cuts/hikes)
+  const changelogPath = path.join(DATA_DIR, 'price-changelog.json');
+  let ledger = { updatedAt: catalog.syncedAt, lifecycle: {}, events: [] };
+  try {
+    const parsed = JSON.parse(await fs.readFile(changelogPath, 'utf8'));
+    if (parsed && typeof parsed === 'object') {
+      ledger = {
+        updatedAt: catalog.syncedAt,
+        lifecycle: parsed.lifecycle || {},
+        events: Array.isArray(parsed.events) ? parsed.events : [],
+      };
+    }
+  } catch {
+    // Initialize fresh ledger
+  }
+
+  const currentIds = new Set(models.map((m) => m.id));
+  const hadLifecycleBefore = Object.keys(ledger.lifecycle).length > 0;
+
+  for (const m of models) {
+    if (!ledger.lifecycle[m.id]) {
+      ledger.lifecycle[m.id] = {
+        name: m.name,
+        provider: m.provider,
+        firstSeen: todayDate,
+        lastSeen: todayDate,
+        status: 'active',
+        initialBlendedPer1M: m.blendedPer1M,
+        latestBlendedPer1M: m.blendedPer1M,
+      };
+      if (hadLifecycleBefore && !m.id.includes(':')) {
+        ledger.events.unshift({
+          date: todayDate,
+          type: 'added',
+          id: m.id,
+          name: m.name,
+          newBlended: m.blendedPer1M,
+          promptPer1M: m.promptPer1M,
+          completionPer1M: m.completionPer1M,
+        });
+      }
+    } else {
+      const rec = ledger.lifecycle[m.id];
+      rec.lastSeen = todayDate;
+      rec.status = 'active';
+      rec.latestBlendedPer1M = m.blendedPer1M;
+    }
+  }
+
+  for (const [id, rec] of Object.entries(ledger.lifecycle)) {
+    if (!currentIds.has(id) && rec.status === 'active') {
+      rec.status = 'delisted';
+      rec.delistedAt = todayDate;
+      if (!id.includes(':')) {
+        ledger.events.unshift({
+          date: todayDate,
+          type: 'delisted',
+          id,
+          name: rec.name,
+          oldBlended: rec.latestBlendedPer1M,
+        });
+      }
+    }
+  }
+
+  for (const d of changes.priceDrops || []) {
+    ledger.events.unshift({ date: todayDate, type: 'price_drop', ...d });
+  }
+  for (const inc of changes.priceIncreases || []) {
+    ledger.events.unshift({ date: todayDate, type: 'price_increase', ...inc });
+  }
+  ledger.events = ledger.events.slice(0, 500);
+  await fs.writeFile(changelogPath, JSON.stringify(ledger, null, 2), 'utf8');
+
   console.log(
     `[sync] Success: ${catalog.stats.totalModels} LLM models (${catalog.stats.totalProviders} providers), ${catalog.stats.totalMcpPackages} MCP packages, ${catalog.stats.totalN8nTemplates} n8n workflows.`
   );

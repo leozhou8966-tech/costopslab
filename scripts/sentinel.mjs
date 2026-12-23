@@ -169,7 +169,30 @@ export async function fetchCloudflareTraffic({ apiToken, accountId, siteTag, now
   }
 }
 
-export function formatDailyTrafficDigest(site, traffic, catalog, nowMs = Date.now()) {
+export async function fetchFunnelEventsSummary(
+  endpoint = 'https://costopslab-fulfillment.leozhou8966.workers.dev/events/summary'
+) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(endpoint, { signal: controller.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json?.ok && Array.isArray(json.days) ? json : null;
+  } catch {
+    clearTimeout(timer);
+    return null;
+  }
+}
+
+export function formatDailyTrafficDigest(
+  site,
+  traffic,
+  catalog,
+  nowMs = Date.now(),
+  funnelSummary = null
+) {
   const yesterdayStr = new Date(nowMs - 86400000).toISOString().slice(0, 10);
   const todayStr = new Date(nowMs).toISOString().slice(0, 10);
   if (!traffic || !traffic.ok) {
@@ -202,6 +225,18 @@ export function formatDailyTrafficDigest(site, traffic, catalog, nowMs = Date.no
       .map((r) => `${r.host} (${r.visits})`)
       .join(' · ') || '暂无';
 
+  let funnelLine = null;
+  if (funnelSummary && Array.isArray(funnelSummary.days)) {
+    const sum7 = {};
+    for (const d of funnelSummary.days.slice(0, 7)) {
+      for (const [k, v] of Object.entries(d.counts || {})) {
+        sum7[k] = (sum7[k] || 0) + Number(v || 0);
+      }
+    }
+    const yCounts = funnelSummary.days.find((d) => d.date === yesterdayStr)?.counts || {};
+    funnelLine = `5. 转化漏斗(昨/7日)：算账 ${yCounts.calculator_used || 0}/${sum7.calculator_used || 0} · 导出 ${yCounts.result_exported || 0}/${sum7.result_exported || 0} · 模板下载 ${yCounts.template_downloaded || 0}/${sum7.template_downloaded || 0} · 商品页 ${yCounts.product_viewed || 0}/${sum7.product_viewed || 0} · 结账 ${yCounts.checkout_started || 0}/${sum7.checkout_started || 0} · 联盟点击 ${yCounts.affiliate_clicked || 0}/${sum7.affiliate_clicked || 0}`;
+  }
+
   // Rule-based optimization hint
   const packsHits = (traffic.topPaths || []).find((p) => p.path.startsWith('/packs'))?.visits || 0;
   const searchHits = (traffic.topRefs || [])
@@ -216,19 +251,21 @@ export function formatDailyTrafficDigest(site, traffic, catalog, nowMs = Date.no
   } else if (searchHits > 0) {
     advice = `搜索引擎已带来 ${searchHits} 次自然点击，/packs/ 已有 ${packsHits} 次访问，继续保持每日同步让收录爬坡。`;
   } else if (sum7Visits < 30) {
-    advice = '当前仍处新站冷启动期（自然搜索刚起步），建议按周在 Dev.to / Hashnode / X 保持轻量干货曝光，勿盲目改站。';
+    advice = '当前仍处新站冷启动期（自然搜索刚起步），优先看 45 天验证漏斗（免费 n8n 模板下载、利润计算器使用与自然搜索），勿盲目堆新页面。';
   } else {
     advice = '流量平稳运行中；满 30 天或想做深度 SEO 调优时在 Antigravity 喊我拉取全量分析即可。';
   }
 
-  return [
+  const out = [
     `📈 【${site.brandName} 每日流量晨报 (${yesterdayStr})】`,
     `1. 昨日访问：${yRow.visits} Visits / ${yRow.pageViews} PV（${deltaText}）| 今日截至目前：${tRow.visits} Visits`,
     `2. 近 7 天累计：${sum7Visits} Visits / ${sum7Pv} PV | 线上模型：${catalog?.stats?.totalModels || '?'} 个`,
     `3. 热门页面：${topPathsStr}`,
     `4. 流量来源：${topRefsStr}`,
-    `5. 💡 曝光与优化建议：${advice}`,
-  ].join('\n');
+  ];
+  if (funnelLine) out.push(funnelLine);
+  out.push(`${funnelLine ? '6' : '5'}. 💡 曝光与优化建议：${advice}`);
+  return out.join('\n');
 }
 
 export function buildWeeklyCommunityDraft(catalog, site) {
@@ -424,14 +461,16 @@ async function main() {
     return;
   }
 
-  const cfTraffic =
+  const [cfTraffic, funnelSummary] = await Promise.all([
     (isDailyTraffic || isWeekly) && process.env.CF_API_TOKEN
-      ? await fetchCloudflareTraffic({
+      ? fetchCloudflareTraffic({
           apiToken: process.env.CF_API_TOKEN,
           accountId: process.env.CF_ACCOUNT_ID || '292ea20d8fdb2f7f0949da6780a8df62',
           siteTag: process.env.CF_SITE_TAG || 'ef10ce4536e24279838c17574b1a906a',
         })
-      : null;
+      : Promise.resolve(null),
+    isDailyTraffic || isWeekly ? fetchFunnelEventsSummary() : Promise.resolve(null),
+  ]);
 
   const lines = [];
   if (evalResult.alerts.length > 0) {
@@ -441,7 +480,7 @@ async function main() {
     lines.push(`[OPPORTUNITY SIGNAL] ${site.brandName}`);
     for (const o of evalResult.opportunities) lines.push(`- ${o}`);
   } else if (isDailyTraffic) {
-    lines.push(formatDailyTrafficDigest(site, cfTraffic, catalog));
+    lines.push(formatDailyTrafficDigest(site, cfTraffic, catalog, Date.now(), funnelSummary));
   } else if (isWeekly) {
     let monetization = null;
     try {
