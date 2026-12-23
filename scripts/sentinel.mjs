@@ -84,6 +84,153 @@ export function evaluateSentinelSignals({
   };
 }
 
+export async function fetchCloudflareTraffic({ apiToken, accountId, siteTag, nowMs = Date.now() }) {
+  if (!apiToken || !accountId || !siteTag) return null;
+  const until = new Date(nowMs).toISOString();
+  const since = new Date(nowMs - 8 * 86400000).toISOString();
+  const query = `query ($accountTag: string!, $siteTag: string!, $since: Time!, $until: Time!) {
+    viewer {
+      accounts(filter: { accountTag: $accountTag }) {
+        daily: rumPageloadEventsAdaptiveGroups(
+          filter: { siteTag: $siteTag, datetime_geq: $since, datetime_leq: $until }
+          limit: 14
+          orderBy: [date_DESC]
+        ) {
+          count
+          sum { visits }
+          dimensions { date }
+        }
+        topPaths: rumPageloadEventsAdaptiveGroups(
+          filter: { siteTag: $siteTag, datetime_geq: $since, datetime_leq: $until }
+          limit: 6
+          orderBy: [sum_visits_DESC]
+        ) {
+          count
+          sum { visits }
+          dimensions { requestPath }
+        }
+        topRefs: rumPageloadEventsAdaptiveGroups(
+          filter: { siteTag: $siteTag, datetime_geq: $since, datetime_leq: $until }
+          limit: 6
+          orderBy: [sum_visits_DESC]
+        ) {
+          count
+          sum { visits }
+          dimensions { refererHost }
+        }
+      }
+    }
+  }`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        query,
+        variables: { accountTag: accountId, siteTag, since, until },
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+    const json = await res.json();
+    if (json.errors?.length) return { ok: false, error: json.errors[0].message };
+    const acct = json?.data?.viewer?.accounts?.[0];
+    if (!acct) return { ok: false, error: 'No Cloudflare account data returned' };
+    return {
+      ok: true,
+      daily: (acct.daily || []).map((d) => ({
+        date: d.dimensions?.date,
+        visits: Number(d.sum?.visits || 0),
+        pageViews: Number(d.count || 0),
+      })),
+      topPaths: (acct.topPaths || []).map((p) => ({
+        path: p.dimensions?.requestPath || '/',
+        visits: Number(p.sum?.visits || 0),
+        pageViews: Number(p.count || 0),
+      })),
+      topRefs: (acct.topRefs || [])
+        .filter((r) => (r.dimensions?.refererHost || '') !== 'costopslab.com')
+        .map((r) => ({
+          host: r.dimensions?.refererHost || 'Direct',
+          visits: Number(r.sum?.visits || 0),
+          pageViews: Number(r.count || 0),
+        })),
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    return { ok: false, error: err.message };
+  }
+}
+
+export function formatDailyTrafficDigest(site, traffic, catalog, nowMs = Date.now()) {
+  const yesterdayStr = new Date(nowMs - 86400000).toISOString().slice(0, 10);
+  const todayStr = new Date(nowMs).toISOString().slice(0, 10);
+  if (!traffic || !traffic.ok) {
+    return `📈 【${site.brandName} 每日流量晨报 (${yesterdayStr})】\n⚠️ 暂未拉取到 Cloudflare 流量数据：${traffic?.error || '未配置 CF_API_TOKEN'}`;
+  }
+
+  const daily = traffic.daily || [];
+  const yRow = daily.find((d) => d.date === yesterdayStr) || { date: yesterdayStr, visits: 0, pageViews: 0 };
+  const tRow = daily.find((d) => d.date === todayStr) || { date: todayStr, visits: 0, pageViews: 0 };
+  const last7 = daily.slice(0, 7);
+  const sum7Visits = last7.reduce((a, b) => a + b.visits, 0);
+  const sum7Pv = last7.reduce((a, b) => a + b.pageViews, 0);
+  const prevRow = daily.find((d) => d.date < yesterdayStr) || null;
+  const deltaText = prevRow
+    ? yRow.visits >= prevRow.visits
+      ? `较前日 +${yRow.visits - prevRow.visits}`
+      : `较前日 ${yRow.visits - prevRow.visits}`
+    : '首日基准';
+
+  const topPathsStr =
+    (traffic.topPaths || [])
+      .slice(0, 4)
+      .map((p) => `${p.path} (${p.visits})`)
+      .join(' · ') || '暂无';
+
+  const topRefsStr =
+    (traffic.topRefs || [])
+      .filter((r) => r.visits > 0)
+      .slice(0, 4)
+      .map((r) => `${r.host} (${r.visits})`)
+      .join(' · ') || '暂无';
+
+  // Rule-based optimization hint
+  const packsHits = (traffic.topPaths || []).find((p) => p.path.startsWith('/packs'))?.visits || 0;
+  const searchHits = (traffic.topRefs || [])
+    .filter((r) => /google|bing|duckduckgo|baidu|perplexity/i.test(r.host))
+    .reduce((a, b) => a + b.visits, 0);
+
+  let advice = '';
+  if (yRow.visits >= 50 && prevRow && prevRow.visits > 0 && yRow.visits >= prevRow.visits * 2.5) {
+    advice = '🚀 检测到流量跃升！建议立即打开 Antigravity 复盘爆量来源页，顺势加推相关对比页或内容。';
+  } else if (searchHits > 0 && packsHits === 0) {
+    advice = `已有 ${searchHits} 次自然搜索来访，但尚未导流至 /packs/，可重点优化热门着陆页的 CTA 转化。`;
+  } else if (searchHits > 0) {
+    advice = `搜索引擎已带来 ${searchHits} 次自然点击，/packs/ 已有 ${packsHits} 次访问，继续保持每日同步让收录爬坡。`;
+  } else if (sum7Visits < 30) {
+    advice = '当前仍处新站冷启动期（自然搜索刚起步），建议按周在 Dev.to / Hashnode / X 保持轻量干货曝光，勿盲目改站。';
+  } else {
+    advice = '流量平稳运行中；满 30 天或想做深度 SEO 调优时在 Antigravity 喊我拉取全量分析即可。';
+  }
+
+  return [
+    `📈 【${site.brandName} 每日流量晨报 (${yesterdayStr})】`,
+    `1. 昨日访问：${yRow.visits} Visits / ${yRow.pageViews} PV（${deltaText}）| 今日截至目前：${tRow.visits} Visits`,
+    `2. 近 7 天累计：${sum7Visits} Visits / ${sum7Pv} PV | 线上模型：${catalog?.stats?.totalModels || '?'} 个`,
+    `3. 热门页面：${topPathsStr}`,
+    `4. 流量来源：${topRefsStr}`,
+    `5. 💡 曝光与优化建议：${advice}`,
+  ].join('\n');
+}
+
 export function buildWeeklyCommunityDraft(catalog, site) {
   const baseUrl = (site?.domain || 'https://costopslab.com').replace(/\/$/, '');
   const paid = (catalog?.models || []).filter(
@@ -250,6 +397,7 @@ async function dispatchNotification(message) {
 
 async function main() {
   const isWeekly = process.argv.includes('--weekly');
+  const isDailyTraffic = process.argv.includes('--daily-traffic');
   const checkLive = process.argv.includes('--check-live');
 
   const site = JSON.parse(await fs.readFile(path.join(ROOT, 'config/site.json'), 'utf8'));
@@ -271,10 +419,19 @@ async function main() {
   const liveHealth = checkLive ? await checkLiveSite(process.env.SITE_URL || site.domain) : null;
   const evalResult = evaluateSentinelSignals({ catalog, history, liveHealth, metrics });
 
-  if (!evalResult.shouldNotify && !isWeekly) {
+  if (!evalResult.shouldNotify && !isWeekly && !isDailyTraffic) {
     console.log('[sentinel] System 100% healthy. Staying silent (no operator interruption).');
     return;
   }
+
+  const cfTraffic =
+    (isDailyTraffic || isWeekly) && process.env.CF_API_TOKEN
+      ? await fetchCloudflareTraffic({
+          apiToken: process.env.CF_API_TOKEN,
+          accountId: process.env.CF_ACCOUNT_ID || '292ea20d8fdb2f7f0949da6780a8df62',
+          siteTag: process.env.CF_SITE_TAG || 'ef10ce4536e24279838c17574b1a906a',
+        })
+      : null;
 
   const lines = [];
   if (evalResult.alerts.length > 0) {
@@ -283,6 +440,8 @@ async function main() {
   } else if (evalResult.opportunities.length > 0) {
     lines.push(`[OPPORTUNITY SIGNAL] ${site.brandName}`);
     for (const o of evalResult.opportunities) lines.push(`- ${o}`);
+  } else if (isDailyTraffic) {
+    lines.push(formatDailyTrafficDigest(site, cfTraffic, catalog));
   } else if (isWeekly) {
     let monetization = null;
     try {
@@ -317,9 +476,16 @@ async function main() {
     } else {
       lines.push(`4. ✅ 硬伤诊断：本周零紧急硬伤，继续全自动静跑，无需人工干预。`);
     }
-    lines.push(
-      `5. 提示：Cloudflare 访客量与 Google 搜索词受登录权限保护，满 30 天或随时想看时在 Antigravity 喊我一键拉取复盘即可。`
-    );
+    if (cfTraffic?.ok) {
+      const sum7V = (cfTraffic.daily || []).slice(0, 7).reduce((a, b) => a + b.visits, 0);
+      const sum7P = (cfTraffic.daily || []).slice(0, 7).reduce((a, b) => a + b.pageViews, 0);
+      const topP = (cfTraffic.topPaths || []).slice(0, 3).map((p) => `${p.path}(${p.visits})`).join(' · ') || '暂无';
+      lines.push(`5. 📈 近 7 天真实流量：${sum7V} Visits / ${sum7P} PV | 热门页：${topP}`);
+    } else {
+      lines.push(
+        `5. 提示：Cloudflare 访客量待配置 CF_API_TOKEN 后自动拉取；Google 搜索词满 30 天喊我一键拉取复盘即可。`
+      );
+    }
     const weeklyDraft = buildWeeklyCommunityDraft(catalog, site);
     if (weeklyDraft) {
       lines.push(

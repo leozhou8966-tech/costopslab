@@ -10,7 +10,11 @@ import {
   calculateVoiceAgentMonthlyCost,
 } from '../lib/pricing.mjs';
 import { evaluateCatalogQuality } from '../scripts/quality-gate.mjs';
-import { buildWeeklyCommunityDraft, evaluateSentinelSignals } from '../scripts/sentinel.mjs';
+import {
+  buildWeeklyCommunityDraft,
+  evaluateSentinelSignals,
+  formatDailyTrafficDigest,
+} from '../scripts/sentinel.mjs';
 import {
   computeHmacSha256Hex,
   extractEmailPreview,
@@ -315,4 +319,27 @@ test('Anomaly Sentinel: silent when healthy, alerts on stale data or revenue dro
   const realCatalog = JSON.parse(await fs.readFile(path.join(ROOT, 'data/catalog.json'), 'utf8'));
   const draft = buildWeeklyCommunityDraft(realCatalog, { domain: 'https://costopslab.com' });
   assert.ok(draft.includes('Title:') && draft.includes('https://costopslab.com/'));
+
+  const digest = formatDailyTrafficDigest(
+    { brandName: 'CostOpsLab' },
+    {
+      ok: true,
+      daily: [
+        { date: '2026-12-23', visits: 10, pageViews: 12 },
+        { date: '2026-12-22', visits: 11, pageViews: 15 },
+        { date: '2026-12-21', visits: 8, pageViews: 14 },
+      ],
+      topPaths: [
+        { path: '/', visits: 20, pageViews: 25 },
+        { path: '/packs/', visits: 3, pageViews: 5 },
+      ],
+      topRefs: [
+        { host: 'www.google.com', visits: 2, pageViews: 3 },
+        { host: 'Direct', visits: 20, pageViews: 25 },
+      ],
+    },
+    realCatalog,
+    new Date('2026-12-23T01:00:00Z').getTime()
+  );
+  assert.ok(digest.includes('11 Visits / 15 PV') && digest.includes('www.google.com (2)') && digest.includes('曝光与优化建议'));
 });
