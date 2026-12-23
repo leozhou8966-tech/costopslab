@@ -29,6 +29,16 @@ if [ ! -s "$OUT_FILE" ]; then
   exit 1
 fi
 
+# Integrity: verify gzip stream and write a sha256 sidecar next to the backup.
+# Verify before restore with:  (cd backups && sha256sum -c n8n-db-<TIMESTAMP>.sql.gz.sha256)
+# (on macOS use: shasum -a 256 -c <file>.sha256)
+gzip -t "$OUT_FILE"
+if command -v sha256sum >/dev/null 2>&1; then
+  (cd "$BACKUP_DIR" && sha256sum "$(basename "$OUT_FILE")" > "$(basename "$OUT_FILE").sha256")
+else
+  (cd "$BACKUP_DIR" && shasum -a 256 "$(basename "$OUT_FILE")" > "$(basename "$OUT_FILE").sha256")
+fi
+
 # Prune backups older than RETENTION_DAYS
-find "$BACKUP_DIR" -type f -name "n8n-db-*.sql.gz" -mtime +"$RETENTION_DAYS" -delete
+find "$BACKUP_DIR" -type f \( -name "n8n-db-*.sql.gz" -o -name "n8n-db-*.sql.gz.sha256" \) -mtime +"$RETENTION_DAYS" -delete
 echo "[backup] Completed successfully. Size: $(du -h "$OUT_FILE" | cut -f1)"

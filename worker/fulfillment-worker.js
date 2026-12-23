@@ -175,13 +175,29 @@ export const ALLOWED_FUNNEL_EVENTS = new Set([
   'affiliate_clicked',
 ]);
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': 'https://costopslab.com',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
+// Only the production site may post funnel events. localhost, preview hosts,
+// missing Origin, and third-party origins are ignored (never counted).
+export const ALLOWED_EVENT_ORIGINS = new Set([
+  'https://costopslab.com',
+  'https://www.costopslab.com',
+]);
+
+function corsHeaders(request) {
+  const origin = String(request?.headers?.get('origin') || '');
+  return {
+    // Reflect an allowlisted origin (apex or www); otherwise apex, so a
+    // non-allowlisted browser origin cannot read the response cross-origin.
+    'Access-Control-Allow-Origin': ALLOWED_EVENT_ORIGINS.has(origin)
+      ? origin
+      : 'https://costopslab.com',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+}
 
 export async function handleFunnelEvent(request, env) {
+  const CORS_HEADERS = corsHeaders(request);
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -216,10 +232,28 @@ export async function handleFunnelEvent(request, env) {
     if (!ALLOWED_FUNNEL_EVENTS.has(evt)) {
       return Response.json({ ok: false, error: 'unsupported_event' }, { status: 400, headers: CORS_HEADERS });
     }
-    // Ignore localhost / preview / automated test noise
-    const origin = String(request.headers.get('origin') || request.headers.get('referer') || '');
-    if (/localhost|127\.0\.0\.1|\?test=1/i.test(origin) || body?.isTest) {
+    // Ignore localhost / preview / automated test noise and anything that is
+    // not the production site. Referer is not trusted as a fallback: a missing
+    // or non-allowlisted Origin is not counted. (Origin can still be spoofed by
+    // a non-browser client; this stops accidental/test traffic, not abuse.)
+    const origin = String(request.headers.get('origin') || '');
+    if (!ALLOWED_EVENT_ORIGINS.has(origin) || body?.isTest) {
       return Response.json({ ok: true, ignored: 'test_traffic' }, { headers: CORS_HEADERS });
+    }
+
+    // Idempotency: a replayed/retried beacon with the same eventId counts once.
+    // Clients without an eventId (older cached pages) are still accepted, but
+    // cannot be deduplicated server-side.
+    const eventId = String(body?.eventId || '').trim();
+    const dedupeKey =
+      /^[A-Za-z0-9-]{16,64}$/.test(eventId) && env?.ORDERS_KV
+        ? `event-id:${eventId}`
+        : null;
+    if (dedupeKey && (await env.ORDERS_KV.get(dedupeKey))) {
+      return Response.json(
+        { ok: true, ignored: 'duplicate_event', event: evt },
+        { headers: CORS_HEADERS }
+      );
     }
 
     const dateStr = new Date().toISOString().slice(0, 10);
@@ -233,6 +267,9 @@ export async function handleFunnelEvent(request, env) {
       }
       counts[evt] = Number(counts[evt] || 0) + 1;
       await env.ORDERS_KV.put(kvKey, JSON.stringify(counts), { expirationTtl: 90 * 86400 });
+      if (dedupeKey) {
+        await env.ORDERS_KV.put(dedupeKey, evt, { expirationTtl: 2 * 86400 });
+      }
     }
     return Response.json({ ok: true, date: dateStr, event: evt, count: counts[evt] || 1 }, { headers: CORS_HEADERS });
   }

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {
   calculateLlmMonthlyCost,
   calculatePlatformTierCost,
+  calculateSelfHostingTco,
   calculateVoiceAgentMonthlyCost,
   formatUsd,
   roundMoney,
@@ -105,6 +106,15 @@ function generateComparisonPairs(flagshipModels, maxPairs = 66) {
   return pairs.slice(0, maxPairs);
 }
 
+// Strikethrough reference price is rendered only when present, numeric, and above the
+// current price — never an empty, $0, or "undefined" placeholder.
+function renderCompareAtPrice(product) {
+  const price = Number(product.priceUsd);
+  const compareAt = Number(product.compareAtUsd);
+  if (!Number.isFinite(compareAt) || compareAt <= 0 || compareAt <= price) return '';
+  return ` <span class="muted" style="text-decoration:line-through;font-size:0.84rem;">$${compareAt}</span>`;
+}
+
 function getProductActionHref(site, product) {
   const url = String(product.checkoutUrl || '').trim();
   if (url && !url.includes('YOUR_') && /^https?:\/\//i.test(url)) {
@@ -131,8 +141,8 @@ function renderProductCardsHtml(site, monetization, compact = false) {
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           <div class="flex-row" style="justify-content:space-between;">
-            <span class="pill pill-green">${escapeHtml(p.badge)}</span>
-            <span class="mono"><strong>$${p.priceUsd}</strong> <span class="muted" style="text-decoration:line-through;font-size:0.84rem;">$${p.compareAtUsd}</span></span>
+            ${p.badge ? `<span class="pill pill-green">${escapeHtml(p.badge)}</span>` : '<span></span>'}
+            <span class="mono"><strong>$${p.priceUsd}</strong>${renderCompareAtPrice(p)}</span>
           </div>
           <h3 class="mt-1">${escapeHtml(p.name)}</h3>
           <p class="muted" style="font-size:0.9rem;">${escapeHtml(p.summary)}</p>
@@ -218,7 +228,7 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         </label>
         <label class="field">
           <span class="field-title"><span>Prompt Cache Hit Rate</span><span id="cacheLabel" class="mono">25%</span></span>
-          <input id="cacheRate" type="range" min="0" max="90" step="5" value="25" />
+          <input id="cacheRate" type="range" min="0" max="100" step="5" value="25" />
         </label>
       </div>
 
@@ -286,9 +296,9 @@ monthlyUsd  = inputUsd + outputUsd</div>
         <p class="muted" style="font-size:0.88rem;">Model monthly client retainer margins across live LLM token pricing, multi-call workflows, retry overhead, 2×–5× usage surges, and VPS/support costs.</p>
       </div>
       <div class="card">
-        <span class="pill pill-green">Most Popular</span>
+        <span class="pill pill-green">Automation TCO</span>
         <h3 class="mt-1"><a href="/calculators/automation-cost/">Zapier vs Make vs n8n TCO Calculator</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Model how multi-step workflows scale across Zapier tasks, Make credits, n8n Cloud executions, and a flat $6/mo self-hosted VPS.</p>
+        <p class="muted" style="font-size:0.88rem;">Model how multi-step workflows scale across Zapier tasks, Make credits, n8n Cloud executions, and an estimated $6/mo self-hosted VPS.</p>
       </div>
       <div class="card">
         <span class="pill">Voice AI</span>
@@ -302,7 +312,7 @@ monthlyUsd  = inputUsd + outputUsd</div>
       </div>
     </div>
 
-    <h2>Popular Cross-Provider Model Comparisons</h2>
+    <h2>Cross-Provider Model Comparisons</h2>
     <div class="link-list">
       ${pairs
         .slice(0, 24)
@@ -345,7 +355,7 @@ monthlyUsd  = inputUsd + outputUsd</div>
     <div class="cta-banner">
       <div>
         <h3 style="margin:0;color:#fff;font-size:1.14rem;">Paying $100+/mo on Zapier or Make?</h3>
-        <p>Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT Docker + Caddy repo</a>, or grab the complete $29 pack if you want encrypted daily backups and 3 pre-built n8n workflows ready to import.</p>
+        <p>Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT Docker + Caddy repo</a>, or grab the complete $29 pack if you want the daily gzip-compressed PostgreSQL backup script (14-day retention, once you schedule the cron job) and 3 pre-built n8n workflows ready to import.</p>
       </div>
       <div class="flex-row">
         <a class="btn btn-emerald" href="/calculators/automation-cost/">Check Break-Even Math →</a>
@@ -525,6 +535,35 @@ monthlyUsd  = inputUsd + outputUsd</div>
   });
 }
 
+// Stat-box sub line for the automation TCO cards. Mirrors the browser-side subLine()
+// in buildAutomationCostPage so generated values and interactive values stay identical.
+function renderAutomationSub(row) {
+  const base = `${row.billableUnits.toLocaleString('en-US')} ${escapeHtml(row.billingUnit)} • ${formatUsd(row.annualUsd)}/yr`;
+  if (row.freePlan && row.paidAlternativeMonthlyUsd !== null) {
+    return `${base} on Free plan* — else ${formatUsd(row.paidAlternativeMonthlyUsd)}/mo Core`;
+  }
+  return base;
+}
+
+// Savings headline that reports negative differences honestly instead of clamping to
+// $0: when self-hosting costs MORE than a managed platform (e.g. vs Make's free tier),
+// it says so instead of implying savings.
+function renderSavingsHeadline(zapierRow, makeRow, selfRow) {
+  const vsZap = zapierRow.annualUsd - selfRow.annualUsd;
+  const vsMake = makeRow.annualUsd - selfRow.annualUsd;
+  const zapPart =
+    vsZap > 0
+      ? `Save ${formatUsd(vsZap)}/year vs Zapier`
+      : `Zapier costs ${formatUsd(-vsZap)}/year less than self-hosting`;
+  const makePart =
+    vsMake > 0
+      ? `${formatUsd(vsMake)}/yr vs Make`
+      : vsMake < 0
+        ? `self-hosting costs ${formatUsd(-vsMake)}/yr more than Make${makeRow.freePlan ? " (free tier)" : ''}`
+        : 'equal to Make';
+  return `${zapPart} (${makePart})`;
+}
+
 function buildAutomationCostPage(site, monetization, catalog, platformsData) {
   const defaultRuns = 15000;
   const defaultSteps = 6;
@@ -534,19 +573,30 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
   const zapierRow = rows.find((r) => r.id === 'zapier');
   const makeRow = rows.find((r) => r.id === 'make');
   const selfRow = rows.find((r) => r.id === 'n8n-self-hosted');
+  // Initial estimated-TCO values match the browser defaults below (Make baseline,
+  // 2 h/mo x $25/h maintenance, $0 backup/extras, $0 migration, $29 toolkit).
+  const defaultTco = calculateSelfHostingTco({
+    platformMonthlyFeeUsd: makeRow.monthlyUsd,
+    vpsMonthlyUsd: selfRow.monthlyUsd,
+    backupAndExtraServicesMonthlyUsd: 0,
+    maintenanceHoursPerMonth: 2,
+    hourlyRateUsd: 25,
+    oneTimeMigrationFeeUsd: 0,
+    optionalToolkitFeeUsd: 29,
+  });
 
   const bodyHtml = `
     <section class="hero">
-      <div class="hero-badge">Workflow TCO Benchmark • Updated ${escapeHtml(platformsData.updatedAt)}</div>
+      <div class="hero-badge">Estimated Workflow TCO Benchmark • Updated ${escapeHtml(platformsData.updatedAt)}</div>
       <h1>Zapier vs Make.com vs n8n Cost Calculator</h1>
-      <p class="lead">Multi-step automations multiply your monthly bill on per-task platforms. Adjust your workflow volume and step count to see exact monthly &amp; annual TCO across Zapier, Make, n8n Cloud, and Self-Hosted n8n.</p>
+      <p class="lead">Multi-step automations multiply your monthly bill on per-task platforms. Adjust your workflow volume and step count to see estimated monthly &amp; annual TCO across Zapier, Make, n8n Cloud, and Self-Hosted n8n.</p>
     </section>
 
     <section class="card">
       <div class="controls-grid">
         <label class="field">
           <span class="field-title"><span>Monthly Workflow Runs</span><span id="runsLabel" class="mono">${defaultRuns.toLocaleString('en-US')}</span></span>
-          <input id="runsInput" type="range" min="1000" max="200000" step="1000" value="${defaultRuns}" />
+          <input id="runsInput" type="range" min="100" max="200000" step="1" value="${defaultRuns}" />
         </label>
         <label class="field">
           Exact Runs / Month
@@ -558,6 +608,20 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
         </label>
       </div>
 
+      <div class="controls-grid">
+        <label class="field">Make credits per run (optional)
+          <input id="makeCredits" type="number" min="0" step="any" placeholder="Default: one per step" />
+          <small>Use average billed credits. Exclude routers and filters.</small>
+        </label>
+        <label class="field">Make Free eligibility
+          <select id="makeMode">
+            <option value="unknown">Unsure — show conditional prices</option>
+            <option value="eligible">Free features and schedule work for me</option>
+            <option value="paid">I need paid features or faster scheduling</option>
+          </select>
+          <small>Free includes 1,000 credits/month and schedules every 15 minutes or longer.</small>
+        </label>
+      </div>
       <div class="grid-4" id="platformCards">
         ${rows
           .map(
@@ -565,7 +629,7 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
           <div class="stat-box ${r.id === 'n8n-self-hosted' ? 'highlight-winner' : ''}" data-pid="${escapeHtml(r.id)}">
             <div class="stat-label">${escapeHtml(r.name)}</div>
             <div class="stat-value" id="cost-${escapeHtml(r.id)}">${formatUsd(r.monthlyUsd)}/mo</div>
-            <div class="stat-sub" id="sub-${escapeHtml(r.id)}">${r.billableUnits.toLocaleString('en-US')} ${escapeHtml(r.billingUnit)} • ${formatUsd(r.annualUsd)}/yr</div>
+            <div class="stat-sub" id="sub-${escapeHtml(r.id)}">${renderAutomationSub(r)}</div>
           </div>`
           )
           .join('')}
@@ -579,7 +643,7 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
         ${rows
           .map((r) => {
             const maxMo = Math.max(...rows.map((x) => x.monthlyUsd), 1);
-            const pct = Math.max(2, Math.round((r.monthlyUsd / maxMo) * 100));
+            const pct = r.mo === 0 ? 0 : Math.max(2, Math.round((r.monthlyUsd / maxMo) * 100));
             const cls =
               r.id === 'n8n-self-hosted' ? 'winner' : r.id === 'zapier' ? 'expensive' : 'mid';
             return `<div class="bar-row">
@@ -597,25 +661,92 @@ function buildAutomationCostPage(site, monetization, catalog, platformsData) {
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvAuto">Export CSV</button>
           <a class="btn btn-outline btn-sm" href="/templates/multi-provider-ai-cost-guard/">Free n8n Spend Guard JSON →</a>
         </div>
-        <div class="calc-note" id="autoHonestNote">Under ~2,500 runs/mo? Make's $10/mo plan or n8n Cloud Starter ($24/mo, zero server maintenance) is often simpler than managing a VPS.</div>
+        <div class="calc-note" id="autoHonestNote">Under ~1,000 billable credits/mo (e.g. 100 runs × 6 steps), Make's Free plan may cover you entirely (1,000 credits/mo, ≥15-min schedule intervals, no premium-only modules) — managing a VPS is not worth it yet. Above that, Make Core ($10.59/mo) or n8n Cloud Starter ($24/mo, zero server maintenance) is often simpler than a VPS.</div>
       </div>
 
       <details class="formula-box">
         <summary>Billing formulas &amp; assumptions (Zapier vs Make vs n8n)</summary>
         <div class="formula-code">Zapier tasks   = monthlyRuns × max(1, steps - 1)   // trigger step is free
-Make credits   = monthlyRuns × steps               // each executed module consumes 1 credit
+Make credits   = monthlyRuns × steps               // 1 credit per executed module; Router &amp; Filter are free
+Make free tier = first 1,000 credits/mo ($0)       // requires ≥15-min schedules &amp; no premium-only modules
 n8n Cloud      = monthlyRuns                       // billed per workflow execution regardless of steps
-Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp; steps (excludes setup time)</div>
-        <p style="margin:6px 0 0;">Tier tables updated ${escapeHtml(platformsData.updatedAt)}. Public published pricing only; enterprise SLAs and DevOps setup hours are not modeled. Calculator math is 100% independent of affiliate partnerships.</p>
+Self-Hosted    = estimated hosting tier by workload // actual capacity depends on your workflow; excludes setup time</div>
+        <p style="margin:6px 0 0;">Tier tables updated ${escapeHtml(platformsData.updatedAt)}. Public published pricing only; enterprise SLAs, premium-module multipliers, and DevOps setup hours are not modeled. All figures are estimates, not quotes. Calculator math is 100% independent of affiliate partnerships.</p>
+        <p style="margin:6px 0 0;"><strong>*Make Free-plan conditions:</strong> the $0 result assumes 1 credit per module (AI or premium connectors can bill more), scheduled scenarios no tighter than 15 minutes, and no premium-only apps. If any condition fails, the smallest paid plan (Core) applies.</p>
+      </details>
+
+      <details class="formula-box" id="tcoDetails">
+        <summary>Estimated self-hosting TCO — expand to add maintenance, migration &amp; toolkit costs</summary>
+        <p style="margin:6px 0;">Estimated TCO only — platform fees, VPS pricing, and your maintenance time vary, so treat every figure here as an estimate, not an exact total. The hosted fee and VPS fee follow the calculator above; adjust the expandable inputs to model your own costs.</p>
+        <div class="controls-grid">
+          <label class="field">Hosted platform baseline
+            <select id="tcoBaseline">
+              <option value="make" selected>Make.com (current estimate above)</option>
+              <option value="zapier">Zapier (current estimate above)</option>
+              <option value="n8n-cloud">n8n Cloud (current estimate above)</option>
+            </select>
+            <small>Compared against the Self-Hosted n8n VPS estimate above.</small>
+          </label>
+          <label class="field">Maintenance hours / month
+            <input id="tcoMaintenanceHours" type="number" min="0" step="any" value="2" />
+            <small>Incremental time to patch, monitor, and fix the VPS.</small>
+          </label>
+          <label class="field">Hourly rate (USD/h)
+            <input id="tcoHourlyRate" type="number" min="0" step="any" value="25" />
+          </label>
+          <label class="field">Backup &amp; extra services (USD/mo)
+            <input id="tcoBackupExtra" type="number" min="0" step="any" value="0" />
+            <small>Off-site backups, monitoring, extra storage, etc.</small>
+          </label>
+          <label class="field">One-time migration fee (USD)
+            <input id="tcoMigrationFee" type="number" min="0" step="any" value="0" />
+            <small>One-off cost to rebuild / move workflows.</small>
+          </label>
+          <label class="field">Optional toolkit fee (USD)
+            <input id="tcoToolkitFee" type="number" min="0" step="any" value="29" />
+            <small>Optional starter toolkit. Set to 0 to exclude it.</small>
+          </label>
+        </div>
+        <div class="grid-4">
+          <div class="stat-box">
+            <div class="stat-label">Estimated monthly net savings</div>
+            <div class="stat-value" id="tcoMonthlyNet">${formatUsd(defaultTco.monthlyNetSavingsUsd)}/mo</div>
+            <div class="stat-sub" id="tcoMonthlySub">Make.com ${formatUsd(makeRow.monthlyUsd)}/mo − VPS ${formatUsd(selfRow.monthlyUsd)}/mo − backup/extras − maintenance</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Estimated first-year net savings</div>
+            <div class="stat-value" id="tcoFirstYearNet">${formatUsd(defaultTco.firstYearNetSavingsUsd)}</div>
+            <div class="stat-sub">12 × monthly net − migration fee − optional toolkit</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Estimated payback</div>
+            <div class="stat-value" id="tcoPayback">${defaultTco.paybackMonths === null ? 'Cannot pay back' : `${defaultTco.paybackMonths.toFixed(2)} months`}</div>
+            <div class="stat-sub" id="tcoPaybackSub">(migration fee + optional toolkit) ÷ monthly net savings</div>
+          </div>
+        </div>
+        <div class="formula-code">monthlyNetSavings    = platformMonthlyFee − vpsMonthly − backupAndExtraServices − maintenanceHours × hourlyRate
+firstYearNetSavings = 12 × monthlyNetSavings − oneTimeMigrationFee − optionalToolkit
+paybackMonths        = (oneTimeMigrationFee + optionalToolkit) ÷ monthlyNetSavings
+
+Worked example (estimates only, default inputs at 15,000 runs × 6 steps):
+  Make Core 150k-credit plan      $116.47/mo
+  VPS (2 vCPU)                    $6.00/mo
+  Backup &amp; extra services         $0.00/mo
+  Incremental maintenance         2 h × $25/h = $50.00/mo
+  monthly net savings             = 116.47 − 6 − 0 − 50           = $60.47
+  One-time migration fee          $0
+  Optional starter toolkit        $29
+  first-year net savings          = 12 × 60.47 − 0 − 29           = $696.64</div>
+        <p style="margin:6px 0 0;">When monthly net savings is zero or negative (e.g. Make's free tier vs a $6/mo VPS plus maintenance), self-hosting cannot pay back — it has no positive payback period — and this calculator reports the extra cost instead of implying savings.</p>
       </details>
 
       <div class="cta-banner mt-3">
         <div>
-          <h3 style="margin:0;color:#fff;" id="savingsHeadline">Save ${formatUsd(zapierRow.annualUsd - selfRow.annualUsd)}/year vs Zapier (${formatUsd(Math.max(0, makeRow.annualUsd - selfRow.annualUsd))}/yr vs Make)</h3>
-          <p>Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below.</p>
+          <h3 style="margin:0;color:#fff;" id="savingsHeadline">${renderSavingsHeadline(zapierRow, makeRow, selfRow)}</h3>
+          <p id="selfOffer">Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below.</p>
         </div>
         <div class="flex-row">
-          <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Inspect $29 Starter Pack</a>
+          <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack" id="selfPack">Inspect $29 Starter Pack</a>
           ${monetization.affiliates.n8n_cloud ? `<a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.n8n_cloud.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.n8n_cloud.cta)}</a>` : ''}
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.make.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.make.cta)}</a>
           <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
@@ -638,6 +769,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
         </thead>
         <tbody>
           ${[
+            { label: 'Micro Automator (100 runs × 6 steps)', runs: 100, steps: 6 },
             { label: 'Solo Creator (2,500 runs × 5 steps)', runs: 2500, steps: 5 },
             { label: 'Small Agency (15,000 runs × 6 steps)', runs: 15000, steps: 6 },
             { label: 'Growing SaaS (50,000 runs × 8 steps)', runs: 50000, steps: 8 },
@@ -654,7 +786,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
               return `<tr>
                 <td><strong>${escapeHtml(sc.label)}</strong></td>
                 <td class="mono">${formatUsd(z.monthlyUsd)}</td>
-                <td class="mono">${formatUsd(m.monthlyUsd)}</td>
+                <td class="mono">${formatUsd(m.monthlyUsd)}${m.freePlan ? '*' : ''}</td>
                 <td class="mono">${formatUsd(nc.monthlyUsd)}</td>
                 <td class="mono highlight-winner"><strong>${formatUsd(ns.monthlyUsd)}</strong></td>
                 <td class="mono" style="color:var(--emerald);font-weight:700;">${formatUsd((z.monthlyUsd - ns.monthlyUsd) * 12)}/yr</td>
@@ -664,6 +796,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
         </tbody>
       </table>
     </div>
+    <p class="muted" style="font-size:0.84rem;margin-top:-8px;">*Make Free plan (1,000 credits/mo): $0 only if eligibility holds — schedules no tighter than 15 minutes and no premium-only modules; otherwise the smallest paid plan (Core) applies. At exactly 1,000 credits (200 runs × 5 steps) you are on the boundary; 1,001 credits (143 runs × 7 steps) already requires a paid plan. Platform fees and VPS pricing are estimates; DevOps setup time is not modeled.</p>
 
     <h2>Billing Mechanics Compared</h2>
     <div class="grid-2">
@@ -681,10 +814,16 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
   const extraScript = `
     (function(){
       const platforms = ${JSON.stringify(platformsData.platforms)};
-      function calcTier(p, execs, steps){
+      function calcTier(p, execs, steps, credits, mode){
         let units = execs;
         if (p.id === 'zapier') units = execs * Math.max(1, steps - 1);
-        else if (p.id === 'make') units = execs * steps;
+        else if (p.id === 'make') units = Math.ceil(execs * credits);
+        const ft = p.freeTier || null;
+        const freeFits = ft !== null && mode !== 'paid' && units <= ft.monthlyCredits;
+        if (freeFits) {
+          // Make Free plan (1,000 credits/mo): $0 only if eligible (>=15-min schedules, no premium-only modules)
+          return { units: Math.round(units), mo: 0, yr: 0, free: true, paidMo: p.tiers.length ? p.tiers[0].monthlyUsd : null };
+        }
         const matched = p.tiers.find(t => units <= t.limit);
         let mo = 0;
         if (matched) mo = matched.monthlyUsd;
@@ -692,13 +831,56 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
           const hi = p.tiers[p.tiers.length - 1];
           mo = hi.monthlyUsd + (Math.max(0, units - hi.limit) / 10000) * (p.overagePer10kUsd || 0);
         }
-        return { units: Math.round(units), mo, yr: mo * 12 };
+        return { units: Math.round(units), mo, yr: mo * 12, free: false, paidMo: null };
+      }
+      function subLine(p, r){
+        const base = r.units.toLocaleString('en-US') + ' ' + p.billingUnit + ' • ' + fmt(r.yr) + '/yr';
+        if (r.free && r.paidMo !== null) return base + ' on Free plan* — else ' + fmt(r.paidMo) + '/mo Core';
+        return base;
       }
       function fmt(n){ return '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+      function fmtSigned(n){ return (n < 0 ? '-' : '') + fmt(Math.abs(n)); }
+      // Estimated self-hosting TCO. Mirrors calculateSelfHostingTco() in lib/pricing.mjs.
+      // monthlyNetSavings = platformMonthlyFee - vpsMonthly - backupAndExtraServices - maintenanceHours * hourlyRate
+      // firstYearNetSavings = 12 * monthlyNetSavings - oneTimeMigrationFee - optionalToolkit
+      // paybackMonths = (oneTimeMigrationFee + optionalToolkit) / monthlyNetSavings; null when monthlyNetSavings <= 0.
+      function calcEstimatedTco(platformMonthlyFee, vpsMonthly, backupAndExtraServices, maintenanceHours, hourlyRate, oneTimeMigrationFee, optionalToolkit){
+        const nonNeg = function(v){ const n = Number(v); return Number.isFinite(n) ? Math.max(0, n) : 0; };
+        const backup = nonNeg(backupAndExtraServices);
+        const hours = nonNeg(maintenanceHours);
+        const rate = nonNeg(hourlyRate);
+        const migration = nonNeg(oneTimeMigrationFee);
+        const toolkit = nonNeg(optionalToolkit);
+        const monthlyNetSavings = nonNeg(platformMonthlyFee) - nonNeg(vpsMonthly) - backup - hours * rate;
+        const oneTimeCosts = migration + toolkit;
+        const firstYearNetSavings = 12 * monthlyNetSavings - oneTimeCosts;
+        const canPayBack = monthlyNetSavings > 0;
+        return {
+          backupAndExtraServices: backup, maintenanceHours: hours, hourlyRate: rate,
+          oneTimeMigrationFee: migration, optionalToolkit: toolkit, oneTimeCosts: oneTimeCosts,
+          monthlyNetSavings: monthlyNetSavings, firstYearNetSavings: firstYearNetSavings,
+          canPayBack: canPayBack,
+          paybackMonths: canPayBack ? oneTimeCosts / monthlyNetSavings : null
+        };
+      }
       const runsRange = document.getElementById('runsInput');
       const runsExact = document.getElementById('runsExact');
       const stepsRange = document.getElementById('stepsInput');
       const qp = new URLSearchParams(location.search);
+      const creditsInput = document.getElementById('makeCredits');
+      const modeInput = document.getElementById('makeMode');
+      const tcoBaselineInput = document.getElementById('tcoBaseline');
+      const tcoInputs = {
+        maintenanceHours: document.getElementById('tcoMaintenanceHours'),
+        hourlyRate: document.getElementById('tcoHourlyRate'),
+        backupExtra: document.getElementById('tcoBackupExtra'),
+        migrationFee: document.getElementById('tcoMigrationFee'),
+        toolkitFee: document.getElementById('tcoToolkitFee')
+      };
+      const tcoDefaults = { maintenanceHours: '2', hourlyRate: '25', backupExtra: '0', migrationFee: '0', toolkitFee: '29' };
+      const tcoParams = { maintenanceHours: 'maintH', hourlyRate: 'maintRate', backupExtra: 'backupExtra', migrationFee: 'migration', toolkitFee: 'toolkit' };
+      creditsInput.value = qp.get('credits') || '';
+      if (['eligible','paid'].includes(qp.get('mode'))) modeInput.value = qp.get('mode');
       if (qp.get('runs')) {
         const rv = Math.max(100, Number(qp.get('runs')) || 15000);
         runsExact.value = rv;
@@ -706,6 +888,13 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
       }
       if (qp.get('steps')) {
         stepsRange.value = Math.min(25, Math.max(2, Number(qp.get('steps')) || 6));
+      }
+      if (['make','zapier','n8n-cloud'].includes(qp.get('tcoBase'))) tcoBaselineInput.value = qp.get('tcoBase');
+      else if (!['make','zapier','n8n-cloud'].includes(tcoBaselineInput.value)) tcoBaselineInput.value = 'make';
+      for (const key of Object.keys(tcoInputs)) {
+        const fromQuery = qp.get(tcoParams[key]);
+        if (fromQuery !== null && fromQuery !== '' && Number.isFinite(Number(fromQuery))) tcoInputs[key].value = String(Math.max(0, Number(fromQuery)));
+        else if (tcoInputs[key].value === '' || tcoInputs[key].value === undefined) tcoInputs[key].value = tcoDefaults[key];
       }
 
       let lastAuto = { runs: 15000, steps: 6, map: {} };
@@ -719,32 +908,84 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
         const map = {};
         let maxMo = 1;
         for (const p of platforms) {
-          const r = calcTier(p, runs, steps);
+          const credits = creditsInput.value === '' ? steps : Math.max(0, Number(creditsInput.value));
+          const r = calcTier(p, runs, steps, credits, modeInput.value);
           map[p.id] = r;
           if (r.mo > maxMo) maxMo = r.mo;
-          document.getElementById('cost-' + p.id).textContent = fmt(r.mo) + '/mo';
-          document.getElementById('sub-' + p.id).textContent = r.units.toLocaleString('en-US') + ' ' + p.billingUnit + ' • ' + fmt(r.yr) + '/yr';
+          document.getElementById('cost-' + p.id).textContent = fmt(r.mo) + '/mo' + (r.free && modeInput.value === 'unknown' ? ' if eligible' : '');
+          document.getElementById('sub-' + p.id).textContent = subLine(p, r);
         }
         for (const p of platforms) {
           const r = map[p.id];
-          const pct = Math.max(2, Math.round((r.mo / maxMo) * 100));
+          const pct = r.mo === 0 ? 0 : Math.max(2, Math.round((r.mo / maxMo) * 100));
           const b = document.getElementById('bar-' + p.id);
           const bv = document.getElementById('barval-' + p.id);
           if (b) b.style.width = pct + '%';
           if (bv) bv.textContent = fmt(r.mo);
         }
-        const vsZap = Math.max(0, map['zapier'].yr - map['n8n-self-hosted'].yr);
-        const vsMake = Math.max(0, map['make'].yr - map['n8n-self-hosted'].yr);
+        const vsZap = map['zapier'].yr - map['n8n-self-hosted'].yr;
+        const vsMake = map['make'].yr - map['n8n-self-hosted'].yr;
         const savePct = map['zapier'].mo > 0 ? ((1 - map['n8n-self-hosted'].mo / map['zapier'].mo) * 100).toFixed(1) : '0.0';
         document.getElementById('autoSavingsPct').textContent = 'Self-hosted saves ' + savePct + '% vs Zapier';
-        document.getElementById('savingsHeadline').textContent = 'Save ' + fmt(vsZap) + '/year vs Zapier (' + fmt(vsMake) + '/yr vs Make)';
-        lastAuto = { runs, steps, map };
+        // Report negative differences honestly: no Math.max(0, ...) clamping. If self-hosting
+        // costs MORE than Make (e.g. Make's free tier at $0), say so instead of implying savings.
+        const zapPart = vsZap > 0
+          ? 'Save ' + fmt(vsZap) + '/year vs Zapier'
+          : 'Zapier costs ' + fmt(-vsZap) + '/year less than self-hosting';
+        const makePart = vsMake > 0
+          ? fmt(vsMake) + '/yr vs Make'
+          : (vsMake < 0
+              ? 'self-hosting costs ' + fmt(-vsMake) + '/yr more than Make' + (map['make'].free ? ' (free tier)' : '')
+              : 'equal to Make');
+        document.getElementById('savingsHeadline').textContent = zapPart + ' (' + makePart + ')';
+        const free = map.make.free;
+        document.getElementById('selfOffer').hidden = free;
+        document.getElementById('selfPack').style.display = free ? 'none' : '';
+        if (free) document.getElementById('savingsHeadline').textContent =
+          'Make Free costs ' + fmt(-vsMake) + '/yr less than self-hosting if eligible. Check scheduling and feature limits first.';
+        const tcoBaselineId = ['make','zapier','n8n-cloud'].includes(tcoBaselineInput.value) ? tcoBaselineInput.value : 'make';
+        const tcoBaselineName = (platforms.find(function(p){ return p.id === tcoBaselineId; }) || {}).name || tcoBaselineId;
+        const tco = calcEstimatedTco(
+          map[tcoBaselineId].mo, map['n8n-self-hosted'].mo,
+          tcoInputs.backupExtra.value === '' ? 0 : tcoInputs.backupExtra.value,
+          tcoInputs.maintenanceHours.value === '' ? 0 : tcoInputs.maintenanceHours.value,
+          tcoInputs.hourlyRate.value === '' ? 0 : tcoInputs.hourlyRate.value,
+          tcoInputs.migrationFee.value === '' ? 0 : tcoInputs.migrationFee.value,
+          tcoInputs.toolkitFee.value === '' ? 0 : tcoInputs.toolkitFee.value
+        );
+        document.getElementById('tcoMonthlyNet').textContent = fmtSigned(tco.monthlyNetSavings) + '/mo';
+        document.getElementById('tcoMonthlySub').textContent =
+          tcoBaselineName + ' ' + fmt(map[tcoBaselineId].mo) + '/mo \u2212 VPS ' + fmt(map['n8n-self-hosted'].mo) +
+          '/mo \u2212 backup/extras ' + fmt(tco.backupAndExtraServices) + '/mo \u2212 maintenance ' +
+          tco.maintenanceHours + ' h \u00d7 ' + fmt(tco.hourlyRate) + '/h';
+        document.getElementById('tcoFirstYearNet').textContent = fmtSigned(tco.firstYearNetSavings);
+        if (tco.canPayBack) {
+          document.getElementById('tcoPayback').textContent =
+            tco.oneTimeCosts === 0 ? '0 months' : tco.paybackMonths.toFixed(2) + ' months';
+          document.getElementById('tcoPaybackSub').textContent =
+            tco.oneTimeCosts === 0
+              ? 'No one-time migration/toolkit cost to recover'
+              : '(' + fmt(tco.oneTimeMigrationFee) + ' migration + ' + fmt(tco.optionalToolkit) + ' toolkit) \u00f7 ' + fmt(tco.monthlyNetSavings) + '/mo';
+        } else {
+          // Monthly net <= 0: never show a positive payback period.
+          document.getElementById('tcoPayback').textContent = 'Cannot pay back';
+          document.getElementById('tcoPaybackSub').textContent =
+            'Monthly net savings is ' + fmtSigned(tco.monthlyNetSavings) + '/mo (zero or negative), so there is no positive payback period';
+        }
+        lastAuto = { runs, steps, map, tcoBaselineId, tco };
       }
 
       document.getElementById('copyShareAuto').addEventListener('click', async function(){
         const u = new URL(location.href);
         u.searchParams.set('runs', String(lastAuto.runs));
         u.searchParams.set('steps', String(lastAuto.steps));
+        u.searchParams.set('mode', modeInput.value);
+        if (creditsInput.value === '') u.searchParams.delete('credits');
+        else u.searchParams.set('credits', creditsInput.value);
+        u.searchParams.set('tcoBase', lastAuto.tcoBaselineId || 'make');
+        for (const key of Object.keys(tcoInputs)) {
+          u.searchParams.set(tcoParams[key], tcoInputs[key].value === '' ? '0' : String(Math.max(0, Number(tcoInputs[key].value) || 0)));
+        }
         history.replaceState(null, '', u.toString());
         try { await navigator.clipboard.writeText(u.toString()); } catch {}
         this.textContent = 'Link Copied ✓';
@@ -752,10 +993,16 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
       });
 
       document.getElementById('exportCsvAuto').addEventListener('click', () => {
-        const rows = [['Platform', 'Monthly Runs', 'Steps/Workflow', 'Billable Units', 'Unit Type', 'Monthly USD', 'Annual USD']];
+        const rows = [['Platform', 'Monthly Runs', 'Steps/Workflow', 'Billable Units', 'Unit Type', 'Monthly USD', 'Annual USD', 'Plan assumption']];
         for (const p of platforms) {
           const r = lastAuto.map[p.id];
-          rows.push([p.name, lastAuto.runs, lastAuto.steps, r.units, p.billingUnit, r.mo.toFixed(2), r.yr.toFixed(2)]);
+          rows.push([p.name, lastAuto.runs, lastAuto.steps, r.units, p.billingUnit, r.mo.toFixed(2), r.yr.toFixed(2), r.free ? 'Free if eligible; paid alternative USD ' + r.paidMo : 'Paid estimate']);
+        }
+        if (lastAuto.tco) {
+          const t = lastAuto.tco;
+          rows.push(['Estimated TCO baseline', lastAuto.tcoBaselineId, '', '', '', '', '', 'Estimated, not exact']);
+          rows.push(['Estimated monthly net savings (USD)', t.monthlyNetSavings.toFixed(2), 'Maintenance hours/mo', t.maintenanceHours, 'Hourly rate USD', t.hourlyRate.toFixed(2), 'Backup/extras USD/mo', t.backupAndExtraServices.toFixed(2)]);
+          rows.push(['Estimated first-year net savings (USD)', t.firstYearNetSavings.toFixed(2), 'Migration fee USD', t.oneTimeMigrationFee.toFixed(2), 'Optional toolkit USD', t.optionalToolkit.toFixed(2), 'Payback months', t.canPayBack ? t.paybackMonths.toFixed(2) : 'Cannot pay back']);
         }
         const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -767,7 +1014,8 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
 
       runsRange.addEventListener('input', () => update(false));
       runsExact.addEventListener('input', () => update(true));
-      stepsRange.addEventListener('input', () => update(false));
+      [stepsRange,creditsInput,modeInput,tcoBaselineInput].forEach(el => el.addEventListener('input', () => update(true)));
+      Object.values(tcoInputs).forEach(el => el.addEventListener('input', () => update(true)));
       update(true);
     })();
   `;
@@ -775,7 +1023,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
   return renderLayout({
     site,
     monetization,
-    title: 'Zapier vs Make.com vs n8n Cost Calculator (Self-Hosted TCO)',
+    title: 'Zapier vs Make.com vs n8n Cost Calculator (Estimated Self-Hosting TCO)',
     description:
       'Interactive workflow automation pricing calculator comparing Zapier tasks, Make operations, n8n Cloud executions, and $6/mo self-hosted n8n VPS bills.',
     canonicalPath: '/calculators/automation-cost/',
@@ -798,7 +1046,7 @@ Self-Hosted    = flat $6/mo 2vCPU VPS              // unlimited executions &amp;
           name: 'When should I choose Make.com instead of self-hosted n8n?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'If you run fewer than 10,000 operations/month and want zero server maintenance, Make.com starts around $10.59/month and is faster to onboard.',
+            text: "If your workflows fit within Make's Free plan (1,000 credits/month with 15-minute minimum scheduling and no premium-only modules), automation costs $0/month. Above that, Make's Core plan starts around $10.59/month, and it is faster to onboard than managing a server.",
           },
         },
       ],
@@ -831,11 +1079,11 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
         </label>
         <label class="field">
           TTS Rate ($/min, e.g. ElevenLabs)
-          <input id="ttsRate" type="number" step="0.005" min="0.01" max="0.5" value="${platformsData.voiceStack.elevenlabsPerMinUsd}" />
+          <input id="ttsRate" type="number" step="0.001" min="0" max="0.5" value="${platformsData.voiceStack.elevenlabsPerMinUsd}" />
         </label>
         <label class="field">
           Telephony + STT ($/min)
-          <input id="telRate" type="number" step="0.002" min="0.005" max="0.2" value="${roundMoney(platformsData.voiceStack.telephonyPerMinUsd + platformsData.voiceStack.sttPerMinUsd, 3)}" />
+          <input id="telRate" type="number" step="0.001" min="0" max="0.2" value="${roundMoney(platformsData.voiceStack.telephonyPerMinUsd + platformsData.voiceStack.sttPerMinUsd, 3)}" />
         </label>
       </div>
 
@@ -1012,8 +1260,8 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
       outputTokens: sc.outTok,
       cacheHitRate: sc.cache,
     });
-    const winner = ca.monthlyUsd <= cb.monthlyUsd ? a : b;
-    const diffMonthly = Math.abs(ca.monthlyUsd - cb.monthlyUsd);
+    const winner = ca.rawMonthlyUsd <= cb.rawMonthlyUsd ? a : b;
+    const diffMonthly = Math.abs(ca.rawMonthlyUsd - cb.rawMonthlyUsd);
     return { sc, ca, cb, winner, diffMonthly };
   });
 
@@ -1115,7 +1363,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
         <label class="field">Requests / Day <input id="pReq" type="number" min="1" value="5000" /></label>
         <label class="field">Avg Input Tokens <input id="pIn" type="number" min="10" value="1500" /></label>
         <label class="field">Avg Output Tokens <input id="pOut" type="number" min="10" value="500" /></label>
-        <label class="field"><span class="field-title"><span>Cache Hit Rate</span><span id="pCacheVal" class="mono">25%</span></span><input id="pCache" type="range" min="0" max="90" step="5" value="25" /></label>
+        <label class="field"><span class="field-title"><span>Cache Hit Rate</span><span id="pCacheVal" class="mono">25%</span></span><input id="pCache" type="range" min="0" max="100" step="5" value="25" /></label>
       </div>
       <div class="grid-3">
         <div class="stat-box">
@@ -1137,11 +1385,11 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
 
       <div class="calc-toolbar">
         <div class="flex-row">
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(mainCalcHref)}">Open in Full ${catalog.stats.totalModels}-Model Calculator →</a>
+          <a class="btn btn-primary btn-sm" data-full-calculator href="${escapeHtml(mainCalcHref)}">Open in Full ${catalog.stats.totalModels}-Model Calculator →</a>
           ${singleModelSlugs.has(a.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(a.slug)}/">${escapeHtml(shortA)} Calculator</a>` : ''}
           ${singleModelSlugs.has(b.slug) ? `<a class="btn btn-outline btn-sm" href="/pricing/${escapeHtml(b.slug)}/">${escapeHtml(shortB)} Calculator</a>` : ''}
         </div>
-        <div class="calc-note">Want to export CSV or compare a 3rd model? Jump into the <a href="${escapeHtml(mainCalcHref)}">main LLM cost calculator</a> with these models pre-loaded.</div>
+        <div class="calc-note">Want to export CSV or compare a 3rd model? Jump into the <a data-full-calculator href="${escapeHtml(mainCalcHref)}">main LLM cost calculator</a> with these models pre-loaded.</div>
       </div>
     </section>
 
@@ -1193,7 +1441,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
       </div>
       <div class="flex-row">
         <a class="btn btn-emerald" href="/packs/#ai-cost-guard-kit">Get AI Cost Guard Kit ($19)</a>
-        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(mainCalcHref)}">Open in Main Calculator</a>
+        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" data-full-calculator href="${escapeHtml(mainCalcHref)}">Open in Main Calculator</a>
       </div>
     </div>
 
@@ -1225,6 +1473,12 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
         const inT = Math.max(1, Number(document.getElementById('pIn').value || 0));
         const outT = Math.max(1, Number(document.getElementById('pOut').value || 0));
         const cp = Number(document.getElementById('pCache').value || 0);
+        const workload = { req, in: inT, out: outT, cache: cp };
+        document.querySelectorAll('a[data-full-calculator]').forEach(link => {
+          const url = new URL(link.href);
+          for (const [key, value] of Object.entries(workload)) url.searchParams.set(key, value);
+          link.href = url.href;
+        });
         document.getElementById('pCacheVal').textContent = cp + '%';
         const cA = calc(mA, req, inT, outT, cp / 100);
         const cB = calc(mB, req, inT, outT, cp / 100);
@@ -1432,7 +1686,7 @@ function buildMcpDirectoryPage(site, monetization, catalog) {
     <div class="cta-banner">
       <div>
         <h3 style="margin:0;color:#fff;">Want a Turnkey Self-Hosted n8n Server + Production Templates?</h3>
-        <p>Skip Docker networking headaches. Get our $29 Production Starter Pack with auto-HTTPS, encrypted daily backups, and 3 importable operational workflows.</p>
+        <p>Skip Docker networking headaches. Get our $29 Production Starter Pack with auto-HTTPS, daily gzip-compressed PostgreSQL backups (14-day retention, scheduled via cron), and 3 importable operational workflows.</p>
       </div>
       <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack">Explore Starter Packs →</a>
     </div>
@@ -1503,8 +1757,8 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
               : ''
           }
           <div class="flex-row" style="justify-content:space-between;">
-            <span class="pill ${isFeatured ? 'pill-dark' : 'pill-green'}">${escapeHtml(p.badge)}</span>
-            <span class="mono" style="font-size:1.22rem;"><strong>$${p.priceUsd}</strong> <span class="muted" style="text-decoration:line-through;font-size:0.86rem;">$${p.compareAtUsd}</span></span>
+            ${p.badge ? `<span class="pill ${isFeatured ? 'pill-dark' : 'pill-green'}">${escapeHtml(p.badge)}</span>` : '<span></span>'}
+            <span class="mono" style="font-size:1.22rem;"><strong>$${p.priceUsd}</strong>${renderCompareAtPrice(p)}</span>
           </div>
           <h2 style="margin:12px 0 8px;font-size:1.14rem;">${escapeHtml(p.name)}</h2>
           <p class="muted" style="font-size:0.88rem;">${escapeHtml(p.summary)}</p>
@@ -1591,7 +1845,7 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
     <div class="grid-2">
       <div class="card">
         <h3>How does delivery work?</h3>
-        <p class="muted" style="margin:0;font-size:0.9rem;">Immediately after checkout, our automated webhook sends your ZIP bundle download link, SHA-256 checksum, and commercial license key to your email within 10 seconds.</p>
+        <p class="muted" style="margin:0;font-size:0.9rem;">After checkout, we email your ZIP bundle download link, SHA-256 checksum, and commercial license key. If delivery is delayed, contact support@costopslab.com with your order ID.</p>
       </div>
       <div class="card">
         <h3>Can I use these templates for client work?</h3>

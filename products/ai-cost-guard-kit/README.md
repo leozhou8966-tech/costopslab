@@ -1,6 +1,6 @@
 # AI API Cost Guard & Multi-Model Fallback Router Kit
 
-Protect your production apps, n8n workflows, and AI agents from accidental infinite retry loops and $500 overnight API bills using a free-tier Cloudflare Worker.
+A daily spend circuit-breaker for AI APIs on a free-tier Cloudflare Worker: it downgrades to a budget model at your soft threshold and returns HTTP 429 once *recorded* spend crosses your daily cap. It is a damage-limitation layer, not a hard billing ceiling — concurrent or streaming requests can overshoot the cap before the breaker trips, so keep your upstream provider's hard billing limit enabled as the final backstop.
 
 ## Features
 - **Circuit-Breaker Daily USD Spend Guard**: Automatically returns `HTTP 429` and fires a webhook alert (Slack/Telegram/Feishu) once cumulative recorded daily spend crosses `DAILY_CAP_USD`.
@@ -9,7 +9,7 @@ Protect your production apps, n8n workflows, and AI agents from accidental infin
 - **Drop-In OpenAI-Compatible Endpoint**: Point your SDK or n8n OpenAI node `baseURL` to your Worker URL—zero app refactor required.
 
 ## Known Technical Boundary (Defense in Depth)
-Cloudflare KV is eventually consistent (~60 seconds across global edge PoPs), and streaming/concurrent requests record spend asynchronously. High-concurrency bursts can briefly overshoot `DAILY_CAP_USD` by a few in-flight requests before `HTTP 429` trips. Always keep a monthly hard billing ceiling enabled in your upstream provider dashboard (OpenRouter / OpenAI / Anthropic) alongside this daily circuit-breaker.
+Cloudflare KV is eventually consistent (~60 seconds across global edge PoPs), and streaming/concurrent requests record spend asynchronously. Overshoot scales with concurrency × per-request cost during the ~60s KV propagation window (e.g. 100 concurrent $0.50 requests against a $10 cap can spend ~$50 before 429s begin); streaming requests without `max_tokens` are recorded at a 512-token estimate and can under-record long outputs several-fold, so set `max_tokens` on client requests to tighten the estimate. Always keep a monthly hard billing ceiling enabled in your upstream provider dashboard (OpenRouter / OpenAI / Anthropic) alongside this daily circuit-breaker.
 
 ## 5-Minute Deployment
 1. Install Wrangler (`v3+`): `npm install -g wrangler` and run `wrangler login`.
@@ -21,7 +21,7 @@ Cloudflare KV is eventually consistent (~60 seconds across global edge PoPs), an
    wrangler secret put ALERT_WEBHOOK_URL
    ```
 4. Deploy: `wrangler deploy`.
-5. Verify health: `curl https://ai-cost-guard-router.<your-subdomain>.workers.dev/health`.
+5. Verify health: `curl https://ai-cost-guard-router.<your-subdomain>.workers.dev/health`, then send a test request and confirm `spentTodayUsd` changes. If it stays at 0, the `BUDGET_KV` binding is missing and the breaker will not trip (fail-open) — fix the binding before relying on it.
 
 ## Support & License
 - **License**: Perpetual single-seat commercial license (unlimited internal & client deployments; no reselling raw template files).

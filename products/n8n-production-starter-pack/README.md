@@ -5,7 +5,7 @@ Deploy a production-grade, auto-HTTPS self-hosted n8n instance on a $5–$6/mo V
 ## What's Inside
 1. `docker-compose.yml` — Hardened n8n + PostgreSQL 16 + Caddy automatic TLS reverse proxy.
 2. `Caddyfile` — Zero-config HTTPS with security headers and streaming webhook support.
-3. `scripts/backup-n8n.sh` — Daily gzipped PostgreSQL backup with automatic 14-day retention pruning.
+3. `scripts/backup-n8n.sh` — Daily gzipped PostgreSQL backup with a `.sha256` checksum sidecar and automatic 14-day retention pruning. Backups are gzip-compressed, not encrypted — store copies somewhere access-controlled (and off-server) if the data is sensitive.
 4. `workflows/01-webhook-payment-fulfillment.json` — Creem / Lemon Squeezy automated order delivery + instant dispute escalation.
 5. `workflows/02-daily-ai-cost-budget-guard.json` — Scheduled OpenRouter/LLM credit monitor with threshold alert.
 6. `workflows/03-uptime-and-revenue-anomaly-sentinel.json` — Silent uptime & data-freshness sentinel that only messages you on anomalies.
@@ -46,8 +46,10 @@ Deploy a production-grade, auto-HTTPS self-hosted n8n instance on a $5–$6/mo V
    ```
 2. **Restore from a `.sql.gz` snapshot** (e.g., migrating servers or recovering from a bad upgrade):
    ```bash
+   # Verify integrity first (filename matches backup-n8n.sh output: n8n-db-<UTC timestamp>.sql.gz)
+   (cd ./backups && sha256sum -c n8n-db-<TIMESTAMP>.sql.gz.sha256)   # macOS: shasum -a 256 -c ...
    docker compose stop n8n
-   gunzip -c ./backups/n8n_pg_<TIMESTAMP>.sql.gz | docker compose exec -T postgres psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+   gunzip -c ./backups/n8n-db-<TIMESTAMP>.sql.gz | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
    docker compose start n8n
    ```
    > **Critical**: Your `.env` `N8N_ENCRYPTION_KEY` on the restored server MUST match the original server so n8n can decrypt saved API credentials.

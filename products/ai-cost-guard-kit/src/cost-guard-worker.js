@@ -1,11 +1,13 @@
 /**
  * AI API Circuit-Breaker Cost Guard & Multi-Model Fallback Router (Cloudflare Worker)
  * Practical circuit-breaker proxy that checks cumulative daily USD spend in Cloudflare KV,
- * auto-downgrades to a budget model above your soft threshold, blocks runaway retry loops (HTTP 429),
+ * auto-downgrades to a budget model above your soft threshold, slows runaway retry loops (HTTP 429 once recorded spend crosses the cap),
  * and supports both standard JSON and SSE streaming (`stream: true`) completions.
  *
  * Known boundary: Cloudflare KV is eventually consistent (~60s global propagation), so concurrent
- * in-flight requests can briefly exceed the configured threshold by a small margin before tripping.
+ * in-flight requests can exceed the configured threshold by an amount that scales with concurrency
+ * and per-request cost before tripping. This is a damage-limitation layer, not a hard billing ceiling;
+ * if BUDGET_KV is not bound the breaker never trips (fail-open).
  */
 
 const DEFAULT_RATES_PER_1M = {
@@ -68,7 +70,7 @@ export default {
     if (spent >= dailyCapUsd) {
       await sendBudgetAlert(
         env,
-        `[AI COST GUARD] Daily circuit-breaker threshold ($${dailyCapUsd}) tripped ($${spent.toFixed(3)} recorded). Subsequent requests paused.`
+        `[AI COST GUARD] Daily circuit-breaker threshold ($${dailyCapUsd}) tripped ($${spent.toFixed(3)} recorded); new requests that observe the updated counter will be paused (in-flight requests may still complete and add cost).`
       );
       return Response.json(
         { error: 'Daily AI spend circuit-breaker tripped', spentUsd: spent, dailyCapUsd },
