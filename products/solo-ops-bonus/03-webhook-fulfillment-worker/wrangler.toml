@@ -1,0 +1,24 @@
+name = "digital-product-fulfillment"
+main = "fulfillment-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+BRAND_NAME = "YourBrand"
+LICENSE_PREFIX = "LIC"
+FROM_EMAIL = "YourBrand <downloads@yourdomain.com>"
+DEFAULT_DOWNLOAD_URL = "https://yourdomain.com/downloads/"
+
+# REQUIRED: Create KV namespace via: npx wrangler kv namespace create ORDERS_KV
+# [[kv_namespaces]]
+# binding = "ORDERS_KV"
+# id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Configure secrets via `wrangler secret put`:
+# - CREEM_WEBHOOK_SECRET          (for POST /webhooks/creem)
+# - LEMONSQUEEZY_WEBHOOK_SECRET   (for POST /webhooks/lemonsqueezy)
+# - GUMROAD_WEBHOOK_SECRET        (for POST /webhooks/gumroad?secret=...)
+# - LICENSE_SIGNING_SECRET        (random 32-byte hex string)
+# - RESEND_API_KEY                (to send buyer delivery emails)
+# - ALERT_WEBHOOK_URL             (optional Slack/Discord/Feishu alert webhook)
+# - TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID (optional Telegram alerts)
+# - PRODUCT_DOWNLOAD_MAP_JSON     (e.g. {"prod_123":"https://downloads.yourdomain.com/pack.zip"})

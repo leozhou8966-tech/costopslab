@@ -25,17 +25,21 @@
               "value": "=Bearer {{ $env.OPENROUTER_API_KEY }}"
             }
           ]
+        },
+        "options": {
+          "timeout": 10000
         }
       },
       "id": "fetch-credits-2",
       "name": "Fetch OpenRouter Credits",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [460, 300]
+      "position": [460, 300],
+      "continueOnFail": true
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.first().json.data || {};\nconst total = Number(data.total_credits || 0);\nconst usage = Number(data.total_usage || 0);\nconst remaining = Math.max(0, total - usage);\nconst minThreshold = Number($env.MIN_CREDIT_USD || 5);\nreturn [{ json: { total, usage, remaining, minThreshold, needsAlert: remaining < minThreshold } }];"
+        "jsCode": "const raw = $input.first().json || {};\nif (raw.error) {\n  return [{ json: { needsAlert: true, alertText: '[BUDGET GUARD ERROR] Failed to poll OpenRouter credits API: ' + (raw.error.message || JSON.stringify(raw.error)) } }];\n}\nconst data = raw.data || {};\nconst total = Number(data.total_credits || 0);\nconst usage = Number(data.total_usage || 0);\nconst remaining = Math.max(0, total - usage);\nconst minThreshold = Number($env.MIN_CREDIT_USD || 5);\nconst needsAlert = remaining < minThreshold;\nconst alertText = '[BUDGET ALERT] OpenRouter remaining credit is $' + remaining.toFixed(2) + ' (used $' + usage.toFixed(2) + ' / $' + total.toFixed(2) + '; threshold: $' + minThreshold.toFixed(2) + '). Top up or pause non-critical jobs.';\nreturn [{ json: { total, usage, remaining, minThreshold, needsAlert, alertText } }];"
       },
       "id": "eval-budget-3",
       "name": "Check Remaining Budget",
@@ -55,7 +59,7 @@
         }
       },
       "id": "if-low-4",
-      "name": "Below Threshold?",
+      "name": "Below Threshold or API Error?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [940, 300]
@@ -66,7 +70,7 @@
         "url": "={{ $env.HUMAN_ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: '[BUDGET ALERT] AI API remaining credit is $' + $json.remaining.toFixed(2) + ' (threshold: $' + $json.minThreshold + '). Top up or pause non-critical jobs.' }) }}"
+        "jsonBody": "={{ JSON.stringify({ text: $json.alertText, content: $json.alertText }) }}"
       },
       "id": "notify-low-5",
       "name": "Send Budget Alert",
@@ -83,9 +87,9 @@
       "main": [[{ "node": "Check Remaining Budget", "type": "main", "index": 0 }]]
     },
     "Check Remaining Budget": {
-      "main": [[{ "node": "Below Threshold?", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Below Threshold or API Error?", "type": "main", "index": 0 }]]
     },
-    "Below Threshold?": {
+    "Below Threshold or API Error?": {
       "main": [[{ "node": "Send Budget Alert", "type": "main", "index": 0 }], []]
     }
   },

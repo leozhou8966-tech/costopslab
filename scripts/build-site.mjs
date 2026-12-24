@@ -114,6 +114,10 @@ function generateComparisonPairs(flagshipModels, maxPairs = 66) {
   return pairs.slice(0, maxPairs);
 }
 
+function affiliateRel(entry) {
+  return entry?.isAffiliate ? 'noopener sponsored' : 'noopener';
+}
+
 function formatProductPrice(product) {
   const cents = toUsdCents(product?.priceUsd);
   return cents !== null ? formatUsdCents(cents) : '';
@@ -418,7 +422,7 @@ annualUsd    = (monthlyUsd / 30) × 365</div>
       </div>
       <div class="flex-row">
         <a class="btn btn-emerald" href="/calculators/automation-cost/">Check Break-Even Math →</a>
-        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
+        <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="${affiliateRel(monetization.affiliates.vps_hetzner)}">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
       </div>
     </div>
   `;
@@ -847,16 +851,28 @@ Worked example (estimates only, default inputs at 15,000 runs × 6 steps):
         <p style="margin:6px 0 0;">When monthly net savings is zero or negative (e.g. Make's free tier vs a $6/mo VPS plus maintenance), self-hosting cannot pay back — it has no positive payback period — and this calculator reports the extra cost instead of implying savings.</p>
       </details>
 
+      <div class="honest-box" id="tcoScenarioRec" aria-live="polite" data-rec-links="${escapeHtml(JSON.stringify({
+        make: { url: monetization.affiliates.make.url, rel: affiliateRel(monetization.affiliates.make), cta: monetization.affiliates.make.cta },
+        n8n: { url: monetization.affiliates.n8n_cloud.url, rel: affiliateRel(monetization.affiliates.n8n_cloud), cta: monetization.affiliates.n8n_cloud.cta },
+        hostinger: { url: monetization.affiliates.vps_hetzner.url, rel: affiliateRel(monetization.affiliates.vps_hetzner), cta: monetization.affiliates.vps_hetzner.cta },
+        do: { url: monetization.affiliates.vps_digitalocean.url, rel: affiliateRel(monetization.affiliates.vps_digitalocean), cta: monetization.affiliates.vps_digitalocean.cta }
+      }))}">
+        <div class="stat-label" style="margin-bottom:4px;">Objective Recommendation Based on Your Calculated TCO</div>
+        <div id="tcoRecHeadline" style="font-weight:700;color:var(--text);">Calculating lowest total cost...</div>
+        <p id="tcoRecDetail" class="muted" style="margin:4px 0 8px;font-size:0.86rem;"></p>
+        <div id="tcoRecLinks" class="flex-row"></div>
+      </div>
+
       <div class="cta-banner mt-3">
         <div>
           <h3 style="margin:0;color:#fff;" id="savingsHeadline">${renderSavingsHeadline(zapierRow, makeRow, selfRow)}</h3>
-          <p id="selfOffer">Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below.</p>
+          <p id="selfOffer">Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below. Need hands-on guidance? <a href="/packs/#setup-assistance" style="color:#93c5fd;">Send a setup inquiry</a>.</p>
         </div>
         <div class="flex-row">
           <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack" id="selfPack">Inspect $29 Starter Pack</a>
-          ${monetization.affiliates.n8n_cloud ? `<a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.n8n_cloud.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.n8n_cloud.cta)}</a>` : ''}
-          <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.make.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.make.cta)}</a>
-          <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
+          ${monetization.affiliates.n8n_cloud ? `<a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.n8n_cloud.url)}" target="_blank" rel="${affiliateRel(monetization.affiliates.n8n_cloud)}">${escapeHtml(monetization.affiliates.n8n_cloud.cta)}</a>` : ''}
+          <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.make.url)}" target="_blank" rel="${affiliateRel(monetization.affiliates.make)}">${escapeHtml(monetization.affiliates.make.cta)}</a>
+          <a class="btn btn-outline" style="background:transparent;color:#fff;border-color:#475569;" href="${escapeHtml(monetization.affiliates.vps_hetzner.url)}" target="_blank" rel="${affiliateRel(monetization.affiliates.vps_hetzner)}">${escapeHtml(monetization.affiliates.vps_hetzner.cta)}</a>
         </div>
       </div>
     </section>
@@ -1079,6 +1095,55 @@ Worked example (estimates only, default inputs at 15,000 runs × 6 steps):
           document.getElementById('tcoPaybackSub').textContent =
             'Monthly net savings is ' + fmtSigned(tco.monthlyNetSavings) + '/mo (zero or negative), so there is no positive payback period';
         }
+        // Objective scenario recommendation driven strictly by calculated monthly TCO + maintenance cost
+        const recBox = document.getElementById('tcoScenarioRec');
+        const recHead = document.getElementById('tcoRecHeadline');
+        const recDet = document.getElementById('tcoRecDetail');
+        const recLinks = document.getElementById('tcoRecLinks');
+        if (recHead && recDet && recLinks) {
+          let linkCfg = {};
+          try {
+            const raw = recBox && ((recBox.dataset && recBox.dataset.recLinks) || (typeof recBox.getAttribute === 'function' && recBox.getAttribute('data-rec-links')));
+            if (raw) linkCfg = JSON.parse(raw);
+          } catch {}
+          const affMake = linkCfg.make || { url: 'https://www.make.com/en/pricing', rel: 'noopener', cta: 'Compare Make Plans →' };
+          const affN8n = linkCfg.n8n || { url: 'https://n8n.io/pricing/', rel: 'noopener', cta: 'Inspect n8n Cloud →' };
+          const affHostinger = linkCfg.hostinger || { url: 'https://www.hostinger.com/vps-hosting', rel: 'noopener', cta: 'Hostinger VPS →' };
+          const affDo = linkCfg.do || { url: 'https://www.digitalocean.com/pricing/droplets', rel: 'noopener', cta: 'DigitalOcean Droplets →' };
+          const managedCandidates = [
+            { id: 'make', name: 'Make.com', mo: map['make'].mo, free: map['make'].free, link: affMake },
+            { id: 'n8n-cloud', name: 'n8n Cloud', mo: map['n8n-cloud'].mo, free: false, link: affN8n },
+            { id: 'zapier', name: 'Zapier', mo: map['zapier'].mo, free: false, link: null }
+          ].sort((a, b) => a.mo - b.mo);
+          const cheapestManaged = managedCandidates[0];
+          const selfTotalMonthly = map['n8n-self-hosted'].mo + tco.backupAndExtraServices + tco.maintenanceHours * tco.hourlyRate;
+
+          const mkBtn = (href, label, cls, rel, external) =>
+            '<a class="btn ' + cls + ' btn-sm" href="' + href + '"' + (external ? ' target="_blank" rel="' + rel + '"' : '') + '>' + label + '</a>';
+
+          if (free) {
+            recHead.textContent = 'Stay on Make Free ($0/mo) — self-hosting costs more at this volume';
+            recDet.textContent = 'Your estimated ' + map.make.units.toLocaleString('en-US') + ' credits/mo fit the Make Free tier (assuming >=15-min schedules and no premium-only modules). Self-hosting adds VPS + maintenance overhead with zero payback.';
+            recLinks.innerHTML = mkBtn(affMake.url, affMake.cta, 'btn-primary', affMake.rel, true) + mkBtn(affN8n.url, affN8n.cta, 'btn-outline', affN8n.rel, true);
+          } else if (selfTotalMonthly >= cheapestManaged.mo || !tco.canPayBack || (tco.paybackMonths !== null && tco.paybackMonths > 12)) {
+            recHead.textContent = 'Lowest total cost right now: Managed ' + cheapestManaged.name + ' (' + fmt(cheapestManaged.mo) + '/mo)';
+            recDet.textContent = 'After counting ' + tco.maintenanceHours + ' h/mo maintenance (' + fmt(tco.maintenanceHours * tco.hourlyRate) + '/mo) + ' + fmt(map['n8n-self-hosted'].mo) + '/mo VPS, self-hosting totals ' + fmt(selfTotalMonthly) + '/mo. Managed hosting avoids server ops until your volume grows or maintenance time drops.';
+            const btns = [];
+            if (cheapestManaged.link) btns.push(mkBtn(cheapestManaged.link.url, cheapestManaged.link.cta, 'btn-primary', cheapestManaged.link.rel, true));
+            const alt = managedCandidates.find(c => c.id !== cheapestManaged.id && c.link);
+            if (alt) btns.push(mkBtn(alt.link.url, alt.link.cta, 'btn-outline', alt.link.rel, true));
+            recLinks.innerHTML = btns.join('');
+          } else {
+            const netVsBestManaged = cheapestManaged.mo - selfTotalMonthly;
+            recHead.textContent = 'Self-Hosted n8n wins on TCO — saves ~' + fmt(netVsBestManaged) + '/mo even after maintenance';
+            recDet.textContent = 'Estimated self-hosting total (' + fmt(selfTotalMonthly) + '/mo incl. VPS + maintenance) beats the cheapest managed option (' + cheapestManaged.name + ' at ' + fmt(cheapestManaged.mo) + '/mo). Estimated payback vs ' + tcoBaselineName + ': ' + (tco.oneTimeCosts === 0 ? 'immediate' : tco.paybackMonths.toFixed(1) + ' months') + '.';
+            recLinks.innerHTML =
+              mkBtn('https://github.com/leozhou8966-tech/n8n-docker-caddy-starter', 'Free MIT Docker Starter', 'btn-outline', 'noopener', true) +
+              mkBtn('/packs/#n8n-production-starter-pack', 'Inspect $29 Starter Pack', 'btn-emerald', '', false) +
+              mkBtn(affHostinger.url, affHostinger.cta, 'btn-outline', affHostinger.rel, true) +
+              mkBtn(affDo.url, affDo.cta, 'btn-outline', affDo.rel, true);
+          }
+        }
         lastAuto = { runs, steps, map, tcoBaselineId, tco };
       }
 
@@ -1239,11 +1304,17 @@ function buildVoiceAgentCostPage(site, monetization, catalog, platformsData, fla
         </div>
       </div>
 
+      <div class="honest-box" id="voiceScenarioRec" aria-live="polite" style="margin-top:14px;">
+        <div class="stat-label" style="margin-bottom:4px;">Primary Cost Lever for Your Voice Stack</div>
+        <div id="voiceRecHeadline" style="font-weight:700;color:var(--text);">Calculating component shares...</div>
+        <p id="voiceRecDetail" class="muted" style="margin:4px 0 0;font-size:0.86rem;"></p>
+      </div>
+
       <div class="calc-toolbar">
         <div class="flex-row">
           <button type="button" class="btn btn-outline btn-sm" id="copyShareVoice">Copy Share Link</button>
           <button type="button" class="btn btn-outline btn-sm" id="exportCsvVoice">Export CSV</button>
-          <a class="btn btn-primary btn-sm" href="${escapeHtml(monetization.affiliates.elevenlabs.url)}" target="_blank" rel="noopener sponsored">${escapeHtml(monetization.affiliates.elevenlabs.cta)} →</a>
+          <a class="btn btn-primary btn-sm" href="${escapeHtml(monetization.affiliates.elevenlabs.url)}" target="_blank" rel="${affiliateRel(monetization.affiliates.elevenlabs)}">${escapeHtml(monetization.affiliates.elevenlabs.cta)} →</a>
         </div>
         <div class="calc-note">Want a daily USD circuit-breaker on voice LLM loops? <a href="/packs/#ai-cost-guard-kit">See the $19 Cost Guard Worker</a>.</div>
       </div>
@@ -1293,7 +1364,24 @@ total  = ttsUsd + telUsd + llmUsd</div>
         document.getElementById('vBarValTts').textContent = fmt(tts);
         document.getElementById('vBarValTel').textContent = fmt(tel);
         document.getElementById('vBarValLlm').textContent = fmt(llm);
-        document.getElementById('vTtsPct').textContent = 'TTS is ' + Math.round((tts / tot) * 100) + '% of total spend';
+        const ttsPct = Math.round((tts / tot) * 100);
+        const telPct = Math.round((tel / tot) * 100);
+        const llmPct = Math.round((llm / tot) * 100);
+        document.getElementById('vTtsPct').textContent = 'TTS is ' + ttsPct + '% of total spend';
+        const vHead = document.getElementById('voiceRecHeadline');
+        const vDet = document.getElementById('voiceRecDetail');
+        if (vHead && vDet) {
+          if (ttsPct >= 55) {
+            vHead.textContent = 'Voice synthesis (TTS) is ' + ttsPct + '% of your bill (' + fmt(tts) + '/mo) — optimize TTS tier before LLM tokens';
+            vDet.textContent = 'At ' + mins.toLocaleString('en-US') + ' min/mo, negotiating a higher ElevenLabs volume tier or comparing lower-cost neural TTS options moves the needle far more than switching LLMs (' + llmPct + '% of cost).';
+          } else if (llmPct >= 30) {
+            vHead.textContent = 'LLM inference is ' + llmPct + '% of your bill (' + fmt(llm) + '/mo) — model routing is your biggest lever';
+            vDet.textContent = 'Using a lower-latency budget model (<$0.50/1M blended) for routine conversational turns can cut your LLM share substantially while keeping call quality high.';
+          } else {
+            vHead.textContent = 'Telephony & STT account for ' + telPct + '% (' + fmt(tel) + '/mo) — focus on SIP trunking & streaming STT rates';
+            vDet.textContent = 'Your TTS and LLM rates are already lean. Direct SIP trunking plus batch/streaming Deepgram pricing typically delivers the next round of per-minute savings.';
+          }
+        }
         lastV = { m, mins, ttsR, telR, tts, tel, llm, tot };
       }
 
@@ -2026,6 +2114,19 @@ export function buildPacksStorePage(site, monetization, catalog, releaseMeta = {
       </ul>
     </div>
 
+    <section class="card mt-2" id="setup-assistance" aria-label="Setup assistance inquiry">
+      <div class="flex-row" style="justify-content:space-between;align-items:center;gap:16px;">
+        <div style="max-width:680px;">
+          <span class="pill">Inquiry Only • No Upfront Checkout</span>
+          <h3 class="mt-1">Need Hands-On Setup Assistance?</h3>
+          <p class="muted" style="margin:0;font-size:0.88rem;">All packs above are self-serve digital downloads. If your team prefers guided VPS/n8n setup or an AI cost architecture review, send a brief email with your target VPS provider, approximate monthly workflow runs, and stack. We review fit and scope over email first — no upfront payment and no guaranteed turnaround window until scope is confirmed.</p>
+        </div>
+        <div class="flex-row">
+          <a class="btn btn-outline" href="mailto:${escapeHtml(site.contactEmail)}?subject=${encodeURIComponent('Setup Assistance Inquiry — CostOpsLab')}&amp;body=${encodeURIComponent('Hi Leo,\n\nI would like to inquire about setup assistance.\n- Current stack / VPS provider:\n- Approximate monthly workflow runs:\n- What I need help with:\n')}" data-evt="setup_inquiry_clicked">Request Setup Assistance →</a>
+        </div>
+      </div>
+    </section>
+
     <div class="cta-banner">
       <div>
         <h3 style="margin:0;color:#fff;">Just want the free price-drop alerts?</h3>
@@ -2123,11 +2224,11 @@ async function main() {
       'solo-ops-automation-bundle': {
         label: 'Preview bundle folder structure inside ZIP',
         code: [
-          '# Includes both standalone kits plus two bonus source tools:',
-          '1) 01-n8n-production-starter-pack/  (Docker Compose, Postgres 16, Caddy 2, backup-n8n.sh, 3 n8n JSONs)',
-          '2) 02-ai-cost-guard-kit/            (Cloudflare Worker spend guard + fallback router)',
-          '3) 03-webhook-fulfillment-worker/   (Creem/Lemon Squeezy webhook fulfillment & email router Worker)',
-          '4) 04-anomaly-sentinel/             (sentinel.mjs uptime & traffic check script)',
+          '# Includes both standalone kits plus two brand-neutral bonus tools (each with README + local test):',
+          '1) 01-n8n-production-starter-pack/  (Hardened Docker Compose, Postgres 16, Caddy 2, backup-n8n.sh, 3 n8n JSONs)',
+          '2) 02-ai-cost-guard-kit/            (Cloudflare Worker spend guard, 30+ rates, deduped alerts, test-local.mjs)',
+          '3) 03-webhook-fulfillment-worker/   (Standalone Creem/Lemon Squeezy/Gumroad Worker, wrangler.toml, README, test-local.mjs)',
+          '4) 04-anomaly-sentinel/             (Standalone uptime/latency/JSON health sentinel, config.example.json, README, test-local.mjs)',
         ].join('\n'),
       },
     },

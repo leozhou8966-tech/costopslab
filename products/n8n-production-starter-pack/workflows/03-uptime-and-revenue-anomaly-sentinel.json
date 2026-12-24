@@ -1,40 +1,27 @@
 {
-  "name": "03 - Silent Uptime & Data Freshness Anomaly Sentinel",
+  "name": "03 - Silent Uptime, Latency & Health Endpoint Sentinel",
   "nodes": [
     {
       "parameters": {
         "rule": {
-          "interval": [{ "field": "hours", "hoursInterval": 4 }]
+          "interval": [{ "field": "minutes", "minutesInterval": 15 }]
         }
       },
       "id": "cron-sentinel-1",
-      "name": "Every 4 Hours",
+      "name": "Every 15 Minutes",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [220, 300]
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "={{ ($env.SITE_URL || 'https://yourdomain.com') + '/data/health.json' }}",
-        "options": { "timeout": 10000 }
+        "jsCode": "const url = String($env.TARGET_HEALTH_URL || '').trim();\nif (!url) {\n  return [{ json: { healthy: false, url: '(unset)', statusCode: 0, latencyMs: 0, issues: ['TARGET_HEALTH_URL environment variable is not configured in .env'] } }];\n}\nconst maxLatencyMs = Number($env.MAX_LATENCY_MS || 3000);\nconst expectedKey = String($env.EXPECTED_JSON_KEY || '').trim();\nconst expectedVal = String($env.EXPECTED_JSON_VALUE || '').trim();\nconst issues = [];\nconst started = Date.now();\nlet statusCode = 0;\nlet latencyMs = 0;\n\ntry {\n  const controller = new AbortController();\n  const timer = setTimeout(() => controller.abort(), Math.max(5000, maxLatencyMs + 2000));\n  const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: controller.signal });\n  clearTimeout(timer);\n  statusCode = res.status;\n  latencyMs = Date.now() - started;\n  if (statusCode < 200 || statusCode >= 300) {\n    issues.push('Unexpected HTTP status: ' + statusCode);\n  }\n  if (latencyMs > maxLatencyMs) {\n    issues.push('High latency: ' + latencyMs + 'ms (threshold: ' + maxLatencyMs + 'ms)');\n  }\n  if (expectedKey) {\n    const text = await res.text();\n    let parsed = null;\n    try { parsed = JSON.parse(text); } catch { issues.push('Response body is not valid JSON'); }\n    if (parsed && expectedVal && String(parsed[expectedKey]) !== expectedVal) {\n      issues.push('JSON field ' + expectedKey + ' was \"' + String(parsed[expectedKey]) + '\" (expected \"' + expectedVal + '\")');\n    } else if (parsed && !expectedVal && parsed[expectedKey] === undefined) {\n      issues.push('Missing required JSON field: ' + expectedKey);\n    }\n  }\n} catch (err) {\n  latencyMs = Date.now() - started;\n  issues.push('Endpoint unreachable: ' + (err.message || String(err)));\n}\n\nreturn [{ json: { healthy: issues.length === 0, url, statusCode, latencyMs, issues, checkedAt: new Date().toISOString() } }];"
       },
-      "id": "check-health-2",
-      "name": "Check Site Health Endpoint",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [460, 300],
-      "continueOnFail": true
-    },
-    {
-      "parameters": {
-        "jsCode": "const item = $input.first().json;\nconst syncedAt = item.syncedAt ? new Date(item.syncedAt).getTime() : 0;\nconst ageHours = syncedAt ? (Date.now() - syncedAt) / 36e5 : 999;\nconst issues = [];\nif (item.error) issues.push('Endpoint unreachable: ' + item.error.message);\nif (item.status !== 'ok') issues.push('Unexpected health status: ' + String(item.status));\nif (ageHours > 36) issues.push('Data sync is stale (' + ageHours.toFixed(1) + 'h old)');\nif (Number(item.totalModels || 0) < 50) issues.push('Model count anomaly: ' + item.totalModels);\nreturn [{ json: { healthy: issues.length === 0, ageHours: Number(ageHours.toFixed(1)), issues } }];"
-      },
-      "id": "eval-health-3",
-      "name": "Evaluate Anomaly Rules",
+      "id": "probe-health-2",
+      "name": "Probe Target URL & Latency",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [700, 300]
+      "position": [480, 300]
     },
     {
       "parameters": {
@@ -47,11 +34,11 @@
           ]
         }
       },
-      "id": "if-unhealthy-4",
+      "id": "if-unhealthy-3",
       "name": "Any Anomaly Detected?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [940, 300]
+      "position": [740, 300]
     },
     {
       "parameters": {
@@ -59,23 +46,20 @@
         "url": "={{ $env.HUMAN_ALERT_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: '[SITE SENTINEL ALERT] Human action required:\\n- ' + $json.issues.join('\\n- ') }) }}"
+        "jsonBody": "={{ JSON.stringify({ text: '[UPTIME ALERT] ' + $json.url + ' (' + $json.latencyMs + 'ms)\\n- ' + $json.issues.join('\\n- '), content: '[UPTIME ALERT] ' + $json.url + ' (' + $json.latencyMs + 'ms)\\n- ' + $json.issues.join('\\n- ') }) }}"
       },
-      "id": "push-alert-5",
+      "id": "push-alert-4",
       "name": "Notify Operator (Silent When OK)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1180, 220]
+      "position": [1000, 220]
     }
   ],
   "connections": {
-    "Every 4 Hours": {
-      "main": [[{ "node": "Check Site Health Endpoint", "type": "main", "index": 0 }]]
+    "Every 15 Minutes": {
+      "main": [[{ "node": "Probe Target URL & Latency", "type": "main", "index": 0 }]]
     },
-    "Check Site Health Endpoint": {
-      "main": [[{ "node": "Evaluate Anomaly Rules", "type": "main", "index": 0 }]]
-    },
-    "Evaluate Anomaly Rules": {
+    "Probe Target URL & Latency": {
       "main": [[{ "node": "Any Anomaly Detected?", "type": "main", "index": 0 }]]
     },
     "Any Anomaly Detected?": {

@@ -7,8 +7,14 @@ DAILY_CAP_USD = "10"
 SOFT_CAP_RATIO = "0.8"
 FALLBACK_MODEL = "deepseek/deepseek-v4.1-flash"
 UPSTREAM_URL = "https://openrouter.ai/api/v1/chat/completions"
+ALLOWED_ORIGIN = "*"
+DEFAULT_FALLBACK_IN_PER_1M = "5.0"
+DEFAULT_FALLBACK_OUT_PER_1M = "20.0"
+# Optional JSON map to override or add custom model rates ($ per 1M tokens):
+# CUSTOM_RATES_JSON = '{"my-custom/model":{"in":0.5,"out":2.0}}'
 
-# Create KV namespace via: npx wrangler kv namespace create BUDGET_KV
+# REQUIRED: Create KV namespace via: npx wrangler kv namespace create BUDGET_KV
+# Then uncomment and paste the returned ID below before deploying:
 # [[kv_namespaces]]
 # binding = "BUDGET_KV"
 # id = "REPLACE_WITH_KV_ID"

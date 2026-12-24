@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 
-# Automated daily PostgreSQL backup with retention pruning.
+# Automated daily PostgreSQL backup with SHA-256 verification and retention pruning.
+# Backups are gzip-compressed (not encrypted) and written with 0600 permissions.
 # Add to crontab: 0 3 * * * /opt/n8n-starter/scripts/backup-n8n.sh >> /var/log/n8n-backup.log 2>&1
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,8 +23,10 @@ mkdir -p "$BACKUP_DIR"
 OUT_FILE="$BACKUP_DIR/n8n-db-${TIMESTAMP}.sql.gz"
 
 echo "[backup] Starting PostgreSQL dump -> $OUT_FILE"
+# --clean --if-exists ensures clean restore onto an existing database without "relation already exists" errors
 docker compose -f "$PROJECT_DIR/docker-compose.yml" exec -T postgres \
-  pg_dump -U "${POSTGRES_USER:-n8n}" "${POSTGRES_DB:-n8n}" | gzip -9 > "$OUT_FILE"
+  pg_dump --clean --if-exists --no-owner --no-privileges \
+  -U "${POSTGRES_USER:-n8n}" "${POSTGRES_DB:-n8n}" | gzip -9 > "$OUT_FILE"
 
 if [ ! -s "$OUT_FILE" ]; then
   echo "[backup] ERROR: Backup file is empty!" >&2

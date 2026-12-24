@@ -173,6 +173,7 @@ export const ALLOWED_FUNNEL_EVENTS = new Set([
   'product_viewed',
   'checkout_started',
   'affiliate_clicked',
+  'setup_inquiry_clicked',
 ]);
 
 export const ALLOWED_FUNNEL_PRODUCTS = new Set([
@@ -181,7 +182,15 @@ export const ALLOWED_FUNNEL_PRODUCTS = new Set([
   'solo-ops-automation-bundle',
 ]);
 
-export const ALLOWED_FUNNEL_CHANNELS = new Set(['creem', 'gumroad']);
+export const ALLOWED_FUNNEL_CHANNELS = new Set(['creem', 'gumroad', 'lemonsqueezy']);
+
+export const ALLOWED_AFFILIATE_PARTNERS = new Set([
+  'hostinger',
+  'elevenlabs',
+  'make',
+  'n8n_cloud',
+  'digitalocean',
+]);
 
 // Only the production site may post funnel events. localhost, preview hosts,
 // missing Origin, and third-party origins are ignored (never counted).
@@ -202,6 +211,39 @@ function corsHeaders(request) {
     'Access-Control-Allow-Headers': 'Content-Type',
     Vary: 'Origin',
   };
+}
+
+/**
+ * Record verified server-side payment / refund metrics into the daily funnel bucket.
+ * Never callable from browser /events (only invoked after webhook signature verification).
+ */
+async function recordVerifiedWebhookMetric(env, kind, order) {
+  if (!env?.ORDERS_KV) return;
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const kvKey = `events:${dateStr}`;
+  let counts = {};
+  try {
+    counts = JSON.parse((await env.ORDERS_KV.get(kvKey)) || '{}');
+  } catch {
+    counts = {};
+  }
+  const amount = Number.isFinite(Number(order?.amountUsd)) ? Number(order.amountUsd) : 0;
+  const chan = String(order?.provider || 'unknown').toLowerCase();
+
+  if (kind === 'order_completed') {
+    counts.order_completed = Number(counts.order_completed || 0) + 1;
+    counts.revenueUsd = Number((Number(counts.revenueUsd || 0) + amount).toFixed(2));
+    counts.ordersByChannel =
+      counts.ordersByChannel && typeof counts.ordersByChannel === 'object' ? counts.ordersByChannel : {};
+    counts.ordersByChannel[chan] = Number(counts.ordersByChannel[chan] || 0) + 1;
+  } else if (kind === 'order_refunded') {
+    counts.order_refunded = Number(counts.order_refunded || 0) + 1;
+    counts.refundedUsd = Number((Number(counts.refundedUsd || 0) + amount).toFixed(2));
+    counts.refundsByChannel =
+      counts.refundsByChannel && typeof counts.refundsByChannel === 'object' ? counts.refundsByChannel : {};
+    counts.refundsByChannel[chan] = Number(counts.refundsByChannel[chan] || 0) + 1;
+  }
+  await env.ORDERS_KV.put(kvKey, JSON.stringify(counts), { expirationTtl: 90 * 86400 });
 }
 
 export async function handleFunnelEvent(request, env) {
@@ -293,6 +335,12 @@ export async function handleFunnelEvent(request, env) {
           const pcKey = `${prod}:${chan}`;
           counts.byProductChannel[pcKey] = Number(counts.byProductChannel[pcKey] || 0) + 1;
         }
+      } else if (evt === 'affiliate_clicked') {
+        const partner = String(body?.partner || '').trim().toLowerCase();
+        if (ALLOWED_AFFILIATE_PARTNERS.has(partner)) {
+          counts.byPartner = counts.byPartner && typeof counts.byPartner === 'object' ? counts.byPartner : {};
+          counts.byPartner[partner] = Number(counts.byPartner[partner] || 0) + 1;
+        }
       }
       await env.ORDERS_KV.put(kvKey, JSON.stringify(counts), { expirationTtl: 90 * 86400 });
       if (dedupeKey) {
@@ -303,6 +351,23 @@ export async function handleFunnelEvent(request, env) {
   }
 
   return Response.json({ error: 'Method not allowed' }, { status: 405, headers: CORS_HEADERS });
+}
+
+function normalizeGumroadPayload(payload) {
+  const refunded = String(payload?.refunded || '').toLowerCase() === 'true';
+  const disputed = String(payload?.disputed || '').toLowerCase() === 'true';
+  const eventType = disputed ? 'dispute' : refunded ? 'refund' : 'sale';
+  return {
+    provider: 'gumroad',
+    eventType,
+    orderId: String(payload?.sale_id || payload?.order_number || ''),
+    email: String(payload?.email || '').trim(),
+    productId: String(payload?.product_id || payload?.permalink || ''),
+    productName: String(payload?.product_name || 'Automation Starter Pack'),
+    amountUsd: Number(payload?.price || 0) / 100,
+    isOrderComplete: !refunded && !disputed && Boolean(payload?.sale_id || payload?.order_number),
+    isHumanEscalation: refunded || disputed,
+  };
 }
 
 export async function handleFulfillmentRequest(request, env) {
@@ -323,33 +388,61 @@ export async function handleFulfillmentRequest(request, env) {
     ? 'creem'
     : url.pathname.includes('lemonsqueezy')
       ? 'lemonsqueezy'
-      : null;
+      : url.pathname.includes('gumroad')
+        ? 'gumroad'
+        : null;
 
   if (!provider) {
     return Response.json(
-      { error: 'Use POST /webhooks/creem or POST /webhooks/lemonsqueezy' },
+      { error: 'Use POST /webhooks/creem, /webhooks/lemonsqueezy, or /webhooks/gumroad' },
       { status: 404 }
     );
   }
 
   const rawBody = await request.text();
-  const sigHeader =
-    provider === 'creem'
-      ? request.headers.get('creem-signature') || request.headers.get('x-creem-signature')
-      : request.headers.get('x-signature');
-  const secret =
-    provider === 'creem' ? env.CREEM_WEBHOOK_SECRET : env.LEMONSQUEEZY_WEBHOOK_SECRET;
+  let secret = '';
+  if (provider === 'gumroad') {
+    secret = env.GUMROAD_WEBHOOK_SECRET || '';
+    const supplied = url.searchParams.get('secret') || request.headers.get('x-gumroad-secret') || '';
+    if (!secret || !timingSafeEqualStr(supplied, secret)) {
+      return Response.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    }
+  } else {
+    const sigHeader =
+      provider === 'creem'
+        ? request.headers.get('creem-signature') || request.headers.get('x-creem-signature')
+        : request.headers.get('x-signature');
+    secret =
+      provider === 'creem' ? env.CREEM_WEBHOOK_SECRET : env.LEMONSQUEEZY_WEBHOOK_SECRET;
 
-  const valid = await verifyWebhookSignature(rawBody, sigHeader, secret);
-  if (!valid) {
-    return Response.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    const valid = await verifyWebhookSignature(rawBody, sigHeader, secret);
+    if (!valid) {
+      return Response.json({ error: 'Invalid webhook signature' }, { status: 401 });
+    }
   }
 
-  const payload = JSON.parse(rawBody);
-  const order = normalizeWebhookEvent(provider, payload);
+  let payload;
+  if (provider === 'gumroad' && !String(request.headers.get('content-type') || '').includes('application/json')) {
+    payload = Object.fromEntries(new URLSearchParams(rawBody).entries());
+  } else {
+    payload = JSON.parse(rawBody);
+  }
+  const order =
+    provider === 'gumroad' ? normalizeGumroadPayload(payload) : normalizeWebhookEvent(provider, payload);
 
-  // Special case 1: Refund / dispute / chargeback -> immediately escalate to human
+  // Special case 1: Refund / dispute / chargeback -> record refund metric (idempotently) & escalate to human
   if (order.isHumanEscalation) {
+    const refundKvKey = `refund:${provider}:${order.orderId}`;
+    const alreadyRefunded = env.ORDERS_KV ? await env.ORDERS_KV.get(refundKvKey) : null;
+    if (!alreadyRefunded) {
+      await recordVerifiedWebhookMetric(env, 'order_refunded', order);
+      if (env.ORDERS_KV && order.orderId) {
+        await env.ORDERS_KV.put(
+          refundKvKey,
+          JSON.stringify({ ...order, refundedAt: new Date().toISOString() })
+        );
+      }
+    }
     await notifyHumanOperator(
       env,
       `Refund/Dispute (${provider}: ${order.eventType})`,
@@ -358,7 +451,7 @@ export async function handleFulfillmentRequest(request, env) {
     return Response.json({ ok: true, action: 'escalated_to_human', orderId: order.orderId });
   }
 
-  // Normal path: Completed order -> idempotent zero-touch fulfillment
+  // Normal path: Completed order -> idempotent zero-touch fulfillment + verified funnel metric
   if (order.isOrderComplete) {
     const kvKey = `order:${provider}:${order.orderId}`;
     if (env.ORDERS_KV) {
@@ -395,6 +488,7 @@ export async function handleFulfillmentRequest(request, env) {
         })
       );
     }
+    await recordVerifiedWebhookMetric(env, 'order_completed', order);
 
     // Instant live sale notification to Feishu / Telegram (silent if webhook secrets unset)
     await notifyHumanOperator(

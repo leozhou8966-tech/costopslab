@@ -230,11 +230,13 @@ export function formatDailyTrafficDigest(
     const sum7 = {};
     for (const d of funnelSummary.days.slice(0, 7)) {
       for (const [k, v] of Object.entries(d.counts || {})) {
-        sum7[k] = (sum7[k] || 0) + Number(v || 0);
+        if (typeof v === 'number') {
+          sum7[k] = Number(((sum7[k] || 0) + v).toFixed(2));
+        }
       }
     }
     const yCounts = funnelSummary.days.find((d) => d.date === yesterdayStr)?.counts || {};
-    funnelLine = `5. 转化漏斗(昨/7日)：算账 ${yCounts.calculator_used || 0}/${sum7.calculator_used || 0} · 导出 ${yCounts.result_exported || 0}/${sum7.result_exported || 0} · 模板下载 ${yCounts.template_downloaded || 0}/${sum7.template_downloaded || 0} · 商品页 ${yCounts.product_viewed || 0}/${sum7.product_viewed || 0} · 结账 ${yCounts.checkout_started || 0}/${sum7.checkout_started || 0} · 联盟点击 ${yCounts.affiliate_clicked || 0}/${sum7.affiliate_clicked || 0}`;
+    funnelLine = `5. 转化漏斗(昨/7日)：算账 ${yCounts.calculator_used || 0}/${sum7.calculator_used || 0} · 导出 ${yCounts.result_exported || 0}/${sum7.result_exported || 0} · 模板下载 ${yCounts.template_downloaded || 0}/${sum7.template_downloaded || 0} · 商品页 ${yCounts.product_viewed || 0}/${sum7.product_viewed || 0} · 联盟点击 ${yCounts.affiliate_clicked || 0}/${sum7.affiliate_clicked || 0} · 结账 ${yCounts.checkout_started || 0}/${sum7.checkout_started || 0} · 成交 ${yCounts.order_completed || 0}/${sum7.order_completed || 0} ($${Number(yCounts.revenueUsd || 0).toFixed(0)}/$${Number(sum7.revenueUsd || 0).toFixed(0)}) · 退款 ${yCounts.order_refunded || 0}/${sum7.order_refunded || 0} · 询价 ${yCounts.setup_inquiry_clicked || 0}/${sum7.setup_inquiry_clicked || 0}`;
   }
 
   // Rule-based optimization hint
