@@ -15,11 +15,11 @@
   },
   {
     "date": "2026-12-24",
-    "syncedAt": "2026-12-24T01:42:47.299Z",
+    "syncedAt": "2026-12-24T03:41:08.475Z",
     "totalModels": 480,
     "canonicalPaidModels": 322,
     "medianBlendedPer1M": 0.775,
-    "cheapest1MCtxBlended": 0.039,
+    "cheapest1MCtxBlended": 0.04,
     "cacheAdoptionPct": 71.4,
     "workloads": {
       "supportBotMonthlyUsd": 32.85,
