@@ -1,0 +1,27 @@
+{
+  "serviceName": "My Production Stack",
+  "defaultMaxLatencyMs": 3000,
+  "defaultTimeoutMs": 10000,
+  "targets": [
+    {
+      "name": "Main Website",
+      "url": "https://yourdomain.com/",
+      "expectedStatus": 200,
+      "maxLatencyMs": 2500
+    },
+    {
+      "name": "n8n Health Endpoint",
+      "url": "https://n8n.yourdomain.com/healthz",
+      "expectedStatus": 200,
+      "expectJsonKey": "status",
+      "expectJsonValue": "ok"
+    },
+    {
+      "name": "AI Cost Guard Worker",
+      "url": "https://ai-cost-guard-router.your-subdomain.workers.dev/health",
+      "expectedStatus": 200,
+      "expectJsonKey": "kvBound",
+      "expectJsonValue": "true"
+    }
+  ]
+}

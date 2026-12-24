@@ -1,40 +1,52 @@
 {
-  "disclosureText": "Transparency notice: Some outbound links on this site may be affiliate links. If you sign up through them, CostOpsLab may earn a referral commission at zero extra cost to you. All pricing formulas and live API rates are calculated from published public rates independently of affiliate partnerships.",
+  "disclosureText": "Transparency notice: Some outbound links on this site may be affiliate links (marked with rel=\"sponsored\"). If you sign up through them, CostOpsLab may earn a referral commission at zero extra cost to you. All pricing formulas, live API rates, and scenario recommendations are calculated strictly from published public rates and your inputs—never ordered by commission.",
   "affiliates": {
     "make": {
       "name": "Make.com",
       "url": "https://www.make.com/en/register",
-      "commissionNote": "35% recurring for 12 months via Make Partner Program (replace url with affiliate link once approved)",
-      "cta": "Try Make Free (1,000 ops/mo)"
+      "isAffiliate": false,
+      "programStatus": "pending_application",
+      "commissionNote": "Commercial Make Affiliate Program: 35% for 12 months from signup (replace url after approval at make.com/affiliate)",
+      "cta": "Try Make Free (1,000 credits/mo)"
     },
     "vps_hetzner": {
-      "name": "Hostinger VPS (n8n Hosting)",
-      "url": "https://www.hostinger.com?REFERRALCODE=ZAVLEOZHOHLX",
-      "commissionNote": "20% referral commission up to $245/sale via Hostinger Refer & Earn (LIVE)",
-      "cta": "Deploy n8n on VPS (20% Off)"
+      "name": "Hostinger VPS",
+      "url": "https://www.hostinger.com/vps-hosting",
+      "isAffiliate": false,
+      "programStatus": "removed_personal_referral_pending_commercial_affiliate",
+      "commissionNote": "Personal REFERRALCODE removed to comply with Hostinger Referral Program terms (commercial sites must use the Hostinger Affiliate Program at hostinger.com/affiliates). Replace url once commercial Affiliate account is approved.",
+      "cta": "Compare Hostinger VPS Plans"
     },
     "vps_digitalocean": {
       "name": "DigitalOcean",
-      "url": "https://www.digitalocean.com/",
-      "commissionNote": "10% recurring or $200 cloud referral credit",
-      "cta": "Explore DigitalOcean VPS"
+      "url": "https://www.digitalocean.com/products/droplets",
+      "isAffiliate": false,
+      "programStatus": "none",
+      "commissionNote": "Neutral VPS reference option (no affiliate link configured)",
+      "cta": "Compare DigitalOcean Droplets"
     },
     "elevenlabs": {
       "name": "ElevenLabs",
       "url": "https://try.elevenlabs.io/enawqjgui4u9",
-      "commissionNote": "22% recurring for 12 months via PartnerStack (LIVE)",
-      "cta": "Estimate & Test ElevenLabs"
+      "isAffiliate": true,
+      "programStatus": "active_commercial",
+      "commissionNote": "ElevenLabs Creator Affiliate Program via PartnerStack (22% on Starter/Creator/Pro/Scale, 11% on Business for first 12 months; subject to program eligibility terms)",
+      "cta": "Compare ElevenLabs Plans"
     },
     "openrouter": {
       "name": "OpenRouter",
       "url": "https://openrouter.ai/",
-      "commissionNote": "Unified API across 479+ models",
+      "isAffiliate": false,
+      "programStatus": "none",
+      "commissionNote": "Unified routing API across 480+ models (no affiliate link)",
       "cta": "Compare Models on OpenRouter"
     },
     "n8n_cloud": {
       "name": "n8n Cloud",
       "url": "https://n8n.io/cloud/",
-      "commissionNote": "30% first-year recurring commission via n8n Official Affiliate Program (replace url once PartnerStack link approved)",
+      "isAffiliate": false,
+      "programStatus": "pending_application",
+      "commissionNote": "n8n Cloud Affiliate Program: 30% first-year recurring (requires review/approval at n8n.io/affiliates; replace url once approved)",
       "cta": "Try n8n Cloud (Zero Server Ops)"
     }
   },
@@ -49,9 +61,9 @@
       "ctaLabel": "Get the n8n pack — $29",
       "summary": "Set up n8n on your VPS with PostgreSQL, Caddy HTTPS, a backup script, and three importable workflows.",
       "highlights": [
-        "Docker Compose stack with n8n, PostgreSQL 16, and Caddy automatic HTTPS",
-        "PostgreSQL backup script with gzip compression, SHA-256 checksums, and 14-day retention (configure cron for daily backups; files are not encrypted)",
-        "3 importable n8n workflows: Webhook Fulfillment, AI Credit Monitor (6h OpenRouter check), and Uptime Sentinel"
+        "Hardened Docker Compose stack (pinned n8n version, N8N_PROXY_HOPS=1, log rotation, PostgreSQL 16, Caddy auto-HTTPS)",
+        "PostgreSQL backup script with --clean --if-exists, gzip compression, SHA-256 checksums, and 14-day retention (configure cron; files are not encrypted)",
+        "3 importable n8n workflows: HMAC-Verified Webhook Fulfillment, OpenRouter Credit Monitor (6h), and Generic Uptime & Latency Sentinel"
       ],
       "includedFiles": [
         "docker-compose.yml",
@@ -78,13 +90,14 @@
       "ctaLabel": "Get Cost Guard — $19",
       "summary": "Route AI requests through a Cloudflare Worker that can switch models and reject requests based on recorded daily spend.",
       "highlights": [
-        "Cloudflare Worker proxy for OpenAI-compatible JSON and SSE streaming (stream: true) calls",
+        "Cloudflare Worker proxy with 30+ built-in model rates, CUSTOM_RATES_JSON override, CORS, and SSE streaming (stream: true) support",
         "Switches to a lower-cost model at 80% of daily budget (configurable) and returns HTTP 429 once recorded spend reaches the limit",
-        "Tracks recorded daily spend in Cloudflare KV with webhook alerts (free-tier eligibility depends on usage; keep provider limits enabled)"
+        "Best-effort KV daily spend tracking with per-day deduplicated webhook alerts + local self-test (KV is non-atomic under high concurrency — always keep provider hard caps enabled)"
       ],
       "includedFiles": [
         "src/cost-guard-worker.js",
         "wrangler.toml",
+        "test-local.mjs",
         "README.md"
       ],
       "checkoutUrl": "https://www.creem.io/product/prod_3tTQIWfu4AKxFI48AvY6ps",
@@ -105,17 +118,17 @@
       "referenceProductId": "n8n-production-starter-pack",
       "badge": "Best value",
       "ctaLabel": "Get both kits — $39",
-      "summary": "Get both kits plus the fulfillment Worker and anomaly monitoring script.",
+      "summary": "Get both kits plus the standalone fulfillment Worker (Creem, Lemon Squeezy & Gumroad) and uptime sentinel script.",
       "highlights": [
         "Self-Hosted n8n Production Starter Pack (Docker Compose, Postgres 16, Caddy, backup script, 3 workflows)",
-        "AI API Cost Guard & Multi-Model Router Kit (request-level Cloudflare Worker router & spend guard)",
-        "2 bonus tools: Creem/Lemon Squeezy Fulfillment Worker + Anomaly Monitoring Script"
+        "AI API Cost Guard & Multi-Model Router Kit (request-level Cloudflare Worker router, 30+ rates, deduped alerts, local tests)",
+        "2 standalone bonus tools with READMEs & local tests: Fulfillment Worker (Creem / Lemon Squeezy / Gumroad) + Generic Uptime & Health Sentinel"
       ],
       "includedFiles": [
         "01-n8n-production-starter-pack/ (8 files)",
-        "02-ai-cost-guard-kit/ (3 files)",
-        "03-webhook-fulfillment-worker/ (fulfillment-worker.js, wrangler.toml)",
-        "04-anomaly-sentinel/ (sentinel.mjs)"
+        "02-ai-cost-guard-kit/ (4 files incl. test-local.mjs)",
+        "03-webhook-fulfillment-worker/ (4 files: Worker, wrangler.toml, README, test-local.mjs)",
+        "04-anomaly-sentinel/ (4 files: sentinel.mjs, config.example.json, README, test-local.mjs)"
       ],
       "checkoutUrl": "https://www.creem.io/product/prod_5W8e8kdc0s524trKShBfsp",
       "fallbackCheckoutUrl": "https://costopslab.gumroad.com/l/nvxsyk",

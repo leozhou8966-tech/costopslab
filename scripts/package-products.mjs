@@ -142,19 +142,13 @@ async function main() {
     path.join(bundleStage, '02-ai-cost-guard-kit')
   );
   await copyRecursive(
-    path.join(ROOT, 'worker'),
+    path.join(PRODUCTS_DIR, 'solo-ops-bonus/03-webhook-fulfillment-worker'),
     path.join(bundleStage, '03-webhook-fulfillment-worker')
   );
-  await fs.copyFile(
-    path.join(ROOT, 'scripts/sentinel.mjs'),
-    path.join(bundleStage, '04-anomaly-sentinel/sentinel.mjs')
-  ).catch(async () => {
-    await fs.mkdir(path.join(bundleStage, '04-anomaly-sentinel'), { recursive: true });
-    await fs.copyFile(
-      path.join(ROOT, 'scripts/sentinel.mjs'),
-      path.join(bundleStage, '04-anomaly-sentinel/sentinel.mjs')
-    );
-  });
+  await copyRecursive(
+    path.join(PRODUCTS_DIR, 'solo-ops-bonus/04-anomaly-sentinel'),
+    path.join(bundleStage, '04-anomaly-sentinel')
+  );
 
   const targets = [
     {

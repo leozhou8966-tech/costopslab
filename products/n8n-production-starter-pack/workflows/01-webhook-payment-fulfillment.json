@@ -1,45 +1,80 @@
 {
-  "name": "01 - Digital Product Webhook Fulfillment (Creem / Lemon Squeezy)",
+  "name": "01 - Digital Product Webhook Fulfillment (HMAC Verified + Idempotent)",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
         "path": "order-fulfillment",
-        "responseMode": "onReceived",
-        "options": {}
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
       },
       "id": "webhook-trigger-1",
       "name": "MoR Order Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [220, 300]
+      "position": [200, 320]
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst eventName = body.eventType || body.meta?.event_name || 'unknown';\nconst isRefund = /refund|dispute|chargeback/i.test(eventName);\nconst email = body.object?.customer?.email || body.data?.attributes?.user_email || '';\nconst orderId = body.object?.order?.id || body.data?.id || 'ord_' + Date.now();\nconst productName = body.object?.product?.name || body.data?.attributes?.first_order_item?.product_name || 'Digital Pack';\nconst licenseKey = 'COL-' + Buffer.from(orderId + ':' + email).toString('base64').replace(/[^A-Z0-9]/gi, '').slice(0, 16).toUpperCase();\nreturn [{ json: { eventName, isRefund, email, orderId, productName, licenseKey } }];"
+        "jsCode": "const crypto = require('crypto');\nconst item = $input.first();\nconst headers = Object.fromEntries(Object.entries(item.json.headers || {}).map(([k, v]) => [k.toLowerCase(), String(v || '')]));\nconst body = item.json.body && typeof item.json.body === 'object' ? item.json.body : item.json;\nconst rawBody = typeof item.binary?.data === 'string' ? item.binary.data : (typeof item.json.rawBody === 'string' ? item.json.rawBody : JSON.stringify(body));\n\nconst creemSig = headers['creem-signature'] || headers['x-creem-signature'] || '';\nconst lsSig = headers['x-signature'] || '';\nconst provider = creemSig ? 'creem' : (lsSig ? 'lemonsqueezy' : 'unknown');\nconst secret = provider === 'creem' ? ($env.CREEM_WEBHOOK_SECRET || '') : (provider === 'lemonsqueezy' ? ($env.LEMONSQUEEZY_WEBHOOK_SECRET || '') : '');\nconst suppliedSig = (creemSig || lsSig).replace(/^sha256=/i, '').trim().toLowerCase();\n\nlet signatureValid = false;\nif (secret && suppliedSig) {\n  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex').toLowerCase();\n  const a = Buffer.from(suppliedSig, 'utf8');\n  const b = Buffer.from(expected, 'utf8');\n  signatureValid = a.length === b.length && crypto.timingSafeEqual(a, b);\n}\n\nif (!signatureValid) {\n  return [{ json: { action: 'unauthorized', statusCode: 401, error: 'Invalid or missing webhook HMAC signature' } }];\n}\n\nconst eventName = String(body.eventType || body.meta?.event_name || 'unknown');\nconst isRefund = /refund|dispute|chargeback/i.test(eventName);\nconst isOrderComplete = /^(checkout\\.completed|order\\.paid|order\\.created|order_created)$/i.test(eventName);\nconst email = String(body.object?.customer?.email || body.data?.attributes?.user_email || '').trim();\nconst orderId = String(body.object?.order?.id || body.object?.id || body.data?.id || '');\nconst productName = String(body.object?.product?.name || body.data?.attributes?.first_order_item?.product_name || 'Digital Pack');\n\nif (isRefund) {\n  return [{ json: { action: 'escalate', statusCode: 200, provider, eventName, email, orderId, productName } }];\n}\n\nif (!isOrderComplete || !email || !orderId) {\n  return [{ json: { action: 'ignored', statusCode: 200, provider, eventName, reason: 'Non-fulfillment event or missing email/orderId' } }];\n}\n\n// Workflow-level idempotency cache (prevents duplicate emails on webhook retries)\nconst store = $getWorkflowStaticData('global');\nstore.fulfilledOrders = Array.isArray(store.fulfilledOrders) ? store.fulfilledOrders : [];\nconst dedupeId = provider + ':' + orderId;\nif (store.fulfilledOrders.includes(dedupeId)) {\n  return [{ json: { action: 'duplicate', statusCode: 200, provider, orderId } }];\n}\nstore.fulfilledOrders.push(dedupeId);\nif (store.fulfilledOrders.length > 500) store.fulfilledOrders = store.fulfilledOrders.slice(-500);\n\nconst signingSecret = $env.LICENSE_SIGNING_SECRET || secret;\nconst hash = crypto.createHmac('sha256', signingSecret).update(orderId + ':' + email).digest('hex').toUpperCase();\nconst licenseKey = 'LIC-' + hash.slice(0, 4) + '-' + hash.slice(4, 8) + '-' + hash.slice(8, 12) + '-' + hash.slice(12, 16);\n\nreturn [{ json: { action: 'fulfill', statusCode: 200, provider, eventName, email, orderId, productName, licenseKey } }];"
       },
-      "id": "normalize-order-2",
-      "name": "Normalize & Generate License",
+      "id": "verify-and-normalize-2",
+      "name": "Verify HMAC, Dedupe & Sign License",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [460, 300]
+      "position": [440, 320]
     },
     {
       "parameters": {
         "conditions": {
-          "boolean": [
+          "string": [
             {
-              "value1": "={{ $json.isRefund }}",
-              "value2": true
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "unauthorized"
             }
           ]
         }
       },
-      "id": "check-refund-3",
+      "id": "if-unauth-3",
+      "name": "Invalid Signature?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [680, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error }) }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "respond-401-4",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [920, 140]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "escalate"
+            }
+          ]
+        }
+      },
+      "id": "check-refund-5",
       "name": "Is Refund or Dispute?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [700, 300]
+      "position": [920, 380]
     },
     {
       "parameters": {
@@ -49,11 +84,30 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ text: '[URGENT] Refund/Dispute on order ' + $json.orderId + ' (' + $json.email + ') - Event: ' + $json.eventName }) }}"
       },
-      "id": "alert-human-4",
+      "id": "alert-human-6",
       "name": "Escalate Dispute to Human",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [960, 180]
+      "position": [1160, 260],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "fulfill"
+            }
+          ]
+        }
+      },
+      "id": "check-fulfill-7",
+      "name": "Should Fulfill Order?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1160, 480]
     },
     {
       "parameters": {
@@ -70,27 +124,59 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ from: $env.FROM_EMAIL || 'downloads@yourdomain.com', to: [$json.email], subject: 'Your download & license key: ' + $json.productName, text: 'Thanks for your order!\\n\\nProduct: ' + $json.productName + '\\nOrder ID: ' + $json.orderId + '\\nLicense Key: ' + $json.licenseKey + '\\nDownload URL: ' + ($env.DOWNLOAD_PORTAL_URL || 'https://yourdomain.com/packs/') }) }}"
+        "jsonBody": "={{ JSON.stringify({ from: $env.FROM_EMAIL || 'downloads@yourdomain.com', to: [$json.email], subject: 'Your download & license key: ' + $json.productName, text: 'Thanks for your order!\\n\\nProduct: ' + $json.productName + '\\nOrder ID: ' + $json.orderId + '\\nLicense Key: ' + $json.licenseKey + '\\nDownload URL: ' + ($env.DOWNLOAD_PORTAL_URL || 'https://yourdomain.com/downloads/') }) }}"
       },
-      "id": "send-email-5",
+      "id": "send-email-8",
       "name": "Send Auto-Delivery Email (Resend)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [960, 420]
+      "position": [1400, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, action: $json.action || 'processed' }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "respond-200-9",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1640, 380]
     }
   ],
   "connections": {
     "MoR Order Webhook": {
-      "main": [[{ "node": "Normalize & Generate License", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Verify HMAC, Dedupe & Sign License", "type": "main", "index": 0 }]]
     },
-    "Normalize & Generate License": {
-      "main": [[{ "node": "Is Refund or Dispute?", "type": "main", "index": 0 }]]
+    "Verify HMAC, Dedupe & Sign License": {
+      "main": [[{ "node": "Invalid Signature?", "type": "main", "index": 0 }]]
+    },
+    "Invalid Signature?": {
+      "main": [
+        [{ "node": "Respond 401 Unauthorized", "type": "main", "index": 0 }],
+        [{ "node": "Is Refund or Dispute?", "type": "main", "index": 0 }]
+      ]
     },
     "Is Refund or Dispute?": {
       "main": [
         [{ "node": "Escalate Dispute to Human", "type": "main", "index": 0 }],
-        [{ "node": "Send Auto-Delivery Email (Resend)", "type": "main", "index": 0 }]
+        [{ "node": "Should Fulfill Order?", "type": "main", "index": 0 }]
       ]
+    },
+    "Escalate Dispute to Human": {
+      "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]]
+    },
+    "Should Fulfill Order?": {
+      "main": [
+        [{ "node": "Send Auto-Delivery Email (Resend)", "type": "main", "index": 0 }],
+        [{ "node": "Respond 200 OK", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send Auto-Delivery Email (Resend)": {
+      "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]]
     }
   },
   "settings": { "executionOrder": "v1" }
