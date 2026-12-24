@@ -14,6 +14,7 @@ DEFAULT_DOWNLOAD_URL = "https://costopslab.com/packs/"
 # Configure secrets via `wrangler secret put`:
 # - CREEM_WEBHOOK_SECRET
 # - LEMONSQUEEZY_WEBHOOK_SECRET
+# - GUMROAD_WEBHOOK_SECRET
 # - LICENSE_SIGNING_SECRET
 # - RESEND_API_KEY
 # - FEISHU_WEBHOOK_URL (optional)

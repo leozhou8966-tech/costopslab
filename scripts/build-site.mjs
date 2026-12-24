@@ -866,7 +866,7 @@ Worked example (estimates only, default inputs at 15,000 runs × 6 steps):
       <div class="cta-banner mt-3">
         <div>
           <h3 style="margin:0;color:#fff;" id="savingsHeadline">${renderSavingsHeadline(zapierRow, makeRow, selfRow)}</h3>
-          <p id="selfOffer">Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below. Need hands-on guidance? <a href="/packs/#setup-assistance" style="color:#93c5fd;">Send a setup inquiry</a>.</p>
+          <p id="selfOffer">Want to self-host n8n without piecing together Postgres backups and Caddy TLS headers? Start with our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener" style="color:#93c5fd;">free MIT repo</a>, or get the full $29 starter pack ($39 bundled with AI Spend Guard). Prefer zero server maintenance? Compare managed n8n Cloud or Make below.</p>
         </div>
         <div class="flex-row">
           <a class="btn btn-emerald" href="/packs/#n8n-production-starter-pack" id="selfPack">Inspect $29 Starter Pack</a>
@@ -2113,19 +2113,6 @@ export function buildPacksStorePage(site, monetization, catalog, releaseMeta = {
         <li><strong>Already have Postgres backup cron + request-level spend guards running?</strong> You don't need a starter kit.</li>
       </ul>
     </div>
-
-    <section class="card mt-2" id="setup-assistance" aria-label="Setup assistance inquiry">
-      <div class="flex-row" style="justify-content:space-between;align-items:center;gap:16px;">
-        <div style="max-width:680px;">
-          <span class="pill">Inquiry Only • No Upfront Checkout</span>
-          <h3 class="mt-1">Need Hands-On Setup Assistance?</h3>
-          <p class="muted" style="margin:0;font-size:0.88rem;">All packs above are self-serve digital downloads. If your team prefers guided VPS/n8n setup or an AI cost architecture review, send a brief email with your target VPS provider, approximate monthly workflow runs, and stack. We review fit and scope over email first — no upfront payment and no guaranteed turnaround window until scope is confirmed.</p>
-        </div>
-        <div class="flex-row">
-          <a class="btn btn-outline" href="mailto:${escapeHtml(site.contactEmail)}?subject=${encodeURIComponent('Setup Assistance Inquiry — CostOpsLab')}&amp;body=${encodeURIComponent('Hi Leo,\n\nI would like to inquire about setup assistance.\n- Current stack / VPS provider:\n- Approximate monthly workflow runs:\n- What I need help with:\n')}" data-evt="setup_inquiry_clicked">Request Setup Assistance →</a>
-        </div>
-      </div>
-    </section>
 
     <div class="cta-banner">
       <div>

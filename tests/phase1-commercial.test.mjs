@@ -182,21 +182,17 @@ test('Phase 1.3: Objective scenario recommendations on Automation TCO and Voice 
   assert.match(elements.tcoRecHeadline.textContent, /Stay on Make Free \(\$0\/mo\)/);
 });
 
-test('Phase 1.4: Setup Assistance is inquiry-only on /packs/ while preserving $19 / $29 / $39 prices', () => {
+test('Phase 1.4: /packs/ preserves $19 / $29 / $39 self-serve pricing and defers custom setup service offers', () => {
   const packsHtml = fs.readFileSync(path.join(ROOT, 'dist/packs/index.html'), 'utf8');
-  assert.ok(packsHtml.includes('id="setup-assistance"'));
-  assert.ok(packsHtml.includes('Request Setup Assistance'));
-  assert.ok(packsHtml.includes('data-evt="setup_inquiry_clicked"'));
-  assert.ok(packsHtml.includes('mailto:support@costopslab.com'));
-  assert.ok(packsHtml.includes('Inquiry Only • No Upfront Checkout'));
-  assert.ok(packsHtml.includes('no upfront payment'));
+  assert.ok(!packsHtml.includes('id="setup-assistance"'));
   assert.ok(!packsHtml.includes('$199'));
   assert.ok(!packsHtml.includes('48-hour'));
 
-  // Prices preserved
+  // Prices and non-atomic KV disclosure preserved
   assert.ok(packsHtml.includes('Get Cost Guard — $19'));
   assert.ok(packsHtml.includes('Get the n8n pack — $29'));
   assert.ok(packsHtml.includes('Get both kits — $39'));
+  assert.ok(packsHtml.includes('non-atomic under high concurrency'));
 });
 
 test('Phase 1.5: End-to-end funnel telemetry (partner, setup_inquiry, verified Creem/Gumroad orders & refunds)', async () => {
