@@ -12,11 +12,17 @@ import {
   roundMoney,
   toUsdCents,
 } from '../lib/pricing.mjs';
+import {
+  annotateModelAnomalies,
+  selectCleanCanonicalPaidModels,
+} from '../lib/catalog-quality.mjs';
 import { SITE_CSS, escapeHtml, renderLayout, renderPriceAlertBox } from '../lib/templates.mjs';
 import {
   buildAboutPage,
   buildCheapestLlmsGuide,
   buildFreeN8nTemplatePage,
+  buildGuidesIndexPage,
+  buildNotFoundPage,
   buildPriceChangesPage,
   buildPricingFindingsGuide,
   buildPrivacyPage,
@@ -60,15 +66,14 @@ function selectFlagshipModelsForComparisons(models) {
   const seen = new Set();
 
   for (const provider of MAJOR_PROVIDERS) {
-    const candidates = models
+    const candidates = selectCleanCanonicalPaidModels(models)
       .filter((m) => {
-        if (m.provider !== provider || m.isFree) return false;
-        if (m.id.includes(':')) return false;
+        if (m.provider !== provider) return false;
         const low = m.id.toLowerCase();
         if (/(guard|embed|moderation|tts|whisper|dall-e|image|audio|-\d{4}$)/.test(low)) {
           return false;
         }
-        return m.promptPer1M > 0 && m.completionPer1M > 0;
+        return true;
       })
       .sort((a, b) => b.created - a.created);
 
@@ -174,21 +179,52 @@ export function renderProductCardsHtml(site, monetization, compact = false) {
 }
 
 function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
-  const defaultA = flagshipModels[0] || catalog.models[0];
+  const cleanPaid = selectCleanCanonicalPaidModels(catalog.models);
+  const defaultA = flagshipModels[0] || cleanPaid[0] || catalog.models[0];
   const defaultB =
     flagshipModels.find(
       (m) => m.provider !== defaultA.provider && m.blendedPer1M < defaultA.blendedPer1M * 0.4
     ) ||
     flagshipModels.find((m) => m.provider !== defaultA.provider) ||
+    cleanPaid[1] ||
     catalog.models[1];
   const budgetPick =
-    catalog.models
-      .filter((m) => !m.isFree && !m.id.includes(':') && m.blendedPer1M > 0.03 && m.blendedPer1M < 0.6)
+    cleanPaid
+      .filter(
+        (m) =>
+          MAJOR_PROVIDERS.includes(m.provider) &&
+          m.blendedPer1M > 0.05 &&
+          m.blendedPer1M <= 0.6
+      )
       .sort((a, b) => (b.created || 0) - (a.created || 0))[0] || defaultB;
   const deepseekPick =
-    catalog.models.find((m) => m.provider === 'deepseek' && !m.isFree && !m.id.includes(':')) || budgetPick;
+    cleanPaid
+      .filter((m) => m.provider === 'deepseek')
+      .sort((a, b) => (b.created || 0) - (a.created || 0))[0] || budgetPick;
   const geminiPick =
-    catalog.models.find((m) => m.provider === 'google' && !m.isFree && !m.id.includes(':')) || defaultB;
+    cleanPaid
+      .filter((m) => m.provider === 'google' && /flash/i.test(m.id))
+      .sort((a, b) => (b.created || 0) - (a.created || 0))[0] ||
+    cleanPaid.find((m) => m.provider === 'google') ||
+    defaultB;
+
+  // Pre-populate static <option> list so crawlers and slow/failed JS never see empty selects
+  const ssrOptions = Array.from(
+    new Map(
+      [defaultA, defaultB, geminiPick, deepseekPick, budgetPick, ...flagshipModels, ...cleanPaid.slice(0, 15)]
+        .filter(Boolean)
+        .map((m) => [m.id, m])
+    ).values()
+  );
+  const renderSsrOptions = (selectedId) =>
+    ssrOptions
+      .map(
+        (m) =>
+          `<option value="${escapeHtml(m.id)}"${m.id === selectedId ? ' selected' : ''}>${escapeHtml(
+            `${m.name} ($${m.promptPer1M} / $${m.completionPer1M})`
+          )}</option>`
+      )
+      .join('');
 
   const sampleUsage = { requestsPerDay: 2000, inputTokens: 1200, outputTokens: 450, cacheHitRate: 0.25 };
   const costA = calculateLlmMonthlyCost(defaultA, sampleUsage);
@@ -199,13 +235,13 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
     <section class="hero">
       <div class="hero-badge">Synced Daily • ${catalog.stats.totalModels} Live LLM APIs • Built for AI Agencies &amp; Automation Builders</div>
       <h1>Know What Your AI Automations Cost Before They Eat Your Profit</h1>
-      <p class="lead">Compare live token pricing across ${catalog.stats.totalModels} models (including prompt caching), stress-test client automation retainer margins, and benchmark Zapier, Make.com, n8n Cloud, and $6/mo self-hosted VPS bills. Runs 100% client-side, zero login.</p>
+      <p class="lead">Compare live OpenRouter token pricing across ${catalog.stats.totalModels} models (including prompt caching), stress-test client automation retainer margins, and benchmark Zapier, Make.com, n8n Cloud, and $6/mo self-hosted VPS bills. Runs 100% client-side, zero login.</p>
     </section>
 
     <section class="card" aria-label="Interactive LLM API Cost Calculator">
       <div class="flex-row" style="justify-content:space-between;margin-bottom:12px;">
         <h2 style="margin:0;">LLM API Monthly Cost Calculator</h2>
-        <span class="pill">Prompt Cache Included</span>
+        <span class="pill">Cache Read + Write Modeled</span>
       </div>
 
       <div class="preset-row" aria-label="Quick presets">
@@ -220,12 +256,12 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         <label class="field">
           Model A (Primary)
           <input id="filterA" class="mini-filter" type="search" placeholder="Filter ${catalog.stats.totalModels} models (e.g. claude, gpt, deepseek)..." aria-label="Filter Model A" />
-          <select id="modelA"></select>
+          <select id="modelA">${renderSsrOptions(defaultA.id)}</select>
         </label>
         <label class="field">
           Model B (Alternative)
           <input id="filterB" class="mini-filter" type="search" placeholder="Filter ${catalog.stats.totalModels} models..." aria-label="Filter Model B" />
-          <select id="modelB"></select>
+          <select id="modelB">${renderSsrOptions(defaultB.id)}</select>
         </label>
         <label class="field">
           Requests / Day
@@ -249,19 +285,21 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         <div class="stat-box" id="boxA">
           <div class="stat-label" id="labelA">${escapeHtml(defaultA.name)}</div>
           <div class="stat-value" id="monthlyA">${formatUsd(costA.monthlyUsd)}/mo</div>
-          <div class="stat-sub" id="subA">Annual: ${formatUsd(costA.annualUsd)} • In $${defaultA.promptPer1M}/1M • Out $${defaultA.completionPer1M}/1M</div>
+          <div class="stat-sub" id="subA">Annual (365d): ${formatUsd(costA.annualUsd)} • In $${defaultA.promptPer1M}/1M • Out $${defaultA.completionPer1M}/1M</div>
         </div>
         <div class="stat-box" id="boxB">
           <div class="stat-label" id="labelB">${escapeHtml(defaultB.name)}</div>
           <div class="stat-value" id="monthlyB">${formatUsd(costB.monthlyUsd)}/mo</div>
-          <div class="stat-sub" id="subB">Annual: ${formatUsd(costB.annualUsd)} • In $${defaultB.promptPer1M}/1M • Out $${defaultB.completionPer1M}/1M</div>
+          <div class="stat-sub" id="subB">Annual (365d): ${formatUsd(costB.annualUsd)} • In $${defaultB.promptPer1M}/1M • Out $${defaultB.completionPer1M}/1M</div>
         </div>
         <div class="stat-box highlight-winner">
           <div class="stat-label">Estimated Annual Difference</div>
           <div class="stat-value" id="savingsVal">${formatUsd(Math.abs(costA.annualUsd - costB.annualUsd))}/yr</div>
-          <div class="stat-sub" id="savingsSub">Based on 30-day billing cycle &amp; cache hit rate.</div>
+          <div class="stat-sub" id="savingsSub">30-day month / 365-day year with prompt cache read &amp; write.</div>
         </div>
       </div>
+
+      <div id="calcAnomalyNote" class="honest-box" style="display:none;margin-top:12px;border-left-color:var(--amber);background:var(--amber-bg);font-size:0.84rem;"></div>
 
       <div class="cost-bars" aria-label="Visual monthly spend comparison">
         <div class="cost-bars-head">
@@ -280,6 +318,10 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
         </div>
       </div>
 
+      <p class="muted mt-1" style="font-size:0.8rem;margin-bottom:0;">
+        Note: Reasoning models bill hidden thinking tokens at the <strong>output</strong> token rate — increase Avg Output Tokens accordingly when benchmarking reasoning workloads.
+      </p>
+
       <div class="calc-toolbar">
         <div class="flex-row">
           <button type="button" class="btn btn-outline btn-sm" id="copyShareLlm">Copy Share Link</button>
@@ -287,17 +329,21 @@ function buildHomePage(site, monetization, catalog, flagshipModels, pairs) {
           <a class="btn btn-outline btn-sm" href="/models/">All ${catalog.stats.totalModels} Models →</a>
         </div>
         <div class="calc-note" id="llmContextTip">
-          Running uncapped API keys? <a href="/packs/#ai-cost-guard-kit">See the $19 Worker daily spend circuit-breaker</a> or <a href="/templates/multi-provider-ai-cost-guard/">grab the free n8n spend alert JSON</a>.
+          Want hourly billing alerts? <a href="/templates/multi-provider-ai-cost-guard/">Grab the free 18-node n8n spend alert JSON</a> or <a href="/packs/#ai-cost-guard-kit">see the $19 Worker spend guard</a>.
         </div>
       </div>
 
       <details class="formula-box">
         <summary>Methodology, exact formula &amp; data source</summary>
-        <div class="formula-code">monthlyReqs = requestsPerDay × 30
-inputUsd    = (monthlyReqs × inputTokens / 1e6) × ((1 - cacheRate) × inRate + cacheRate × cacheReadRate)
-outputUsd   = (monthlyReqs × outputTokens / 1e6) × outRate
-monthlyUsd  = inputUsd + outputUsd</div>
-        <p style="margin:6px 0 0;">Rates are synced daily from OpenRouter's public API (automatic fallback to LiteLLM's open pricing JSON). Reflects public list prices; excludes batch API discounts and enterprise commitments. Raw CSV/JSON &amp; daily historical index snapshots available on <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">GitHub</a>.</p>
+        <div class="formula-code">monthlyReqs  = requestsPerDay × 30
+missTokens   = monthlyReqs × inputTokens × (1 - cacheHitRate)
+writeTokens  = cacheHitRate > 0 ? missTokens × 0.10 : 0
+freshTokens  = missTokens - writeTokens
+inputUsd     = (freshTokens × inRate + writeTokens × cacheWriteRate + hitTokens × cacheReadRate) / 1e6
+outputUsd    = (monthlyReqs × outputTokens / 1e6) × outRate
+monthlyUsd   = inputUsd + outputUsd
+annualUsd    = (monthlyUsd / 30) × 365</div>
+        <p style="margin:6px 0 0;">Rates are synced daily from OpenRouter's public routing API (automatic fallback to LiteLLM's open pricing JSON). Aggregator routing rates may differ from direct vendor list prices, batch API discounts, or enterprise commitments. Where a provider charges an explicit cache-write rate (e.g., Anthropic), 10% of cache misses are modeled as cache-creation tokens; otherwise <code>cacheWriteRate = inRate</code>. Raw CSV/JSON &amp; daily historical index snapshots available on <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live" target="_blank" rel="noopener">GitHub</a>.</p>
       </details>
     </section>
 
@@ -343,13 +389,13 @@ monthlyUsd  = inputUsd + outputUsd</div>
     <div class="grid-2">
       <div class="card card-featured">
         <span class="pill pill-dark">Live Data Report</span>
-        <h3 class="mt-1"><a href="/guides/470-llm-api-pricing-findings/">I Analyzed ${catalog.stats.totalModels} LLM API Prices — 5 Counter-Intuitive Findings</a></h3>
-        <p class="muted" style="font-size:0.88rem;">2,300× price spread, 80×+ output-token traps, 98% prompt-cache discounts, and why tokens are often not your biggest production bill.</p>
+        <h3 class="mt-1"><a href="/guides/llm-api-pricing-findings/">I Analyzed ${catalog.stats.totalModels} LLM API Prices — 5 Counter-Intuitive Findings</a></h3>
+        <p class="muted" style="font-size:0.88rem;">Verified price spread across paid endpoints, output-token multipliers, prompt-cache discounts, and why tokens are often not your biggest production bill.</p>
       </div>
       <div class="card">
         <span class="pill pill-green">Synced Daily</span>
         <h3 class="mt-1"><a href="/guides/cheapest-llm-apis-live-ranking/">Cheapest LLM APIs Live Ranking</a></h3>
-        <p class="muted" style="font-size:0.88rem;">Lowest-cost paid models, highest prompt-cache discounts, and largest context windows updated automatically.</p>
+        <p class="muted" style="font-size:0.88rem;">Lowest-cost verified paid models, highest prompt-cache discounts, and largest context windows updated automatically.</p>
       </div>
       <div class="card">
         <span class="pill">Break-Even Math</span>
@@ -363,7 +409,7 @@ monthlyUsd  = inputUsd + outputUsd</div>
       </div>
     </div>
 
-    ${renderPriceAlertBox()}
+    ${renderPriceAlertBox({ modelCount: catalog.stats.totalModels })}
 
     <div class="cta-banner">
       <div>
@@ -379,8 +425,15 @@ monthlyUsd  = inputUsd + outputUsd</div>
 
   const extraScript = `
     (async function(){
-      const res = await fetch('/data/models-compact.json');
-      const models = await res.json();
+      let models = [];
+      try {
+        const res = await fetch('/data/models-compact.json');
+        models = await res.json();
+      } catch {
+        return;
+      }
+      if (!Array.isArray(models) || models.length === 0) return;
+
       const selA = document.getElementById('modelA');
       const selB = document.getElementById('modelB');
       const filterA = document.getElementById('filterA');
@@ -392,10 +445,19 @@ monthlyUsd  = inputUsd + outputUsd</div>
         sel.innerHTML = '';
         const list = q ? models.filter(m => (m.name + ' ' + m.id + ' ' + m.provider).toLowerCase().includes(q)) : models;
         for (const m of list) {
-          sel.add(new Option(m.name + ' ($' + m.in + ' / $' + m.out + ')', m.id));
+          const flag = m.suspect ? ' ⚠' : '';
+          sel.add(new Option(m.name + flag + ' ($' + m.in + ' / $' + m.out + ')', m.id));
         }
         if (keepVal && list.some(m => m.id === keepVal)) sel.value = keepVal;
         else if (list.length > 0) sel.value = list[0].id;
+      }
+
+      function clampVal(id, min, max, fallback){
+        const el = document.getElementById(id);
+        const n = Number(el.value);
+        const clamped = Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+        el.value = String(clamped);
+        return clamped;
       }
 
       const qp = new URLSearchParams(location.search);
@@ -441,7 +503,12 @@ monthlyUsd  = inputUsd + outputUsd</div>
         const totIn = mr * inT;
         const totOut = mr * outT;
         const cRate = (m.cache !== null && m.cache !== undefined) ? m.cache : m.in;
-        const inCost = ((totIn * (1 - cache)) / 1e6) * m.in + ((totIn * cache) / 1e6) * cRate;
+        const wRate = (m.cw !== null && m.cw !== undefined) ? m.cw : m.in;
+        const hitTok = totIn * cache;
+        const missTok = totIn - hitTok;
+        const writeTok = cache > 0 ? missTok * 0.1 : 0;
+        const freshTok = missTok - writeTok;
+        const inCost = (freshTok / 1e6) * m.in + (writeTok / 1e6) * wRate + (hitTok / 1e6) * cRate;
         const outCost = (totOut / 1e6) * m.out;
         return inCost + outCost;
       }
@@ -450,24 +517,47 @@ monthlyUsd  = inputUsd + outputUsd</div>
       function update(){
         const mA = byId.get(selA.value) || models[0];
         const mB = byId.get(selB.value) || models[1];
-        const req = Math.max(1, Number(document.getElementById('reqDay').value || 0));
-        const inT = Math.max(1, Number(document.getElementById('inTok').value || 0));
-        const outT = Math.max(1, Number(document.getElementById('outTok').value || 0));
-        const cachePct = Number(document.getElementById('cacheRate').value || 0);
+        const req = Math.min(5000000, Math.max(1, Number(document.getElementById('reqDay').value || 0)));
+        const inT = Math.min(1000000, Math.max(10, Number(document.getElementById('inTok').value || 0)));
+        const outT = Math.min(200000, Math.max(10, Number(document.getElementById('outTok').value || 0)));
+        const cachePct = Math.min(100, Math.max(0, Number(document.getElementById('cacheRate').value || 0)));
         document.getElementById('cacheLabel').textContent = cachePct + '%';
         const cA = calc(mA, req, inT, outT, cachePct / 100);
         const cB = calc(mB, req, inT, outT, cachePct / 100);
-        document.getElementById('labelA').textContent = mA.name;
+        const annA = (cA / 30) * 365;
+        const annB = (cB / 30) * 365;
+        document.getElementById('labelA').textContent = mA.name + (mA.suspect ? ' ⚠' : '');
         document.getElementById('monthlyA').textContent = fmt(cA) + '/mo';
-        document.getElementById('subA').textContent = 'Annual: ' + fmt(cA*12) + ' • In $' + mA.in + '/1M • Out $' + mA.out + '/1M';
-        document.getElementById('labelB').textContent = mB.name;
+        document.getElementById('subA').textContent = 'Annual (365d): ' + fmt(annA) + ' • In $' + mA.in + '/1M • Out $' + mA.out + '/1M';
+        document.getElementById('labelB').textContent = mB.name + (mB.suspect ? ' ⚠' : '');
         document.getElementById('monthlyB').textContent = fmt(cB) + '/mo';
-        document.getElementById('subB').textContent = 'Annual: ' + fmt(cB*12) + ' • In $' + mB.in + '/1M • Out $' + mB.out + '/1M';
-        const diffYr = Math.abs(cA - cB) * 12;
+        document.getElementById('subB').textContent = 'Annual (365d): ' + fmt(annB) + ' • In $' + mB.in + '/1M • Out $' + mB.out + '/1M';
+        const diffYr = Math.abs(annA - annB);
         const aCheaper = cA <= cB;
         const cheaper = aCheaper ? mA.name : mB.name;
         document.getElementById('savingsVal').textContent = fmt(diffYr) + '/yr';
         document.getElementById('savingsSub').textContent = cheaper + ' saves ' + fmt(Math.abs(cA-cB)) + '/mo at this volume.';
+
+        // Show upstream anomaly warning when either selected model is flagged
+        const anomalyBox = document.getElementById('calcAnomalyNote');
+        const notes = [];
+        if (mA.suspect) notes.push(mA.name + ': ' + (mA.suspectReasons || ['Upstream rate anomaly']).join('; '));
+        if (mB.suspect) notes.push(mB.name + ': ' + (mB.suspectReasons || ['Upstream rate anomaly']).join('; '));
+        if (notes.length > 0) {
+          anomalyBox.style.display = 'block';
+          anomalyBox.textContent = '⚠ Upstream pricing anomaly flagged — verify against vendor rate card: ' + notes.join(' | ');
+        } else {
+          anomalyBox.style.display = 'none';
+        }
+
+        // Contextual tip: highlight $19 Worker guard when spend is meaningful (>=$200/mo)
+        const maxMo = Math.max(cA, cB);
+        const tipEl = document.getElementById('llmContextTip');
+        if (maxMo >= 200) {
+          tipEl.innerHTML = 'At ' + fmt(maxMo) + '/mo on uncapped keys, consider a <a href="/packs/#ai-cost-guard-kit">$19 Worker daily spend guard</a> or <a href="/templates/multi-provider-ai-cost-guard/">free n8n spend alert JSON</a>.';
+        } else {
+          tipEl.innerHTML = 'Want hourly billing alerts? <a href="/templates/multi-provider-ai-cost-guard/">Grab the free 18-node n8n spend alert JSON</a>.';
+        }
 
         // Proportional visual bars
         const maxV = Math.max(cA, cB, 0.01);
@@ -490,8 +580,12 @@ monthlyUsd  = inputUsd + outputUsd</div>
         const ratio = Math.min(cA, cB) > 0 ? (Math.max(cA, cB) / Math.min(cA, cB)).toFixed(1) + 'x difference' : '';
         document.getElementById('barRatioLabel').textContent = ratio;
 
-        lastState = { mA, mB, req, inT, outT, cachePct, cA, cB };
+        lastState = { mA, mB, req, inT, outT, cachePct, cA, cB, annA, annB };
       }
+
+      document.getElementById('reqDay').addEventListener('change', () => { clampVal('reqDay', 1, 5000000, 2000); update(); });
+      document.getElementById('inTok').addEventListener('change', () => { clampVal('inTok', 10, 1000000, 1200); update(); });
+      document.getElementById('outTok').addEventListener('change', () => { clampVal('outTok', 10, 200000, 450); update(); });
 
       document.getElementById('copyShareLlm').addEventListener('click', async function(){
         const u = new URL(location.href);
@@ -510,9 +604,9 @@ monthlyUsd  = inputUsd + outputUsd</div>
       document.getElementById('exportCsvLlm').addEventListener('click', () => {
         const s = lastState;
         const rows = [
-          ['Model', 'Model ID', 'Input $/1M', 'Output $/1M', 'Requests/Day', 'Input Tok', 'Output Tok', 'Cache %', 'Monthly USD', 'Annual USD'],
-          [s.mA.name, s.mA.id, s.mA.in, s.mA.out, s.req, s.inT, s.outT, s.cachePct, s.cA.toFixed(2), (s.cA*12).toFixed(2)],
-          [s.mB.name, s.mB.id, s.mB.in, s.mB.out, s.req, s.inT, s.outT, s.cachePct, s.cB.toFixed(2), (s.cB*12).toFixed(2)],
+          ['Model', 'Model ID', 'Input $/1M', 'Output $/1M', 'Requests/Day', 'Input Tok', 'Output Tok', 'Cache %', 'Monthly USD (30d)', 'Annual USD (365d)'],
+          [s.mA.name, s.mA.id, s.mA.in, s.mA.out, s.req, s.inT, s.outT, s.cachePct, s.cA.toFixed(2), s.annA.toFixed(2)],
+          [s.mB.name, s.mB.id, s.mB.in, s.mB.out, s.req, s.inT, s.outT, s.cachePct, s.cB.toFixed(2), s.annB.toFixed(2)],
         ];
         const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -1445,7 +1539,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
       </table>
     </div>
 
-    ${renderPriceAlertBox({ compact: true, contextLabel: `${shortA} vs ${shortB}` })}
+    ${renderPriceAlertBox({ compact: true, contextLabel: `${shortA} vs ${shortB}`, modelCount: catalog.stats.totalModels })}
 
     <div class="cta-banner">
       <div>
@@ -1550,7 +1644,7 @@ function buildModelsDirectoryPage(site, monetization, catalog, providerFilter = 
     <section class="hero">
       <div class="hero-badge">Synced Daily from OpenRouter Public API • ${filtered.length} Models</div>
       <h1>${escapeHtml(title)}</h1>
-      <p class="lead">Filter live input, output, and prompt-cache token rates per 1M tokens across ${providerFilter ? providerFilter : `${catalog.stats.totalProviders} AI providers`}.</p>
+      <p class="lead">Filter live OpenRouter routing token rates per 1M tokens across ${providerFilter ? providerFilter : `${catalog.stats.totalProviders} AI providers`} (may differ from direct vendor list prices). Rows flagged with ⚠ failed automated upstream sanity checks and are excluded from rankings.</p>
     </section>
 
     <div class="link-list mb-2">
@@ -1596,6 +1690,10 @@ function buildModelsDirectoryPage(site, monetization, catalog, providerFilter = 
               singleModelSlugs.has(m.slug)
                 ? `<a href="/pricing/${escapeHtml(m.slug)}/"><strong>${escapeHtml(m.name)}</strong></a>`
                 : `<strong>${escapeHtml(m.name)}</strong>`
+            }${
+              m.suspect
+                ? ` <span class="pill pill-amber" title="${escapeHtml((m.suspectReasons || ['Upstream rate anomaly']).join(' | '))}">⚠ Flagged</span>`
+                : ''
             }<br /><span class="mono muted" style="font-size:0.78rem;">${escapeHtml(m.id)}</span></td>
             <td><a href="/models/${escapeHtml(m.provider)}/">${escapeHtml(m.provider)}</a></td>
             <td class="mono">${m.isFree ? '<span class="pill pill-green">Free</span>' : `$${m.promptPer1M}`}</td>
@@ -1972,6 +2070,9 @@ async function main() {
     await fs.readFile(path.join(ROOT, 'config/monetization.json'), 'utf8')
   );
   const catalog = JSON.parse(await fs.readFile(path.join(ROOT, 'data/catalog.json'), 'utf8'));
+  const annotated = annotateModelAnomalies(catalog.models);
+  catalog.models = annotated.models;
+  catalog.stats = { ...catalog.stats, suspectModels: annotated.suspectCount };
   const platformsData = JSON.parse(
     await fs.readFile(path.join(ROOT, 'data/platforms.json'), 'utf8')
   );
@@ -2040,7 +2141,7 @@ async function main() {
   const topSingleModels = selectTopIndividualModels(catalog.models, 100);
   const singleModelSlugs = new Set(topSingleModels.map((m) => m.slug));
 
-  // Static assets, favicons, live SVG badges, OG preview card, product cover PNGs & compact JSON data
+  // Static assets, favicons, live SVG badges, OG preview card (PNG + SVG), product cover PNGs & compact JSON data
   await writePage('assets/style.css', SITE_CSS.trim() + '\n');
   for (const iconFile of ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png']) {
     try {
@@ -2048,6 +2149,12 @@ async function main() {
     } catch {
       // Optional icon asset
     }
+  }
+  try {
+    await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
+    await fs.copyFile(path.join(ROOT, 'assets', 'og-card.png'), path.join(DIST, 'assets', 'og-card.png'));
+  } catch {
+    // Optional PNG OG card
   }
   const coversSrcDir = path.join(ROOT, 'assets/covers');
   try {
@@ -2063,15 +2170,23 @@ async function main() {
   for (const [relPath, svgContent] of Object.entries(badgeAssets)) {
     await writePage(relPath, svgContent);
   }
-  const compactModels = catalog.models.map((m) => ({
-    id: m.id,
-    name: m.name,
-    provider: m.provider,
-    in: m.promptPer1M,
-    out: m.completionPer1M,
-    cache: m.cacheReadPer1M,
-    ctx: m.contextLength,
-  }));
+  const compactModels = catalog.models.map((m) => {
+    const row = {
+      id: m.id,
+      name: m.name,
+      provider: m.provider,
+      in: m.promptPer1M,
+      out: m.completionPer1M,
+      cache: m.cacheReadPer1M,
+      cw: m.cacheWritePer1M ?? null,
+      ctx: m.contextLength,
+    };
+    if (m.suspect) {
+      row.suspect = true;
+      row.suspectReasons = m.suspectReasons || [];
+    }
+    return row;
+  });
   await writePage('data/models-compact.json', JSON.stringify(compactModels));
   await writePage('data/platforms.json', JSON.stringify(platformsData));
   await writePage('data/price-index-history.json', JSON.stringify(priceIndexHistory));
@@ -2094,6 +2209,7 @@ async function main() {
       syncedAt: catalog.syncedAt,
       builtAt: new Date().toISOString(),
       totalModels: catalog.stats.totalModels,
+      suspectModels: catalog.stats.suspectModels || 0,
       totalComparisons: pairs.length,
       totalSingleModelCalculators: topSingleModels.length,
       totalMcpPackages: catalog.stats.totalMcpPackages,
@@ -2101,8 +2217,9 @@ async function main() {
     })
   );
 
-  // Core pages
+  // Core pages + true HTTP 404 page (disables Cloudflare Pages SPA fallback)
   await writePage('index.html', buildHomePage(site, monetization, catalog, flagshipModels, pairs));
+  await writePage('404.html', buildNotFoundPage(site, monetization, catalog));
   await writePage(
     'calculators/ai-automation-profit/index.html',
     buildProfitCalculatorPage(site, monetization, catalog, flagshipModels)
@@ -2133,9 +2250,10 @@ async function main() {
   await writePage('terms/index.html', buildTermsPage(site, monetization, catalog));
   await writePage('refund-policy/index.html', buildRefundPolicyPage(site, monetization, catalog));
 
-  // High-intent evergreen live-data guides & price-change radar
+  // High-intent evergreen live-data guides, hub page & price-change radar
+  await writePage('guides/index.html', buildGuidesIndexPage(site, monetization, catalog));
   await writePage(
-    'guides/470-llm-api-pricing-findings/index.html',
+    'guides/llm-api-pricing-findings/index.html',
     buildPricingFindingsGuide(site, monetization, catalog, platformsData)
   );
   await writePage(
@@ -2165,7 +2283,8 @@ async function main() {
     '/mcp-directory/',
     '/packs/',
     '/badges/',
-    '/guides/470-llm-api-pricing-findings/',
+    '/guides/',
+    '/guides/llm-api-pricing-findings/',
     '/guides/cheapest-llm-apis-live-ranking/',
     '/guides/self-host-n8n-vs-zapier-make/',
     '/guides/ai-api-spend-cap-playbook/',
@@ -2185,7 +2304,7 @@ async function main() {
     urls.push(`/models/${prov.id}/`);
   }
 
-  // Top 80 high-intent single-model interactive pricing calculator pages
+  // Top single-model interactive pricing calculator pages
   for (const model of topSingleModels) {
     await writePage(
       `pricing/${model.slug}/index.html`,
@@ -2203,7 +2322,7 @@ async function main() {
     urls.push(`/compare/${pair.slug}/`);
   }
 
-  // SEO & AI Search files: sitemap.xml, robots.txt, llms.txt, feed.xml, _headers
+  // SEO & AI Search files: sitemap.xml, robots.txt, llms.txt, feed.xml, _headers, _redirects
   const baseUrl = site.domain.replace(/\/$/, '');
   const today = (catalog.syncedAt || new Date().toISOString()).slice(0, 10);
 
@@ -2237,7 +2356,8 @@ ${urls
 - [Live LLM API Cost Calculator](${baseUrl}/): Real-time token pricing across ${catalog.stats.totalModels} models.
 - [AI Automation Profit & Client Retainer Margin Calculator](${baseUrl}/calculators/ai-automation-profit/): Stress-test monthly client retainer margins across LLM calls, retry loops, 2x–5x volume spikes, and VPS/labor overhead.
 - [Free 18-Node n8n Multi-Provider AI Cost Guard Workflow](${baseUrl}/templates/multi-provider-ai-cost-guard/): Importable n8n JSON polling OpenRouter, OpenAI, and Anthropic billing hourly with Slack/Telegram alerts.
-- [5 Counter-Intuitive LLM API Pricing Findings](${baseUrl}/guides/470-llm-api-pricing-findings/): Auto-updated data study across ${catalog.stats.totalModels} models (price spread, output multipliers, cache discounts, 1M-context costs).
+- [Engineering Guides Hub](${baseUrl}/guides/): Live pricing studies, cheapest model rankings, and self-hosting playbooks.
+- [5 Counter-Intuitive LLM API Pricing Findings](${baseUrl}/guides/llm-api-pricing-findings/): Auto-updated data study across ${catalog.stats.totalModels} models (price spread, output multipliers, cache discounts, 1M-context costs).
 - [Zapier vs Make vs n8n Cost Calculator](${baseUrl}/calculators/automation-cost/): Multi-step workflow TCO benchmark and self-hosting savings.
 - [AI Voice Agent Cost Estimator](${baseUrl}/calculators/ai-voice-agent-cost/): End-to-end per-minute cost combining TTS, STT, telephony, and LLM rates.
 - [Daily Price Change Radar & AI API Price Index](${baseUrl}/price-changes/): Daily model price drops, new launches, and historical standardized workload index.
@@ -2270,8 +2390,8 @@ ${pairs
     <lastBuildDate>${new Date(catalog.syncedAt).toUTCString()}</lastBuildDate>
     <item>
       <title>I Analyzed ${catalog.stats.totalModels} LLM API Prices — 5 Counter-Intuitive Findings</title>
-      <link>${baseUrl}/guides/470-llm-api-pricing-findings/</link>
-      <guid>${baseUrl}/guides/470-llm-api-pricing-findings/</guid>
+      <link>${baseUrl}/guides/llm-api-pricing-findings/</link>
+      <guid>${baseUrl}/guides/llm-api-pricing-findings/</guid>
       <pubDate>${new Date(catalog.syncedAt).toUTCString()}</pubDate>
       <description>Live data report across ${catalog.stats.totalModels} LLM APIs updated daily: price spread, output-to-input multipliers, prompt cache discounts, and 1M-context token rates.</description>
     </item>
@@ -2291,6 +2411,14 @@ ${pairs
 </rss>
 `;
   await writePage('feed.xml', feedXml);
+
+  // Cloudflare Pages permanent redirects for renamed evergreen URLs
+  await writePage(
+    '_redirects',
+    `/guides/470-llm-api-pricing-findings /guides/llm-api-pricing-findings/ 301
+/guides/470-llm-api-pricing-findings/ /guides/llm-api-pricing-findings/ 301
+`
+  );
 
   // Cloudflare Pages security & caching headers
   await writePage(

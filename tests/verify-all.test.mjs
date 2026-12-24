@@ -9,6 +9,7 @@ import {
   calculatePlatformTierCost,
   calculateVoiceAgentMonthlyCost,
 } from '../lib/pricing.mjs';
+import { annotateModelAnomalies, normalizeModelDisplayName } from '../lib/catalog-quality.mjs';
 import { evaluateCatalogQuality } from '../scripts/quality-gate.mjs';
 import {
   buildWeeklyCommunityDraft,
@@ -26,7 +27,7 @@ import costGuardWorker from '../products/ai-cost-guard-kit/src/cost-guard-worker
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 
-test('Pricing math: LLM monthly cost with prompt cache hit rate', () => {
+test('Pricing math: LLM monthly cost with prompt cache read, write surcharge & 365-day annualization', () => {
   const model = { promptPer1M: 2.0, completionPer1M: 10.0, cacheReadPer1M: 0.2 };
   const res = calculateLlmMonthlyCost(model, {
     requestsPerDay: 1000,
@@ -35,9 +36,33 @@ test('Pricing math: LLM monthly cost with prompt cache hit rate', () => {
     cacheHitRate: 0.5,
   });
   // 30,000 reqs -> 30M input (15M uncached @ $2 = $30, 15M cached @ $0.2 = $3), 15M output @ $10 = $150 -> $183/mo
+  // 365-day annual = (183 / 30) * 365 = 2226.50
   assert.equal(res.monthlyRequests, 30000);
   assert.equal(res.monthlyUsd, 183);
-  assert.equal(res.annualUsd, 2196);
+  assert.equal(res.annualUsd, 2226.5);
+
+  // Explicit cacheWritePer1M surcharge (e.g. Anthropic 1.25x = $2.50/1M on 10% of misses = 1.5M tokens -> +$0.75/mo)
+  const withWrite = calculateLlmMonthlyCost(
+    { ...model, cacheWritePer1M: 2.5 },
+    { requestsPerDay: 1000, inputTokens: 1000, outputTokens: 500, cacheHitRate: 0.5 }
+  );
+  assert.equal(withWrite.monthlyUsd, 183.75);
+});
+
+test('Catalog quality: flags batch>std anomalies, non-text zero-price rows, and normalizes provider prefixes', () => {
+  assert.equal(normalizeModelDisplayName('x-ai', 'SpaceXSI: Grok 4.7'), 'xAI: Grok 4.7');
+  assert.equal(normalizeModelDisplayName('amazon', 'Amazon Ergo'), 'Amazon: Ergo');
+  const report = annotateModelAnomalies([
+    { id: 'moonshotai/kimi-k3', name: 'MoonshotAI: Kimi K3', provider: 'moonshotai', promptPer1M: 0.192, completionPer1M: 15.9, cacheReadPer1M: 0.182 },
+    { id: 'moonshotai/kimi-k3:batch', name: 'MoonshotAI: Kimi K3 (batch)', provider: 'moonshotai', promptPer1M: 2.28, completionPer1M: 11.4, cacheReadPer1M: 0.228 },
+    { id: 'google/lyria-4', name: 'Google: Lyria 4', provider: 'google', promptPer1M: 0, completionPer1M: 0, cacheReadPer1M: null },
+    { id: 'anthropic/claude-sonnet-5.6', name: 'Anthropic: Claude Sonnet 5.6', provider: 'anthropic', promptPer1M: 2, completionPer1M: 10, cacheReadPer1M: 0.1 },
+  ]);
+  const byId = new Map(report.models.map((m) => [m.id, m]));
+  assert.equal(byId.get('moonshotai/kimi-k3').suspect, true);
+  assert.equal(byId.get('moonshotai/kimi-k3:batch').suspect, true);
+  assert.equal(byId.get('google/lyria-4').suspect, true);
+  assert.equal(byId.get('anthropic/claude-sonnet-5.6').suspect, undefined);
 });
 
 test('Pricing math: Automation platforms TCO (Zapier vs Make vs Self-Hosted n8n)', async () => {
@@ -85,9 +110,11 @@ test('Quality gate: passes healthy catalog and blocks sudden >35% collapse', asy
   assert.ok(badRes.errors.some((e) => e.includes('dropped')));
 });
 
-test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt exist', async () => {
+test('Built static site: core pages, 404, guides hub, PNG OG card, redirects, programmatic comparisons, sitemap, llms.txt exist', async () => {
   const required = [
     'dist/index.html',
+    'dist/404.html',
+    'dist/_redirects',
     'dist/calculators/ai-automation-profit/index.html',
     'dist/calculators/automation-cost/index.html',
     'dist/calculators/ai-voice-agent-cost/index.html',
@@ -100,6 +127,7 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/badges/models-tracked.svg',
     'dist/badges/cheapest-llm.svg',
     'dist/badges/n8n-vs-zapier.svg',
+    'dist/assets/og-card.png',
     'dist/assets/og-card.svg',
     'dist/favicon.svg',
     'dist/favicon-32x32.png',
@@ -111,7 +139,8 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
     'dist/privacy/index.html',
     'dist/terms/index.html',
     'dist/refund-policy/index.html',
-    'dist/guides/470-llm-api-pricing-findings/index.html',
+    'dist/guides/index.html',
+    'dist/guides/llm-api-pricing-findings/index.html',
     'dist/guides/cheapest-llm-apis-live-ranking/index.html',
     'dist/guides/self-host-n8n-vs-zapier-make/index.html',
     'dist/guides/ai-api-spend-cap-playbook/index.html',
@@ -134,9 +163,25 @@ test('Built static site: core pages, programmatic comparisons, sitemap, llms.txt
   const packsHtml = await fs.readFile(path.join(ROOT, 'dist/packs/index.html'), 'utf8');
   const homeHtml = await fs.readFile(path.join(ROOT, 'dist/index.html'), 'utf8');
   const aboutHtml = await fs.readFile(path.join(ROOT, 'dist/about/index.html'), 'utf8');
+  const privacyHtml = await fs.readFile(path.join(ROOT, 'dist/privacy/index.html'), 'utf8');
+  const refundHtml = await fs.readFile(path.join(ROOT, 'dist/refund-policy/index.html'), 'utf8');
+  const notFoundHtml = await fs.readFile(path.join(ROOT, 'dist/404.html'), 'utf8');
+  const redirectsTxt = await fs.readFile(path.join(ROOT, 'dist/_redirects'), 'utf8');
+  const compactModels = JSON.parse(
+    await fs.readFile(path.join(ROOT, 'dist/data/models-compact.json'), 'utf8')
+  );
+
   assert.ok(!packsHtml.includes('YOUR_'), 'packs/index.html must not contain placeholder URLs');
   assert.ok(!homeHtml.includes('YOUR_'), 'index.html must not contain placeholder URLs');
-  assert.ok(homeHtml.includes('assets/og-card.svg'), 'index.html must include OG preview card meta');
+  assert.ok(homeHtml.includes('assets/og-card.png'), 'index.html must use PNG OG preview card meta');
+  assert.ok(!homeHtml.includes('470+'), 'index.html must not carry stale hardcoded 470+ copy');
+  assert.ok(homeHtml.includes('<select id="modelA"><option '), 'index.html should SSR-populate modelA options');
+  assert.ok(notFoundHtml.includes('noindex'), '404.html should include noindex meta');
+  assert.ok(redirectsTxt.includes('/guides/470-llm-api-pricing-findings/ /guides/llm-api-pricing-findings/ 301'));
+  assert.ok(privacyHtml.includes('Gumroad') && !privacyHtml.includes('Lemon Squeezy'), 'privacy page should reflect Creem + Gumroad');
+  assert.ok(!refundHtml.includes('No-Hassle'), 'refund page heading should not contradict conditional terms');
+  assert.ok(compactModels.some((m) => 'cw' in m), 'models-compact.json should include cw (cache write) field');
+  assert.ok(compactModels.some((m) => m.suspect === true), 'models-compact.json should flag upstream anomalies');
   assert.ok(aboutHtml.includes('Leo Zhou') && aboutHtml.includes('dev.to/costopslab'), 'about page should identify real maintainer');
   assert.ok(packsHtml.includes('SHA-256:') && packsHtml.includes('backup-n8n.sh'), 'packs page should include SHA-256 and real code preview');
   assert.ok(packsHtml.includes('$39') && packsHtml.includes('$48'), 'packs page should show repriced $39 bundle vs $48 separate');

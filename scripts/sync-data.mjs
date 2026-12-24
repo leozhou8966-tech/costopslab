@@ -2,6 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roundMoney, slugify } from '../lib/pricing.mjs';
+import {
+  annotateModelAnomalies,
+  normalizeModelDisplayName,
+  selectCleanCanonicalPaidModels,
+} from '../lib/catalog-quality.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -67,6 +72,11 @@ function normalizeOpenRouterModels(rawData) {
       cacheReadRaw !== undefined && cacheReadRaw !== null && Number.isFinite(Number(cacheReadRaw))
         ? roundMoney(Number(cacheReadRaw) * 1_000_000, 4)
         : null;
+    const cacheWriteRaw = item.pricing.input_cache_write;
+    const cacheWritePer1M =
+      cacheWriteRaw !== undefined && cacheWriteRaw !== null && Number.isFinite(Number(cacheWriteRaw))
+        ? roundMoney(Number(cacheWriteRaw) * 1_000_000, 4)
+        : null;
 
     const provider = item.id.includes('/') ? item.id.split('/')[0] : 'other';
     const baseSlug = slugify(item.id);
@@ -93,8 +103,9 @@ function normalizeOpenRouterModels(rawData) {
     normalized.push({
       id: item.id,
       slug: baseSlug,
-      name: String(item.name || item.id).trim(),
+      name: normalizeModelDisplayName(provider, item.name || item.id),
       provider,
+      modality: String(item.architecture?.modality || '').trim() || undefined,
       description: String(item.description || '')
         .replace(/\s+/g, ' ')
         .trim()
@@ -104,6 +115,7 @@ function normalizeOpenRouterModels(rawData) {
       completionPer1M,
       blendedPer1M,
       cacheReadPer1M,
+      cacheWritePer1M,
       isFree: promptPer1M === 0 && completionPer1M === 0,
       created: Number(item.created || 0),
       flagshipRank,
@@ -143,6 +155,11 @@ function normalizeLiteLlmModels(rawObj) {
       cacheReadRaw !== undefined && cacheReadRaw !== null && Number.isFinite(Number(cacheReadRaw))
         ? roundMoney(Number(cacheReadRaw) * 1_000_000, 4)
         : null;
+    const cacheWriteRaw = item.cache_creation_input_token_cost;
+    const cacheWritePer1M =
+      cacheWriteRaw !== undefined && cacheWriteRaw !== null && Number.isFinite(Number(cacheWriteRaw))
+        ? roundMoney(Number(cacheWriteRaw) * 1_000_000, 4)
+        : null;
 
     let flagshipRank = 0;
     const lowerId = id.toLowerCase();
@@ -156,7 +173,7 @@ function normalizeLiteLlmModels(rawObj) {
     normalized.push({
       id,
       slug: baseSlug,
-      name: `${provider}: ${key.split('/').pop()}`,
+      name: normalizeModelDisplayName(provider, `${provider}: ${key.split('/').pop()}`),
       provider,
       description: `Live API token pricing for ${id} (synced from LiteLLM open pricing registry fallback).`,
       contextLength: Number(item.max_input_tokens || item.max_tokens || 0),
@@ -164,6 +181,7 @@ function normalizeLiteLlmModels(rawObj) {
       completionPer1M,
       blendedPer1M,
       cacheReadPer1M,
+      cacheWritePer1M,
       isFree: false,
       created: 0,
       flagshipRank,
@@ -316,12 +334,20 @@ async function main() {
     throw new Error('Fatal: Zero models available from both live API and previous snapshot.');
   }
 
+  const anomalyReport = annotateModelAnomalies(models, previousCatalog?.models || null);
+  models = anomalyReport.models;
+  if (anomalyReport.suspectCount > 0) {
+    console.warn(
+      `[sync] Flagged ${anomalyReport.suspectCount} suspect model rows (${anomalyReport.errors.length} errors, ${anomalyReport.warnings.length} warnings) — excluded from rankings & studies.`
+    );
+  }
+
   const changes = computePriceChanges(previousCatalog, models);
   const providers = Array.from(
     models.reduce((acc, m) => {
       const existing = acc.get(m.provider) || { id: m.provider, count: 0, paidCount: 0, cheapestBlended: Infinity };
       existing.count += 1;
-      if (!m.isFree) {
+      if (!m.isFree && !m.suspect && !m.isNonText) {
         existing.paidCount += 1;
         existing.cheapestBlended = Math.min(existing.cheapestBlended, m.blendedPer1M);
       }
@@ -343,6 +369,7 @@ async function main() {
       totalModels: models.length,
       paidModels: models.filter((m) => !m.isFree).length,
       freeModels: models.filter((m) => m.isFree).length,
+      suspectModels: anomalyReport.suspectCount,
       totalProviders: providers.length,
       totalMcpPackages: mcpPackages.length,
       totalN8nTemplates: n8nTemplates.length,
@@ -377,9 +404,7 @@ async function main() {
 
   // 1) Persist daily AI API Price Index (fixed-workload longitudinal benchmark, deduplicated per UTC day)
   const todayDate = catalog.syncedAt.slice(0, 10);
-  const canonicalPaid = models.filter(
-    (m) => !m.isFree && !m.id.includes(':') && !m.id.startsWith('~') && m.promptPer1M > 0 && m.completionPer1M > 0
-  );
+  const canonicalPaid = selectCleanCanonicalPaidModels(models);
   const medianOf = (arr) => {
     if (!arr.length) return 0;
     const s = [...arr].sort((a, b) => a - b);

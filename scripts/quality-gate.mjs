@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { annotateModelAnomalies } from '../lib/catalog-quality.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -39,6 +40,14 @@ export function evaluateCatalogQuality(catalog, history = []) {
     errors.push(`Detected ${invalidPriceCount} models with negative or NaN pricing.`);
   }
 
+  // Upstream pricing sanity check (flag anomalies as warnings so rankings/studies exclude them without blocking daily builds)
+  const anomalyReport = annotateModelAnomalies(models);
+  if (anomalyReport.suspectCount > 0) {
+    warnings.push(
+      `Flagged ${anomalyReport.suspectCount} suspect upstream model rates (${anomalyReport.errors.length} batch/cache mismatches, ${anomalyReport.warnings.length} ratio/modality warnings).`
+    );
+  }
+
   if (!Array.isArray(catalog.mcpPackages) || catalog.mcpPackages.length < 10) {
     warnings.push(`MCP package directory count low (${catalog.mcpPackages?.length || 0}).`);
   }
@@ -68,6 +77,7 @@ export function evaluateCatalogQuality(catalog, history = []) {
     warnings,
     summary: {
       models: models.length,
+      suspectModels: anomalyReport.suspectCount,
       mcpPackages: catalog.mcpPackages?.length || 0,
       ageHours: Number.isFinite(ageHours) ? Number(ageHours.toFixed(2)) : null,
     },
