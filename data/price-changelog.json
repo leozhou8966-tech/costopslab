@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T00:39:45.948Z",
+  "updatedAt": "2026-12-24T01:42:47.299Z",
   "lifecycle": {
     "anthropic/claude-opus-5.6": {
       "name": "Anthropic: Claude Opus 5.6",
@@ -1115,7 +1115,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 1.98,
-      "latestBlendedPer1M": 0.99
+      "latestBlendedPer1M": 1.98
     },
     "deepseek/deepseek-v4-flash-0731": {
       "name": "DeepSeek: DeepSeek V4 Flash 0731",
@@ -2573,7 +2573,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
-      "latestBlendedPer1M": 0.1312
+      "latestBlendedPer1M": 0.2625
     },
     "elorian/glimpse": {
       "name": "Elorian: Glimpse",
@@ -2924,7 +2924,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 1.98,
-      "latestBlendedPer1M": 0.99
+      "latestBlendedPer1M": 1.98
     },
     "~deepseek/deepseek-flash-latest": {
       "name": "DeepSeek: DeepSeek Flash Latest",
@@ -4323,6 +4323,33 @@
     }
   },
   "events": [
+    {
+      "date": "2026-12-24",
+      "type": "price_increase",
+      "id": "~deepseek/deepseek-pro-latest",
+      "name": "DeepSeek: DeepSeek Pro Latest",
+      "oldBlended": 0.99,
+      "newBlended": 1.98,
+      "deltaPct": 100
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_increase",
+      "id": "minimax/minimax-m3.1-flash",
+      "name": "MiniMax: MiniMax M3.1 Flash",
+      "oldBlended": 0.1312,
+      "newBlended": 0.2625,
+      "deltaPct": 100.1
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_increase",
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "name": "DeepSeek: DeepSeek V4 Pro 0813",
+      "oldBlended": 0.99,
+      "newBlended": 1.98,
+      "deltaPct": 100
+    },
     {
       "date": "2026-12-24",
       "type": "price_increase",
