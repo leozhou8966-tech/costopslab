@@ -273,6 +273,8 @@ export function buildWeeklyCommunityDraft(catalog, site) {
   const paid = (catalog?.models || []).filter(
     (m) =>
       !m.isFree &&
+      !m.suspect &&
+      !m.isNonText &&
       !m.id.includes(':') &&
       !m.id.startsWith('~') &&
       m.promptPer1M > 0 &&
@@ -288,7 +290,7 @@ export function buildWeeklyCommunityDraft(catalog, site) {
 
   if (added.length > 0) {
     const top = added[0];
-    return `Title: Ran the numbers on newly listed ${top.name} ($${top.promptPer1M} in / $${top.completionPer1M} out per 1M)\nBody: Just synced ${top.name} into our daily 470-model open pricing tracker. At 5,000 reqs/day (2k in / 600 out), worth checking how its output-to-input ratio stacks up against existing alternatives. Full live table + calculator: ${baseUrl}/guides/470-llm-api-pricing-findings/`;
+    return `Title: Ran the numbers on newly listed ${top.name} ($${top.promptPer1M} in / $${top.completionPer1M} out per 1M)\nBody: Just synced ${top.name} into our daily ${catalog?.stats?.totalModels || 480}-model open pricing tracker. At 5,000 reqs/day (2k in / 600 out), worth checking how its output-to-input ratio stacks up against existing alternatives. Full live table + calculator: ${baseUrl}/guides/llm-api-pricing-findings/`;
   }
 
   if (paid.length === 0) return '';
@@ -298,7 +300,7 @@ export function buildWeeklyCommunityDraft(catalog, site) {
   const maxRatioModel = [...paid].sort((a, b) => b.completionPer1M / b.promptPer1M - a.completionPer1M / a.promptPer1M)[0];
   const maxRatio = maxRatioModel ? (maxRatioModel.completionPer1M / maxRatioModel.promptPer1M).toFixed(1) : '4.0';
 
-  return `Title: Analyzed ${catalog.stats.totalModels} LLM API prices this week — median is now $${median}/1M, but output multipliers hit ${maxRatio}x\nBody: Pulls daily from OpenRouter across ${paid.length} canonical paid models: ${sub50Pct}% now sit under $0.50/1M blended, yet models like ${maxRatioModel?.name || 'frontier reasoning endpoints'} charge ${maxRatio}x more for output than input. Full live breakdown + MIT CSV: ${baseUrl}/guides/470-llm-api-pricing-findings/`;
+  return `Title: Analyzed ${catalog.stats.totalModels} LLM API prices this week — median is now $${median}/1M, but output multipliers hit ${maxRatio}x\nBody: Pulls daily from OpenRouter across ${paid.length} verified canonical paid models: ${sub50Pct}% now sit under $0.50/1M blended, yet models like ${maxRatioModel?.name || 'frontier reasoning endpoints'} charge ${maxRatio}x more for output than input. Full live breakdown + MIT CSV: ${baseUrl}/guides/llm-api-pricing-findings/`;
 }
 
 async function checkLiveSite(domain) {
