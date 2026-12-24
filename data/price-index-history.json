@@ -15,16 +15,16 @@
   },
   {
     "date": "2026-12-24",
-    "syncedAt": "2026-12-24T03:41:08.475Z",
+    "syncedAt": "2026-12-24T16:26:31.134Z",
     "totalModels": 480,
-    "canonicalPaidModels": 322,
-    "medianBlendedPer1M": 0.775,
-    "cheapest1MCtxBlended": 0.04,
-    "cacheAdoptionPct": 71.4,
+    "canonicalPaidModels": 299,
+    "medianBlendedPer1M": 0.845,
+    "cheapest1MCtxBlended": 0.0434,
+    "cacheAdoptionPct": 72.9,
     "workloads": {
-      "supportBotMonthlyUsd": 32.85,
+      "supportBotMonthlyUsd": 31.98,
       "codingAgentMonthlyUsd": 1608.6,
-      "docExtractionMonthlyUsd": 273
+      "docExtractionMonthlyUsd": 291
     }
   }
 ]

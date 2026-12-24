@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T03:41:08.475Z",
+  "updatedAt": "2026-12-24T16:26:31.134Z",
   "lifecycle": {
     "anthropic/claude-opus-5.6": {
       "name": "Anthropic: Claude Opus 5.6",
@@ -1043,7 +1043,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.0565,
-      "latestBlendedPer1M": 0.0595
+      "latestBlendedPer1M": 0.0423
     },
     "deepseek/deepseek-v4.1-flash-1214:tee": {
       "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)",
@@ -1115,7 +1115,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 1.98,
-      "latestBlendedPer1M": 1.98
+      "latestBlendedPer1M": 0.99
     },
     "deepseek/deepseek-v4-flash-0731": {
       "name": "DeepSeek: DeepSeek V4 Flash 0731",
@@ -1142,7 +1142,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 1.0432,
-      "latestBlendedPer1M": 1.0429
+      "latestBlendedPer1M": 1.0378
     },
     "deepseek/deepseek-v4-flash": {
       "name": "DeepSeek: DeepSeek V4 Flash 0423",
@@ -2312,7 +2312,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.1228,
-      "latestBlendedPer1M": 0.1228
+      "latestBlendedPer1M": 0.0614
     },
     "inclusionai/ling-3.2-flash": {
       "name": "inclusionAI: Ling 3.2 Flash",
@@ -2573,7 +2573,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
-      "latestBlendedPer1M": 0.2625
+      "latestBlendedPer1M": 0.1312
     },
     "elorian/glimpse": {
       "name": "Elorian: Glimpse",
@@ -2924,7 +2924,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 1.98,
-      "latestBlendedPer1M": 1.98
+      "latestBlendedPer1M": 0.99
     },
     "~deepseek/deepseek-flash-latest": {
       "name": "DeepSeek: DeepSeek Flash Latest",
@@ -3291,9 +3291,10 @@
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
       "lastSeen": "2026-12-24",
-      "status": "active",
+      "status": "delisted",
       "initialBlendedPer1M": 0.6375,
-      "latestBlendedPer1M": 0.6375
+      "latestBlendedPer1M": 0.6375,
+      "delistedAt": "2026-12-24"
     },
     "thinkingmachines/inkling-small:batch": {
       "name": "Thinking Machines: Inkling Small (batch)",
@@ -3419,7 +3420,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.525,
-      "latestBlendedPer1M": 0.6875
+      "latestBlendedPer1M": 0.525
     },
     "nvidia/nemotron-3-ultra-550b-a55b:free": {
       "name": "NVIDIA: Nemotron 3 Ultra (free)",
@@ -3590,7 +3591,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.1125,
-      "latestBlendedPer1M": 0.0957
+      "latestBlendedPer1M": 0.1125
     },
     "google/gemma-4-26b-a4b-it:free": {
       "name": "Google: Gemma 4 26B A4B  (free)",
@@ -4292,7 +4293,7 @@
       "lastSeen": "2026-12-24",
       "status": "active",
       "initialBlendedPer1M": 0.0575,
-      "latestBlendedPer1M": 0.0575
+      "latestBlendedPer1M": 0.025
     },
     "google/gemma-2-27b-it": {
       "name": "Google: Gemma 2 27B",
@@ -4320,9 +4321,106 @@
       "status": "active",
       "initialBlendedPer1M": 0.03,
       "latestBlendedPer1M": 0.03
+    },
+    "tencent/hy4.1-flash": {
+      "name": "Tencent: Hy4.1 flash",
+      "provider": "tencent",
+      "firstSeen": "2026-12-24",
+      "lastSeen": "2026-12-24",
+      "status": "active",
+      "initialBlendedPer1M": 0.0614,
+      "latestBlendedPer1M": 0.0614
     }
   },
   "events": [
+    {
+      "date": "2026-12-24",
+      "type": "price_increase",
+      "id": "google/gemma-4-26b-a4b-it",
+      "name": "Google: Gemma 4 26B A4B",
+      "oldBlended": 0.0957,
+      "newBlended": 0.1125,
+      "deltaPct": 17.6
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "name": "Meta: Llama 3.1 8B Instruct",
+      "oldBlended": 0.0575,
+      "newBlended": 0.025,
+      "deltaPct": -56.5
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "nvidia/nemotron-3-ultra-550b-a55b",
+      "name": "NVIDIA: Nemotron 3 Ultra",
+      "oldBlended": 0.6875,
+      "newBlended": 0.525,
+      "deltaPct": -23.6
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "~deepseek/deepseek-pro-latest",
+      "name": "DeepSeek: DeepSeek Pro Latest",
+      "oldBlended": 1.98,
+      "newBlended": 0.99,
+      "deltaPct": -50
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "minimax/minimax-m3.1-flash",
+      "name": "MiniMax: MiniMax M3.1 Flash",
+      "oldBlended": 0.2625,
+      "newBlended": 0.1312,
+      "deltaPct": -50
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "tencent/hy4-flash",
+      "name": "Tencent: Hy4 flash",
+      "oldBlended": 0.1228,
+      "newBlended": 0.0614,
+      "deltaPct": -50
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "deepseek/deepseek-v4-pro-0813",
+      "name": "DeepSeek: DeepSeek V4 Pro 0813",
+      "oldBlended": 1.98,
+      "newBlended": 0.99,
+      "deltaPct": -50
+    },
+    {
+      "date": "2026-12-24",
+      "type": "price_drop",
+      "id": "deepseek/deepseek-v4.1-flash-1214:batch",
+      "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
+      "oldBlended": 0.0595,
+      "newBlended": 0.0423,
+      "deltaPct": -28.9
+    },
+    {
+      "date": "2026-12-24",
+      "type": "delisted",
+      "id": "thinkingmachines/inkling-small",
+      "name": "Thinking Machines: Inkling Small",
+      "oldBlended": 0.6375
+    },
+    {
+      "date": "2026-12-24",
+      "type": "added",
+      "id": "tencent/hy4.1-flash",
+      "name": "Tencent: Hy4.1 flash",
+      "newBlended": 0.0614,
+      "promptPer1M": 0.035,
+      "completionPer1M": 0.1405
+    },
     {
       "date": "2026-12-24",
       "type": "price_increase",
