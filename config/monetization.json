@@ -43,15 +43,15 @@
       "id": "n8n-production-starter-pack",
       "slug": "n8n-production-starter-pack",
       "name": "Self-Hosted n8n Production Starter Pack",
+      "shortTitle": "Self-Hosted n8n Production Starter Pack",
       "priceUsd": 29,
-      "compareAtUsd": 59,
       "badge": "Self-Hosted Stack",
-      "summary": "Move high-volume workflows off $150+/mo Zapier or Make plans onto your own VPS. Includes Docker Compose with Postgres 16, Caddy auto-HTTPS, daily backup cron script, and 3 importable n8n workflow JSONs.",
+      "ctaLabel": "Get the n8n pack — $29",
+      "summary": "Set up n8n on your VPS with PostgreSQL, Caddy HTTPS, a backup script, and three importable workflows.",
       "highlights": [
-        "Docker Compose stack with n8n + PostgreSQL 16 + Caddy automatic TLS",
-        "Automated daily gzipped Postgres backup script with 14-day retention",
-        "3 importable n8n JSON workflows (Webhook Fulfillment, AI Cost Guard, Health Sentinel)",
-        "Plain step-by-step README covering DNS, firewall, and upgrades"
+        "Docker Compose stack with n8n, PostgreSQL 16, and Caddy automatic HTTPS",
+        "PostgreSQL backup script with gzip compression, SHA-256 checksums, and 14-day retention (configure cron for daily backups; files are not encrypted)",
+        "3 importable n8n workflows: Webhook Fulfillment, AI Credit Monitor (6h OpenRouter check), and Uptime Sentinel"
       ],
       "includedFiles": [
         "docker-compose.yml",
@@ -72,15 +72,15 @@
       "id": "ai-cost-guard-kit",
       "slug": "ai-cost-guard-kit",
       "name": "AI API Cost Guard & Multi-Model Router Kit",
+      "shortTitle": "AI Spend Guard & Smart Router",
       "priceUsd": 19,
-      "compareAtUsd": 39,
-      "badge": "Circuit-Breaker Guard",
-      "summary": "Stop runaway agent retry loops from burning hundreds overnight. Deploy a zero-cost Cloudflare Worker circuit-breaker proxy that tracks daily USD spend, auto-downgrades to budget models at 80% budget, and alerts instantly.",
+      "badge": "Request-Level Guard",
+      "ctaLabel": "Get Cost Guard — $19",
+      "summary": "Route AI requests through a Cloudflare Worker that can switch models and reject requests based on recorded daily spend.",
       "highlights": [
-        "Cloudflare Worker circuit-breaker spend guard & fallback router ($0/mo server cost)",
-        "Supports both JSON & SSE streaming (`stream: true`) OpenAI-compatible calls",
-        "Daily spend tracking in KV + instant Telegram/Slack/Feishu budget alerts",
-        "Transparent engineering caveats & 5-minute Wrangler deploy guide"
+        "Cloudflare Worker proxy for OpenAI-compatible JSON and SSE streaming (stream: true) calls",
+        "Switches to a lower-cost model at 80% of daily budget (configurable) and returns HTTP 429 once recorded spend reaches the limit",
+        "Tracks recorded daily spend in Cloudflare KV with webhook alerts (free-tier eligibility depends on usage; keep provider limits enabled)"
       ],
       "includedFiles": [
         "src/cost-guard-worker.js",
@@ -95,16 +95,21 @@
     {
       "id": "solo-ops-automation-bundle",
       "slug": "solo-ops-automation-bundle",
-      "name": "Complete AI Automation Production Bundle (Both Kits + Bonus Tools)",
+      "name": "Complete AI Automation Production Bundle",
+      "shortTitle": "Complete AI Automation Production Bundle",
       "priceUsd": 39,
-      "compareAtUsd": 48,
-      "badge": "Save $9 vs Separate Kits",
-      "summary": "Buy both core kits together for $39 instead of $48 ($29 n8n Starter Pack + $19 AI Cost Guard Kit) — and get our Creem/Lemon Squeezy Fulfillment Worker + Silent Anomaly Sentinel included as free bonus source code.",
+      "includedProductIds": [
+        "n8n-production-starter-pack",
+        "ai-cost-guard-kit"
+      ],
+      "referenceProductId": "n8n-production-starter-pack",
+      "badge": "Best value",
+      "ctaLabel": "Get both kits — $39",
+      "summary": "Get both kits plus the fulfillment Worker and anomaly monitoring script.",
       "highlights": [
-        "Self-Hosted n8n Production Starter Pack ($29 standalone)",
-        "AI API Cost Guard & Multi-Model Router Kit ($19 standalone)",
-        "Bonus #1: Creem/Lemon Squeezy HMAC Fulfillment & Email-to-Feishu Worker",
-        "Bonus #2: Silent Anomaly Sentinel & Daily Cloudflare Traffic Brief script"
+        "Self-Hosted n8n Production Starter Pack (Docker Compose, Postgres 16, Caddy, backup script, 3 workflows)",
+        "AI API Cost Guard & Multi-Model Router Kit (request-level Cloudflare Worker router & spend guard)",
+        "2 bonus tools: Creem/Lemon Squeezy Fulfillment Worker + Anomaly Monitoring Script"
       ],
       "includedFiles": [
         "01-n8n-production-starter-pack/ (8 files)",

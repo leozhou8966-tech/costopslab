@@ -6,8 +6,11 @@ import {
   calculatePlatformTierCost,
   calculateSelfHostingTco,
   calculateVoiceAgentMonthlyCost,
+  computeBundlePricing,
   formatUsd,
+  formatUsdCents,
   roundMoney,
+  toUsdCents,
 } from '../lib/pricing.mjs';
 import { SITE_CSS, escapeHtml, renderLayout, renderPriceAlertBox } from '../lib/templates.mjs';
 import {
@@ -106,55 +109,65 @@ function generateComparisonPairs(flagshipModels, maxPairs = 66) {
   return pairs.slice(0, maxPairs);
 }
 
-// Strikethrough reference price is rendered only when present, numeric, and above the
-// current price — never an empty, $0, or "undefined" placeholder.
-function renderCompareAtPrice(product) {
-  const price = Number(product.priceUsd);
-  const compareAt = Number(product.compareAtUsd);
-  if (!Number.isFinite(compareAt) || compareAt <= 0 || compareAt <= price) return '';
-  return ` <span class="muted" style="text-decoration:line-through;font-size:0.84rem;">$${compareAt}</span>`;
+function formatProductPrice(product) {
+  const cents = toUsdCents(product?.priceUsd);
+  return cents !== null ? formatUsdCents(cents) : '';
 }
 
 function getProductActionHref(site, product) {
+  const priceText = formatProductPrice(product);
   const url = String(product.checkoutUrl || '').trim();
   if (url && !url.includes('YOUR_') && /^https?:\/\//i.test(url)) {
-    return { href: url, isLiveCheckout: true, label: `Instant Download — $${product.priceUsd}` };
+    const label = product.ctaLabel || (priceText ? `Get pack — ${priceText}` : 'Get pack');
+    return { href: url, isLiveCheckout: true, label };
   }
-  const subj = encodeURIComponent(`Purchase Request: ${product.name} ($${product.priceUsd})`);
+  const subj = encodeURIComponent(`Purchase Request: ${product.name} (${priceText})`);
   const body = encodeURIComponent(
-    `Hi ${site.brandName} team,\n\nPlease send me the checkout link for ${product.name} ($${product.priceUsd}).`
+    `Hi ${site.brandName} team,\n\nPlease send me the checkout link for ${product.name} (${priceText}).`
   );
   return {
     href: `mailto:${site.contactEmail}?subject=${subj}&body=${body}`,
     isLiveCheckout: false,
-    label: `Get Pack — $${product.priceUsd} (Direct Checkout)`,
+    label: priceText ? `Get Pack — ${priceText} (Direct Checkout)` : 'Get Pack (Direct Checkout)',
   };
 }
 
-function renderProductCardsHtml(site, monetization, compact = false) {
+export function renderProductCardsHtml(site, monetization, compact = false) {
   const items = compact ? monetization.products.slice(0, 2) : monetization.products;
+  const bundlePricing = computeBundlePricing(monetization.products);
   return `<div class="${compact ? 'grid-2' : 'grid-3'}">
     ${items
       .map((p) => {
         const act = getProductActionHref(site, p);
+        const priceText = formatProductPrice(p);
+        const isBundle = p.id === bundlePricing.bundleId;
+        const badgeText = isBundle && !bundlePricing.hasValidSavings ? '' : p.badge || '';
         return `
-      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+      <article class="card ${isBundle ? 'card-featured' : ''}" id="home-${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div>
           <div class="flex-row" style="justify-content:space-between;">
-            ${p.badge ? `<span class="pill pill-green">${escapeHtml(p.badge)}</span>` : '<span></span>'}
-            <span class="mono"><strong>$${p.priceUsd}</strong>${renderCompareAtPrice(p)}</span>
+            ${badgeText ? `<span class="pill ${isBundle ? 'pill-dark' : 'pill-green'}">${escapeHtml(badgeText)}</span>` : '<span></span>'}
+            <span class="mono"><strong>${escapeHtml(priceText)}</strong></span>
           </div>
           <h3 class="mt-1">${escapeHtml(p.name)}</h3>
+          ${
+            isBundle && bundlePricing.hasValidSavings
+              ? `<div class="price-meta">${escapeHtml(bundlePricing.separateTotalText)} separately · Save ${escapeHtml(bundlePricing.savingsText)}</div>`
+              : ''
+          }
           <p class="muted" style="font-size:0.9rem;">${escapeHtml(p.summary)}</p>
           <ul style="padding-left:18px;font-size:0.86rem;color:var(--muted);margin:12px 0 18px;">
-            ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+            ${p.highlights.slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
           </ul>
         </div>
-        <div class="flex-row">
-          <a class="btn btn-primary" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
-          <a class="btn btn-outline" href="/packs/#${escapeHtml(p.slug)}">Inspect Files</a>
+        <div>
+          <div class="flex-row">
+            <a class="btn ${isBundle ? 'btn-emerald' : 'btn-primary'}" href="${escapeHtml(act.href)}" data-product="${escapeHtml(p.id)}" data-channel="creem" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+            <a class="btn btn-outline" href="/packs/#${escapeHtml(p.slug)}">Inspect Files</a>
+          </div>
+          <p class="muted mt-1" style="font-size:0.75rem;margin-bottom:0;">One-time purchase. Local taxes may apply at checkout.</p>
         </div>
-      </div>`;
+      </article>`;
       })
       .join('')}
   </div>`;
@@ -1437,7 +1450,7 @@ function buildComparisonPage(site, monetization, catalog, pair, allPairs, single
     <div class="cta-banner">
       <div>
         <h3 style="margin:0;color:#fff;">Route easy prompts to ${escapeHtml(cheaperBase.name)} &amp; complex tasks to ${escapeHtml(pricierBase.name)}</h3>
-        <p>Our AI Cost Guard Cloudflare Worker kit caps daily spend, caches repeated prompts, and routes between providers automatically with zero server overhead.</p>
+        <p>Our Cloudflare Worker circuit-breaker proxy tracks recorded daily spend in KV, switches to a lower-cost model at a configurable threshold, and rejects further requests once recorded spend reaches your limit (keep provider-side limits enabled).</p>
       </div>
       <div class="flex-row">
         <a class="btn btn-emerald" href="/packs/#ai-cost-guard-kit">Get AI Cost Guard Kit ($19)</a>
@@ -1717,24 +1730,168 @@ function buildMcpDirectoryPage(site, monetization, catalog) {
   });
 }
 
-function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
+export function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
   const manifestMap = releaseMeta.manifestMap || {};
   const snippets = releaseMeta.snippets || {};
+  const bundlePricing = computeBundlePricing(monetization.products);
+  const baseUrl = site.domain.replace(/\/$/, '');
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${site.brandName} Starter Kits`,
+    url: `${baseUrl}/packs/`,
+    itemListElement: (monetization.products || []).map((p, idx) => {
+      const cents = toUsdCents(p.priceUsd);
+      const priceStr = cents !== null ? (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2)) : '';
+      return {
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'Product',
+          name: p.name,
+          sku: p.id,
+          description: p.summary,
+          url: `${baseUrl}/packs/#${p.slug}`,
+          offers: {
+            '@type': 'Offer',
+            price: priceStr,
+            priceCurrency: 'USD',
+            availability: 'https://schema.org/InStock',
+            url: p.checkoutUrl,
+          },
+        },
+      };
+    }),
+  };
+
   const bodyHtml = `
-    <section class="hero">
-      <div class="hero-badge">Instant ZIP Download • Verified SHA-256 • 14-Day Refund</div>
-      <h1>Self-Hosting &amp; Cost-Control Starter Kits</h1>
-      <p class="lead">Plain, documented Docker configs, Cloudflare Worker scripts, and importable n8n workflow JSONs — packaged from our own setup so you do not spend a weekend wiring Postgres backups, Caddy TLS, and spend-cap logic from scratch.</p>
+    <section class="hero" style="margin-bottom:18px;">
+      <div class="hero-badge">One-Time Purchase • Instant ZIP Download • 14-Day Refund</div>
+      <h1>Choose the tools you need to run your automation stack</h1>
+      <p class="lead">Deploy n8n, manage AI API spending, or get both kits in one purchase. One-time purchase. Local taxes may apply at checkout.</p>
     </section>
 
-    <section class="grid-3 mb-2" aria-label="Verify before you buy">
+    <section class="grid-3" aria-label="Starter kit pricing options">
+      ${monetization.products
+        .map((p) => {
+          const act = getProductActionHref(site, p);
+          const priceText = formatProductPrice(p);
+          const isFeatured = p.id === bundlePricing.bundleId;
+          const badgeText = isFeatured && !bundlePricing.hasValidSavings ? '' : p.badge || '';
+          const pkgInfo = manifestMap[p.slug] || null;
+          const preview = snippets[p.slug] || null;
+          const showShortSubtitle = p.shortTitle && p.shortTitle !== p.name;
+
+          return `<article class="card ${isFeatured ? 'card-featured' : ''}" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="flex-row" style="justify-content:space-between;align-items:center;">
+            ${badgeText ? `<span class="pill ${isFeatured ? 'pill-dark' : 'pill-green'}">${escapeHtml(badgeText)}</span>` : '<span></span>'}
+            <span class="muted mono" style="font-size:0.75rem;">USD · One-time</span>
+          </div>
+          <h2 style="margin:10px 0 4px;font-size:1.12rem;line-height:1.28;">${escapeHtml(p.name)}</h2>
+          ${showShortSubtitle ? `<div class="muted" style="font-size:0.8rem;font-weight:600;margin-bottom:6px;">${escapeHtml(p.shortTitle)}</div>` : ''}
+          <div class="price-stack">
+            <div><span class="price-main">${escapeHtml(priceText)}</span><span class="price-term">· One-time purchase</span></div>
+            ${
+              isFeatured && bundlePricing.hasValidSavings
+                ? `<div class="price-meta">${escapeHtml(bundlePricing.separateTotalText)} separately · Save ${escapeHtml(bundlePricing.savingsText)}</div>`
+                : ''
+            }
+            ${
+              isFeatured && bundlePricing.hasValidDelta
+                ? `<div class="price-delta">Get both kits and two bonus tools for ${escapeHtml(bundlePricing.deltaVsReferenceText)} more than the n8n pack.</div>`
+                : ''
+            }
+          </div>
+          <p class="muted" style="font-size:0.88rem;margin:6px 0 10px;">${escapeHtml(p.summary)}</p>
+          <ul style="padding-left:18px;font-size:0.85rem;margin:0 0 14px;">
+            ${p.highlights.slice(0, 3).map((h) => `<li style="margin-bottom:5px;">${escapeHtml(h)}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div>
+          <a class="btn ${isFeatured ? 'btn-emerald' : 'btn-primary'}" style="width:100%;" href="${escapeHtml(act.href)}" data-product="${escapeHtml(p.id)}" data-channel="creem" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
+          ${
+            p.fallbackCheckoutUrl
+              ? `<a class="btn btn-outline mt-1" style="width:100%;font-size:0.82rem;padding:7px 11px;" href="${escapeHtml(p.fallbackCheckoutUrl)}" data-product="${escapeHtml(p.id)}" data-channel="gumroad" target="_blank" rel="noopener sponsored">Or checkout via Gumroad (PayPal / Card)</a>`
+              : ''
+          }
+          <p class="muted mt-1" style="font-size:0.75rem;text-align:center;margin-bottom:10px;">One-time purchase. Local taxes may apply at checkout. <a href="/refund-policy/">14-day refund</a> • <a href="/terms/">Commercial license</a>.</p>
+
+          ${
+            Array.isArray(p.includedFiles) && p.includedFiles.length
+              ? `<details class="formula-box" style="margin-top:8px;">
+              <summary>Included files &amp; local build SHA-256 (${p.includedFiles.length} items${pkgInfo ? ` · ${(pkgInfo.bytes / 1024).toFixed(1)} KB` : ''})</summary>
+              <div class="mono wrap-anywhere" style="font-size:0.75rem;line-height:1.55;color:var(--muted);margin-top:8px;">
+                <div style="margin-bottom:4px;"><strong>Archive:</strong> ${escapeHtml(p.releaseFile)}</div>
+                ${p.includedFiles.map((f) => `<div>• ${escapeHtml(f)}</div>`).join('')}
+                ${pkgInfo?.sha256 ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:0.72rem;">SHA-256: <code class="wrap-anywhere">${escapeHtml(pkgInfo.sha256)}</code></div>` : ''}
+              </div>
+            </details>`
+              : ''
+          }
+          ${
+            preview
+              ? `<details class="formula-box" style="margin-top:8px;">
+              <summary>${escapeHtml(preview.label)}</summary>
+              <div class="formula-code" style="font-size:0.72rem;white-space:pre;">${escapeHtml(preview.code)}</div>
+            </details>`
+              : ''
+          }
+        </div>
+      </article>`;
+        })
+        .join('')}
+    </section>
+
+    <h2>AI Credit Monitor (Inside n8n Pack) vs AI Spend Guard &amp; Smart Router ($19 Kit)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Buyer Question</th>
+            <th>AI Credit Monitor (Included in $29 n8n Pack)</th>
+            <th>AI Spend Guard &amp; Smart Router ($19 Standalone / in $39 Bundle)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>When does it run?</strong></td>
+            <td>Checks your OpenRouter credit balance every 6 hours by default (scheduled n8n workflow).</td>
+            <td>Runs inline on every API request routed through the Cloudflare Worker.</td>
+          </tr>
+          <tr>
+            <td><strong>Can it switch to a cheaper model?</strong></td>
+            <td>No — sends a low-balance webhook alert only.</td>
+            <td>Yes — tries to switch to your fallback model once recorded daily spend reaches 80% of your budget (configurable).</td>
+          </tr>
+          <tr>
+            <td><strong>Can it reject further requests?</strong></td>
+            <td>No — alerts arrive after polling detects low balance.</td>
+            <td>Yes — returns HTTP <code>429</code> and fires a webhook alert once recorded daily spend reaches your limit.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="formula-box">
+      <summary>Illustrative example: How request-level model downgrade works (example only, not a production case study)</summary>
+      <div class="formula-code"># Illustrative example with DAILY_CAP_USD=10, SOFT_CAP_RATIO=0.80, FALLBACK_MODEL=deepseek/deepseek-v4.1-flash
+1) Recorded spend = $4.20 (&lt; $8.00)  -> Routed to requested primary model  (X-CostGuard-Downgraded: false)
+2) Recorded spend = $8.15 (&gt;= $8.00) -> Routed to fallback budget model    (X-CostGuard-Downgraded: true)
+3) Recorded spend = $10.05 (&gt;= $10)  -> Subsequent requests rejected HTTP 429 + webhook alert</div>
+      <p style="margin:6px 0 0;"><strong>Important:</strong> Concurrent or streaming requests can exceed the budget before recorded spend updates. Keep provider-side limits enabled. Verify <code>BUDGET_KV</code> is bound and check <code>/health</code> after deploy (if unbound, the Worker fails open).</p>
+    </details>
+
+    <section class="grid-3 mt-2" aria-label="Verify before you buy">
       <div class="stat-box">
         <div class="stat-label">1. Run Our Free Samples First</div>
         <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Test before spending a dollar: download our <a href="/templates/multi-provider-ai-cost-guard/">free 18-node n8n Spend Guard JSON</a>, inspect the <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT Docker starter</a>, and check <a href="https://github.com/leozhou8966-tech/llm-api-pricing-live/commits/main" target="_blank" rel="noopener">daily GitHub commits</a>.</p>
       </div>
       <div class="stat-box">
         <div class="stat-label">2. Protected MoR Checkout</div>
-        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Checkout runs strictly on <strong>Creem</strong> or <strong>Gumroad</strong> (Merchants of Record). Your card/PayPal details never touch our server, with official tax invoices and a <a href="/refund-policy/">14-day refund</a>.</p>
+        <p class="muted" style="margin:6px 0 0;font-size:0.84rem;">Checkout runs on <strong>Creem</strong> or <strong>Gumroad</strong> (Merchants of Record). Your card or PayPal details never touch our servers. One-time purchase. Local taxes may apply at checkout.</p>
       </div>
       <div class="stat-box">
         <div class="stat-label">3. Real Engineer Behind It</div>
@@ -1742,80 +1899,21 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
       </div>
     </section>
 
-    <div class="grid-3">
-      ${monetization.products
-        .map((p) => {
-          const act = getProductActionHref(site, p);
-          const isFeatured = p.slug === 'solo-ops-automation-bundle';
-          const pkgInfo = manifestMap[p.slug] || null;
-          const preview = snippets[p.slug] || null;
-          return `<article class="card ${isFeatured ? 'card-featured' : ''}" id="${escapeHtml(p.slug)}" style="display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          ${
-            p.coverImage
-              ? `<img src="${escapeHtml(p.coverImage)}" alt="${escapeHtml(p.name)}" decoding="async" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;border:1px solid var(--border);margin-bottom:14px;display:block;background:#0f172a;" />`
-              : ''
-          }
-          <div class="flex-row" style="justify-content:space-between;">
-            ${p.badge ? `<span class="pill ${isFeatured ? 'pill-dark' : 'pill-green'}">${escapeHtml(p.badge)}</span>` : '<span></span>'}
-            <span class="mono" style="font-size:1.22rem;"><strong>$${p.priceUsd}</strong>${renderCompareAtPrice(p)}</span>
-          </div>
-          <h2 style="margin:12px 0 8px;font-size:1.14rem;">${escapeHtml(p.name)}</h2>
-          <p class="muted" style="font-size:0.88rem;">${escapeHtml(p.summary)}</p>
-          <ul style="padding-left:18px;font-size:0.86rem;margin:12px 0 12px;">
-            ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
-          </ul>
-          ${
-            Array.isArray(p.includedFiles) && p.includedFiles.length
-              ? `<div class="stat-box mb-2" style="padding:10px 12px;">
-              <div class="stat-label" style="margin-bottom:6px;">Included Files (${escapeHtml(p.releaseFile)}${pkgInfo ? ` • ${(pkgInfo.bytes / 1024).toFixed(1)} KB` : ''})</div>
-              <div class="mono" style="font-size:0.75rem;line-height:1.55;color:var(--muted);">
-                ${p.includedFiles.map((f) => `• ${escapeHtml(f)}`).join('<br />')}
-                ${pkgInfo?.sha256 ? `<div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:0.72rem;">SHA-256: <code>${escapeHtml(pkgInfo.sha256.slice(0, 16))}…</code></div>` : ''}
-              </div>
-            </div>`
-              : ''
-          }
-          ${
-            preview
-              ? `<details class="formula-box mb-2" style="margin-top:0;">
-              <summary>${escapeHtml(preview.label)}</summary>
-              <div class="formula-code" style="font-size:0.72rem;white-space:pre;">${escapeHtml(preview.code)}</div>
-            </details>`
-              : ''
-          }
-        </div>
-        <div>
-          <a class="btn ${isFeatured ? 'btn-emerald' : 'btn-primary'}" style="width:100%;" href="${escapeHtml(act.href)}" ${act.isLiveCheckout ? 'target="_blank" rel="noopener sponsored"' : ''}>${escapeHtml(act.label)}</a>
-          ${
-            p.fallbackCheckoutUrl
-              ? `<a class="btn btn-outline mt-1" style="width:100%;font-size:0.82rem;padding:7px 11px;" href="${escapeHtml(p.fallbackCheckoutUrl)}" target="_blank" rel="noopener sponsored">Or Checkout via Gumroad (PayPal / Card)</a>`
-              : ''
-          }
-          <p class="muted mt-1" style="font-size:0.76rem;text-align:center;">Global taxes &amp; invoices via Merchant of Record. <a href="/refund-policy/">14-day refund</a> • <a href="/terms/">Commercial license</a>.</p>
-        </div>
-      </article>`;
-        })
-        .join('')}
-    </div>
-
     <div class="card mt-2">
-      <h2 style="margin-top:0;font-size:1.15rem;">Tested Environment, Technical Boundaries &amp; Self-Serve Support Scope</h2>
+      <h2 style="margin-top:0;font-size:1.15rem;">Backup Scope, Tested Environment, Technical Boundaries &amp; Self-Serve Support</h2>
       <div class="grid-2" style="margin-top:10px;">
         <div>
-          <div class="stat-label">Verified Stack &amp; Compatibility (Dec 2026)</div>
+          <div class="stat-label">Backup Scope &amp; Verified Stack</div>
           <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:0.86rem;">
-            <li><strong>OS &amp; Containers:</strong> Ubuntu 22.04 / 24.04 LTS (x86_64 &amp; ARM64), Docker Engine 26+, Docker Compose v2.27+.</li>
-            <li><strong>n8n Stack ($29 Pack):</strong> PostgreSQL 16-alpine, Caddy 2.8+ (auto Let's Encrypt TLS), n8n 1.40+ (step-by-step backup, <code>psql</code> restore drill &amp; failed-upgrade rollback playbook included in <code>README.md</code>).</li>
-            <li><strong>Edge Spend Guard ($19 Kit):</strong> Cloudflare Workers + KV (<code>wrangler</code> 3+), OpenAI-compatible <code>/v1/chat/completions</code> JSON &amp; SSE streaming (<code>stream: true</code>).</li>
+            <li><strong>PostgreSQL Backup Script ($29 Pack):</strong> Includes a PostgreSQL backup script with gzip compression and 14-day retention. Configure the included cron schedule for daily backups. Backup files are not encrypted by the script. It handles local database dumps with gzip/SHA-256 verification — not full-server imaging, off-site replication, or complete disaster recovery.</li>
+            <li><strong>Verified Stack:</strong> Ubuntu 22.04 / 24.04 LTS (x86_64 &amp; ARM64), Docker Engine 26+, Docker Compose v2.27+, PostgreSQL 16-alpine, Caddy 2.8+, n8n 1.40+ (<code>psql</code> restore &amp; rollback steps included in <code>README.md</code>).</li>
           </ul>
         </div>
         <div>
-          <div class="stat-label">Known Boundaries &amp; Support Policy</div>
+          <div class="stat-label">Cost Guard Limits &amp; Support Policy</div>
           <ul style="margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:0.86rem;">
-            <li><strong>Circuit-Breaker vs. Billing Cap:</strong> Cloudflare KV uses ~60s eventual consistency across edge PoPs; concurrent bursts can briefly overshoot a daily threshold before HTTP <code>429</code> / fallback trips. Always keep upstream provider monthly limits enabled too.</li>
-            <li><strong>Commercial Multi-Client Rights:</strong> Single-seat license covers unlimited internal &amp; client deployments (no reselling raw ZIPs).</li>
-            <li><strong>Self-Serve Digital Product:</strong> No custom hands-on server installation or live 1-on-1 calls. Async email support at <a href="mailto:${escapeHtml(site.contactEmail)}">${escapeHtml(site.contactEmail)}</a> within <strong>2–3 business days</strong> for delivery, checksums, or reproducible template bugs.</li>
+            <li><strong>Spend Guard Boundary ($19 Kit):</strong> Concurrent or streaming requests can exceed the budget before recorded spend updates. Keep provider-side limits enabled. Make sure <code>BUDGET_KV</code> is bound and verify <code>/health</code> counters. Cloudflare Workers / KV free-tier eligibility depends on your request volume and Cloudflare plan rules.</li>
+            <li><strong>License &amp; Support:</strong> Single-seat commercial license covers unlimited internal and client deployments (reselling raw ZIPs is prohibited). Self-serve digital download — no custom server installation or 1-on-1 calls. Async email support at <a href="mailto:${escapeHtml(site.contactEmail)}">${escapeHtml(site.contactEmail)}</a> within <strong>2–3 business days</strong>.</li>
           </ul>
         </div>
       </div>
@@ -1824,9 +1922,9 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
     <div class="honest-box">
       <h3 style="margin:0 0 6px;">When you do NOT need to buy any of these packs</h3>
       <ul style="margin:0;padding-left:18px;color:var(--muted);font-size:0.88rem;">
-        <li><strong>Under ~1,000–2,500 workflow runs/month?</strong> Stay on Make.com's $10/mo plan or n8n Cloud Starter — managing a Linux VPS isn't worth saving a few dollars yet.</li>
-        <li><strong>Only need a bare Docker Compose + Caddy setup or n8n spend alert workflow?</strong> Grab our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT lite repo</a> and <a href="/templates/multi-provider-ai-cost-guard/">free 18-node n8n Spend Guard JSON</a> — zero paywall.</li>
-        <li><strong>Already have Postgres backup cron + edge API spend circuit-breakers running?</strong> You don't need a starter kit.</li>
+        <li><strong>Under ~1,000–2,500 workflow runs/month?</strong> Stay on Make.com's free/Core plan or n8n Cloud Starter — managing a Linux VPS is usually not worth it yet.</li>
+        <li><strong>Only need a bare Docker Compose + Caddy setup or a polling alert workflow?</strong> Grab our <a href="https://github.com/leozhou8966-tech/n8n-docker-caddy-starter" target="_blank" rel="noopener">free MIT lite repo</a> and <a href="/templates/multi-provider-ai-cost-guard/">free 18-node n8n Spend Guard JSON</a> — zero paywall.</li>
+        <li><strong>Already have Postgres backup cron + request-level spend guards running?</strong> You don't need a starter kit.</li>
       </ul>
     </div>
 
@@ -1845,11 +1943,11 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
     <div class="grid-2">
       <div class="card">
         <h3>How does delivery work?</h3>
-        <p class="muted" style="margin:0;font-size:0.9rem;">After checkout, we email your ZIP bundle download link, SHA-256 checksum, and commercial license key. If delivery is delayed, contact support@costopslab.com with your order ID.</p>
+        <p class="muted" style="margin:0;font-size:0.9rem;">After checkout on Creem or Gumroad, you receive your ZIP archive download, SHA-256 checksum, and commercial license key. If delivery is delayed, email support@costopslab.com with your order ID.</p>
       </div>
       <div class="card">
         <h3>Can I use these templates for client work?</h3>
-        <p class="muted" style="margin:0;font-size:0.9rem;">Yes. Each pack includes a single-seat commercial license covering unlimited internal and client deployments (reselling the raw template bundle as a competing product is prohibited).</p>
+        <p class="muted" style="margin:0;font-size:0.9rem;">Yes. Each pack includes a single-seat commercial license covering unlimited internal and client deployments (reselling the raw template bundle as a competing product is prohibited). <a href="/terms/">Read full terms</a> or <a href="/refund-policy/">14-day refund policy</a>.</p>
       </div>
     </div>
   `;
@@ -1857,12 +1955,13 @@ function buildPacksStorePage(site, monetization, catalog, releaseMeta = {}) {
   return renderLayout({
     site,
     monetization,
-    title: 'Production n8n & AI Automation Starter Packs',
+    title: 'Production n8n & AI Automation Starter Kits ($19–$39)',
     description:
-      'Download production-hardened self-hosted n8n Docker setups, AI API spend-cap Cloudflare Workers, and importable JSON workflow templates with instant delivery.',
+      'One-time purchase starter kits: Self-Hosted n8n Production Starter Pack ($29), AI API Cost Guard & Multi-Model Router Kit ($19), or both kits bundled ($39). Local taxes may apply at checkout.',
     canonicalPath: '/packs/',
     activeNav: 'packs',
     syncedAt: catalog.syncedAt,
+    jsonLd,
     bodyHtml,
   });
 }
@@ -1921,13 +2020,13 @@ async function main() {
         ? { label: 'Preview real Worker inside ZIP (cost-guard-worker.js)', code: costGuardSnippet }
         : null,
       'solo-ops-automation-bundle': {
-        label: 'Preview exact bundle contents & verification',
+        label: 'Preview bundle folder structure inside ZIP',
         code: [
-          '# Includes 100% of both standalone packs in one verified ZIP:',
-          '1) n8n-production-starter-pack/  (Docker + Postgres 16 + Caddy 2 + 3 n8n JSONs)',
-          '2) ai-cost-guard-kit/            (Cloudflare Worker cap + auto-fallback router)',
-          '3) Verified via automated test suite (`npm test` -> 8/8 passing)',
-          '4) Perpetual single-seat commercial license + 14-day refund',
+          '# Includes both standalone kits plus two bonus source tools:',
+          '1) 01-n8n-production-starter-pack/  (Docker Compose, Postgres 16, Caddy 2, backup-n8n.sh, 3 n8n JSONs)',
+          '2) 02-ai-cost-guard-kit/            (Cloudflare Worker spend guard + fallback router)',
+          '3) 03-webhook-fulfillment-worker/   (Creem/Lemon Squeezy webhook fulfillment & email router Worker)',
+          '4) 04-anomaly-sentinel/             (sentinel.mjs uptime & traffic check script)',
         ].join('\n'),
       },
     },
@@ -2226,7 +2325,9 @@ ${pairs
   );
 }
 
-main().catch((err) => {
-  console.error('[build] Error:', err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error('[build] Error:', err);
+    process.exit(1);
+  });
+}

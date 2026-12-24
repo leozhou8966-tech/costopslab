@@ -175,6 +175,14 @@ export const ALLOWED_FUNNEL_EVENTS = new Set([
   'affiliate_clicked',
 ]);
 
+export const ALLOWED_FUNNEL_PRODUCTS = new Set([
+  'n8n-production-starter-pack',
+  'ai-cost-guard-kit',
+  'solo-ops-automation-bundle',
+]);
+
+export const ALLOWED_FUNNEL_CHANNELS = new Set(['creem', 'gumroad']);
+
 // Only the production site may post funnel events. localhost, preview hosts,
 // missing Origin, and third-party origins are ignored (never counted).
 export const ALLOWED_EVENT_ORIGINS = new Set([
@@ -266,6 +274,26 @@ export async function handleFunnelEvent(request, env) {
         counts = {};
       }
       counts[evt] = Number(counts[evt] || 0) + 1;
+      if (evt === 'checkout_started') {
+        const prod = String(body?.product || '').trim();
+        const chan = String(body?.channel || '').trim().toLowerCase();
+        if (ALLOWED_FUNNEL_PRODUCTS.has(prod)) {
+          counts.byProduct = counts.byProduct && typeof counts.byProduct === 'object' ? counts.byProduct : {};
+          counts.byProduct[prod] = Number(counts.byProduct[prod] || 0) + 1;
+        }
+        if (ALLOWED_FUNNEL_CHANNELS.has(chan)) {
+          counts.byChannel = counts.byChannel && typeof counts.byChannel === 'object' ? counts.byChannel : {};
+          counts.byChannel[chan] = Number(counts.byChannel[chan] || 0) + 1;
+        }
+        if (ALLOWED_FUNNEL_PRODUCTS.has(prod) && ALLOWED_FUNNEL_CHANNELS.has(chan)) {
+          counts.byProductChannel =
+            counts.byProductChannel && typeof counts.byProductChannel === 'object'
+              ? counts.byProductChannel
+              : {};
+          const pcKey = `${prod}:${chan}`;
+          counts.byProductChannel[pcKey] = Number(counts.byProductChannel[pcKey] || 0) + 1;
+        }
+      }
       await env.ORDERS_KV.put(kvKey, JSON.stringify(counts), { expirationTtl: 90 * 86400 });
       if (dedupeKey) {
         await env.ORDERS_KV.put(dedupeKey, evt, { expirationTtl: 2 * 86400 });
