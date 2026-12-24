@@ -1,5 +1,5 @@
 {
-  "disclosureText": "Transparency notice: Some outbound links on this site may be affiliate links. If you sign up through them, CostOpsLab may earn a referral commission at zero extra cost to you. All pricing formulas and live API rates remain 100% objective and independently calculated.",
+  "disclosureText": "Transparency notice: Some outbound links on this site may be affiliate links. If you sign up through them, CostOpsLab may earn a referral commission at zero extra cost to you. All pricing formulas and live API rates are calculated from published public rates independently of affiliate partnerships.",
   "affiliates": {
     "make": {
       "name": "Make.com",
@@ -45,7 +45,7 @@
       "name": "Self-Hosted n8n Production Starter Pack",
       "priceUsd": 29,
       "compareAtUsd": 59,
-      "badge": "Best Seller",
+      "badge": "Self-Hosted Stack",
       "summary": "Move high-volume workflows off $150+/mo Zapier or Make plans onto your own VPS. Includes Docker Compose with Postgres 16, Caddy auto-HTTPS, daily backup cron script, and 3 importable n8n workflow JSONs.",
       "highlights": [
         "Docker Compose stack with n8n + PostgreSQL 16 + Caddy automatic TLS",

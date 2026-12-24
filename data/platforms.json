@@ -24,7 +24,11 @@
       "id": "make",
       "name": "Make.com",
       "billingUnit": "credits",
-      "unitNote": "Every module execution (including triggers & routers) consumes 1+ credit (formerly operations; AI modules consume higher multipliers).",
+      "unitNote": "Every executed module consumes 1+ credit (Router & Filter modules are free; AI modules may consume higher multipliers).",
+      "freeTier": {
+        "monthlyCredits": 1000,
+        "note": "Make Free plan covers up to 1,000 credits/month when eligible (>=15-minute scheduling intervals, no premium-only modules)."
+      },
       "tiers": [
         { "limit": 10000, "monthlyUsd": 10.59 },
         { "limit": 20000, "monthlyUsd": 18.82 },

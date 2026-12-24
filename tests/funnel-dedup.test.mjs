@@ -172,8 +172,8 @@ test('worker: replayed eventId counts once; purchase event rejected', async () =
 });
 
 test('copy: fixed files carry none of the named unevidenced claims', () => {
-  const banned = /Best Seller|Developer Favorite|encrypted (daily )?(DB )?backups?|hard ceiling|stop all overspending|exact TCO|Most Popular|Save 90%/i;
-  for (const rel of ['lib/templates.mjs', 'lib/model-pages.mjs', 'scripts/build-site.mjs', 'worker/fulfillment-worker.js']) {
+  const banned = /Best Seller|Developer Favorite|encrypted (daily )?(DB )?backups?|hard ceiling|stop all overspending|exact TCO|Most Popular|Save 90%|100% objective/i;
+  for (const rel of ['config/monetization.json', 'lib/templates.mjs', 'lib/model-pages.mjs', 'lib/extra-pages.mjs', 'scripts/build-site.mjs', 'worker/fulfillment-worker.js']) {
     assert.ok(!banned.test(fs.readFileSync(path.join(ROOT, rel), 'utf8')), rel);
   }
 });
