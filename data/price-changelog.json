@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T01:39:21.715Z",
+  "updatedAt": "2026-12-25T03:41:48.460Z",
   "lifecycle": {
     "anthropic/claude-opus-5.6": {
       "name": "Anthropic: Claude Opus 5.6",
@@ -2069,7 +2069,7 @@
       "lastSeen": "2026-12-25",
       "status": "active",
       "initialBlendedPer1M": 0.6753,
-      "latestBlendedPer1M": 0.7303
+      "latestBlendedPer1M": 0.7165
     },
     "amazon/ergo-1.0:tee": {
       "name": "Amazon Ergo (TEE)",

@@ -406,5 +406,17 @@
     },
     "newlyAddedCount": 0,
     "priceDropsCount": 3
+  },
+  {
+    "syncedAt": "2026-12-25T03:41:48.460Z",
+    "totalModels": 480,
+    "totalMcpPackages": 50,
+    "sourceStatus": {
+      "openRouter": "live",
+      "npmMcp": "live",
+      "n8nTemplates": "live"
+    },
+    "newlyAddedCount": 0,
+    "priceDropsCount": 0
   }
 ]
