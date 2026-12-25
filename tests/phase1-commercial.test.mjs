@@ -34,7 +34,8 @@ test('Phase 1.1: Hostinger compliance — zero personal REFERRALCODE and accurat
   // No personal referral code anywhere in monetization.json
   assert.ok(!JSON.stringify(mon).includes('REFERRALCODE='), 'REFERRALCODE= must be removed');
   assert.equal(mon.affiliates.vps_hetzner.isAffiliate, false);
-  assert.equal(mon.affiliates.make.isAffiliate, false);
+  assert.equal(mon.affiliates.make.isAffiliate, true);
+  assert.equal(mon.affiliates.make.url, 'https://www.make.com/en/register?pc=costopslab');
   assert.equal(mon.affiliates.n8n_cloud.isAffiliate, false);
   assert.equal(mon.affiliates.elevenlabs.isAffiliate, true);
 
@@ -50,10 +51,10 @@ test('Phase 1.1: Hostinger compliance — zero personal REFERRALCODE and accurat
     assert.ok(!html.includes('REFERRALCODE='), `${rel} must not contain REFERRALCODE=`);
   }
 
-  // Non-affiliate Hostinger/Make/n8n links must NOT carry rel="sponsored"
+  // Non-affiliate Hostinger/n8n links must NOT carry rel="sponsored"; active Make affiliate MUST carry rel="noopener sponsored"
   const autoHtml = fs.readFileSync(path.join(ROOT, 'dist/calculators/automation-cost/index.html'), 'utf8');
   assert.ok(!autoHtml.includes('hostinger.com/vps-hosting" target="_blank" rel="noopener sponsored"'));
-  assert.ok(!autoHtml.includes('make.com/en/register" target="_blank" rel="noopener sponsored"'));
+  assert.ok(autoHtml.includes('make.com/en/register?pc=costopslab" target="_blank" rel="noopener sponsored"'));
   assert.ok(!autoHtml.includes('n8n.io/cloud/" target="_blank" rel="noopener sponsored"'));
 
   // Active commercial ElevenLabs link MUST carry rel="noopener sponsored"

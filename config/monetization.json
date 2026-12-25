@@ -3,10 +3,10 @@
   "affiliates": {
     "make": {
       "name": "Make.com",
-      "url": "https://www.make.com/en/register",
-      "isAffiliate": false,
-      "programStatus": "pending_application",
-      "commissionNote": "Commercial Make Affiliate Program: 35% for 12 months from signup (replace url after approval at make.com/affiliate)",
+      "url": "https://www.make.com/en/register?pc=costopslab",
+      "isAffiliate": true,
+      "programStatus": "active_commercial",
+      "commissionNote": "Commercial Make Affiliate Program: 35% recurring for 12 months from signup (LIVE, pc=costopslab)",
       "cta": "Try Make Free (1,000 credits/mo)"
     },
     "vps_hetzner": {
