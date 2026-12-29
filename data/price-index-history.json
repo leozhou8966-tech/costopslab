@@ -82,5 +82,19 @@
       "codingAgentMonthlyUsd": 1608.6,
       "docExtractionMonthlyUsd": 273
     }
+  },
+  {
+    "date": "2026-12-29",
+    "syncedAt": "2026-12-29T04:55:09.654Z",
+    "totalModels": 482,
+    "canonicalPaidModels": 300,
+    "medianBlendedPer1M": 0.8375,
+    "cheapest1MCtxBlended": 0.0434,
+    "cacheAdoptionPct": 73.7,
+    "workloads": {
+      "supportBotMonthlyUsd": 31.98,
+      "codingAgentMonthlyUsd": 1608.6,
+      "docExtractionMonthlyUsd": 276
+    }
   }
 ]
