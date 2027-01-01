@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-31T03:43:02.004Z",
+  "updatedAt": "2027-01-01T03:46:40.764Z",
   "lifecycle": {
     "anthropic/claude-opus-5.6": {
       "name": "Anthropic: Claude Opus 5.6",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -14,7 +14,7 @@
       "name": "Anthropic: Claude Opus 5.6 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -23,7 +23,7 @@
       "name": "Anthropic: Claude Sonnet 5.6",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -32,7 +32,7 @@
       "name": "Anthropic: Claude Sonnet 5.6 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -41,7 +41,7 @@
       "name": "Anthropic: Claude Fable 5.2",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -50,7 +50,7 @@
       "name": "Anthropic: Claude Fable 5.2 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -59,7 +59,7 @@
       "name": "Anthropic: Claude Mythos 5.2",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -68,7 +68,7 @@
       "name": "Anthropic: Claude Mythos 5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -77,7 +77,7 @@
       "name": "Anthropic: Claude Mythos 5.1",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -86,7 +86,7 @@
       "name": "Anthropic: Claude Haiku 5.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -95,7 +95,7 @@
       "name": "Anthropic: Claude Haiku 5.5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -104,7 +104,7 @@
       "name": "Anthropic: Claude Sonnet 5.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -113,7 +113,7 @@
       "name": "Anthropic: Claude Sonnet 5.5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -122,7 +122,7 @@
       "name": "Anthropic: Claude Opus 5.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -131,7 +131,7 @@
       "name": "Anthropic: Claude Opus 5.5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -140,7 +140,7 @@
       "name": "Anthropic: Claude Fable 5.1",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -149,7 +149,7 @@
       "name": "Anthropic: Claude Fable 5.1 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -158,7 +158,7 @@
       "name": "Anthropic: Claude Opus 5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -167,7 +167,7 @@
       "name": "Anthropic: Claude Opus 5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5,
       "latestBlendedPer1M": 5
@@ -176,7 +176,7 @@
       "name": "Anthropic: Claude Sonnet 5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -185,7 +185,7 @@
       "name": "Anthropic: Claude Sonnet 5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -194,7 +194,7 @@
       "name": "Anthropic: Claude Fable 5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -203,7 +203,7 @@
       "name": "Anthropic: Claude Fable 5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -212,7 +212,7 @@
       "name": "Anthropic: Claude Opus 4.8",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -221,7 +221,7 @@
       "name": "Anthropic: Claude Opus 4.8 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5,
       "latestBlendedPer1M": 5
@@ -230,7 +230,7 @@
       "name": "Anthropic: Claude Opus 4.7",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -239,7 +239,7 @@
       "name": "Anthropic: Claude Opus 4.7 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5,
       "latestBlendedPer1M": 5
@@ -248,7 +248,7 @@
       "name": "Anthropic: Claude Sonnet 4.6",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -257,7 +257,7 @@
       "name": "Anthropic: Claude Sonnet 4.6 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -266,7 +266,7 @@
       "name": "Anthropic: Claude Opus 4.6",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -275,7 +275,7 @@
       "name": "Anthropic: Claude Opus 4.6 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5,
       "latestBlendedPer1M": 5
@@ -284,7 +284,7 @@
       "name": "Anthropic: Claude Opus 4.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -293,7 +293,7 @@
       "name": "Anthropic: Claude Opus 4.5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5,
       "latestBlendedPer1M": 5
@@ -302,7 +302,7 @@
       "name": "Anthropic: Claude Haiku 4.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -311,7 +311,7 @@
       "name": "Anthropic: Claude Haiku 4.5 (batch)",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -320,7 +320,7 @@
       "name": "Anthropic: Claude Sonnet 4.5",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -329,7 +329,7 @@
       "name": "Anthropic: Claude Opus 4.1",
       "provider": "anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 30,
       "latestBlendedPer1M": 30
@@ -348,7 +348,7 @@
       "name": "OpenAI: GPT-5.6 Cyber",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 28.125,
       "latestBlendedPer1M": 28.125
@@ -357,7 +357,7 @@
       "name": "OpenAI: GPT-5.6 Luna Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.45,
       "latestBlendedPer1M": 0.45
@@ -366,7 +366,7 @@
       "name": "OpenAI: GPT-5.6 Luna Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.225,
       "latestBlendedPer1M": 0.225
@@ -375,7 +375,7 @@
       "name": "OpenAI: GPT-5.6 Luna",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.45,
       "latestBlendedPer1M": 0.45
@@ -384,7 +384,7 @@
       "name": "OpenAI: GPT-5.6 Luna (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.225,
       "latestBlendedPer1M": 0.225
@@ -393,7 +393,7 @@
       "name": "OpenAI: GPT-5.6 Terra Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.5,
       "latestBlendedPer1M": 4.5
@@ -402,7 +402,7 @@
       "name": "OpenAI: GPT-5.6 Terra Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.25,
       "latestBlendedPer1M": 2.25
@@ -411,7 +411,7 @@
       "name": "OpenAI: GPT-5.6 Terra",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.5,
       "latestBlendedPer1M": 4.5
@@ -420,7 +420,7 @@
       "name": "OpenAI: GPT-5.6 Terra (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.25,
       "latestBlendedPer1M": 2.25
@@ -429,7 +429,7 @@
       "name": "OpenAI: GPT-5.6 Sol Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 11.25,
       "latestBlendedPer1M": 11.25
@@ -438,7 +438,7 @@
       "name": "OpenAI: GPT-5.6 Sol Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5.625,
       "latestBlendedPer1M": 5.625
@@ -447,7 +447,7 @@
       "name": "OpenAI: GPT-5.6 Sol",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 12.375,
       "latestBlendedPer1M": 12.375
@@ -456,7 +456,7 @@
       "name": "OpenAI: GPT-5.6 Sol (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5.625,
       "latestBlendedPer1M": 5.625
@@ -465,7 +465,7 @@
       "name": "OpenAI: GPT-5.5 Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 67.5,
       "latestBlendedPer1M": 67.5
@@ -474,7 +474,7 @@
       "name": "OpenAI: GPT-5.5 Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 33.75,
       "latestBlendedPer1M": 33.75
@@ -483,7 +483,7 @@
       "name": "OpenAI: GPT-5.5",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 11.25,
       "latestBlendedPer1M": 11.25
@@ -492,7 +492,7 @@
       "name": "OpenAI: GPT-5.5 (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5.625,
       "latestBlendedPer1M": 5.625
@@ -501,7 +501,7 @@
       "name": "OpenAI: GPT-5.4 Image 2",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 9.75,
       "latestBlendedPer1M": 9.75
@@ -510,7 +510,7 @@
       "name": "OpenAI: GPT-5.4 Nano",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4625,
       "latestBlendedPer1M": 0.4625
@@ -519,7 +519,7 @@
       "name": "OpenAI: GPT-5.4 Nano (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2313,
       "latestBlendedPer1M": 0.2313
@@ -528,7 +528,7 @@
       "name": "OpenAI: GPT-5.4 Mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.6875,
       "latestBlendedPer1M": 1.6875
@@ -537,7 +537,7 @@
       "name": "OpenAI: GPT-5.4 Mini (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.8438,
       "latestBlendedPer1M": 0.8438
@@ -546,7 +546,7 @@
       "name": "OpenAI: GPT-5.4 Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 67.5,
       "latestBlendedPer1M": 67.5
@@ -555,7 +555,7 @@
       "name": "OpenAI: GPT-5.4 Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 33.75,
       "latestBlendedPer1M": 33.75
@@ -564,7 +564,7 @@
       "name": "OpenAI: GPT-5.4",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5.625,
       "latestBlendedPer1M": 5.625
@@ -573,7 +573,7 @@
       "name": "OpenAI: GPT-5.4 (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.8125,
       "latestBlendedPer1M": 2.8125
@@ -582,7 +582,7 @@
       "name": "OpenAI: GPT-5.3-Codex",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.8125,
       "latestBlendedPer1M": 4.8125
@@ -591,7 +591,7 @@
       "name": "OpenAI: GPT-5.2-Codex",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.8125,
       "latestBlendedPer1M": 4.8125
@@ -600,7 +600,7 @@
       "name": "OpenAI: GPT-5.2 Chat",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.8125,
       "latestBlendedPer1M": 4.8125
@@ -609,7 +609,7 @@
       "name": "OpenAI: GPT-5.2 Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 57.75,
       "latestBlendedPer1M": 57.75
@@ -618,7 +618,7 @@
       "name": "OpenAI: GPT-5.2 Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 28.875,
       "latestBlendedPer1M": 28.875
@@ -627,7 +627,7 @@
       "name": "OpenAI: GPT-5.2",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.8125,
       "latestBlendedPer1M": 4.8125
@@ -636,7 +636,7 @@
       "name": "OpenAI: GPT-5.2 (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.4063,
       "latestBlendedPer1M": 2.4063
@@ -645,7 +645,7 @@
       "name": "OpenAI: GPT-5.1-Codex-Max",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.4375,
       "latestBlendedPer1M": 3.4375
@@ -654,7 +654,7 @@
       "name": "OpenAI: GPT-5.1",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.4375,
       "latestBlendedPer1M": 3.4375
@@ -663,7 +663,7 @@
       "name": "OpenAI: GPT-5.1 (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.7188,
       "latestBlendedPer1M": 1.7188
@@ -672,7 +672,7 @@
       "name": "OpenAI: GPT-5.1-Codex",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.4375,
       "latestBlendedPer1M": 3.4375
@@ -681,7 +681,7 @@
       "name": "OpenAI: GPT-5.1-Codex-Mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6875,
       "latestBlendedPer1M": 0.6875
@@ -690,7 +690,7 @@
       "name": "OpenAI: GPT-5",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.4375,
       "latestBlendedPer1M": 3.4375
@@ -699,7 +699,7 @@
       "name": "OpenAI: GPT-5 Mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6875,
       "latestBlendedPer1M": 0.6875
@@ -708,7 +708,7 @@
       "name": "OpenAI: GPT-5 Nano",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1375,
       "latestBlendedPer1M": 0.1375
@@ -717,7 +717,7 @@
       "name": "OpenAI: GPT-4o (2024-11-20)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -726,7 +726,7 @@
       "name": "OpenAI: GPT-4o (2024-08-06)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -735,7 +735,7 @@
       "name": "OpenAI: GPT-4o-mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -744,7 +744,7 @@
       "name": "OpenAI: GPT-4o-mini (2024-07-18)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -753,7 +753,7 @@
       "name": "OpenAI: GPT-4o-mini (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1312,
       "latestBlendedPer1M": 0.1312
@@ -762,7 +762,7 @@
       "name": "OpenAI: GPT-4o",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -771,7 +771,7 @@
       "name": "OpenAI: GPT-4o (2024-05-13)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 7.5,
       "latestBlendedPer1M": 7.5
@@ -780,7 +780,7 @@
       "name": "OpenAI: GPT-4o (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.1875,
       "latestBlendedPer1M": 2.1875
@@ -789,7 +789,7 @@
       "name": "Google: Nano Banana (Gemini 2.5 Flash Image)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.85,
       "latestBlendedPer1M": 0.85
@@ -798,7 +798,7 @@
       "name": "Google: Gemini 2.5 Flash Lite",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.175,
       "latestBlendedPer1M": 0.175
@@ -817,7 +817,7 @@
       "name": "Google: Gemini 3.8 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.65,
       "latestBlendedPer1M": 1.65
@@ -826,7 +826,7 @@
       "name": "Google: Gemini 3.8 Flash (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.75,
       "latestBlendedPer1M": 0.75
@@ -835,7 +835,7 @@
       "name": "Google: Gemini 3.7 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -844,7 +844,7 @@
       "name": "Google: Gemini 3.7 Flash (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.75,
       "latestBlendedPer1M": 0.75
@@ -853,7 +853,7 @@
       "name": "Google: Gemini 3.6 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -862,7 +862,7 @@
       "name": "Google: Gemini 3.6 Flash (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.75,
       "latestBlendedPer1M": 0.75
@@ -871,7 +871,7 @@
       "name": "Google: Gemini 3.5 Flash Lite",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.85,
       "latestBlendedPer1M": 0.85
@@ -880,7 +880,7 @@
       "name": "Google: Gemini 3.5 Flash Lite (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.425,
       "latestBlendedPer1M": 0.425
@@ -889,7 +889,7 @@
       "name": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5625,
       "latestBlendedPer1M": 0.5625
@@ -898,7 +898,7 @@
       "name": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2813,
       "latestBlendedPer1M": 0.2813
@@ -907,7 +907,7 @@
       "name": "Google: Nano Banana 2 (Gemini 3.1 Flash Image)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.125,
       "latestBlendedPer1M": 1.125
@@ -916,7 +916,7 @@
       "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.5,
       "latestBlendedPer1M": 4.5
@@ -925,7 +925,7 @@
       "name": "Google: Gemini 3.5 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.375,
       "latestBlendedPer1M": 3.375
@@ -934,7 +934,7 @@
       "name": "Google: Gemini 3.5 Flash (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.6875,
       "latestBlendedPer1M": 1.6875
@@ -943,7 +943,7 @@
       "name": "Google: Gemini 3.1 Flash Lite",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5625,
       "latestBlendedPer1M": 0.5625
@@ -952,7 +952,7 @@
       "name": "Google: Gemini 3.1 Flash Lite (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2813,
       "latestBlendedPer1M": 0.2813
@@ -981,7 +981,7 @@
       "name": "Google: Gemini 3.1 Pro Preview Custom Tools",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.5,
       "latestBlendedPer1M": 4.5
@@ -990,7 +990,7 @@
       "name": "Google: Gemini 3.1 Pro Preview",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.5,
       "latestBlendedPer1M": 4.5
@@ -999,7 +999,7 @@
       "name": "Google: Gemini 3.1 Pro Preview (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.25,
       "latestBlendedPer1M": 2.25
@@ -1008,7 +1008,7 @@
       "name": "Google: Gemini 3 Flash Preview",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.125,
       "latestBlendedPer1M": 1.125
@@ -1017,7 +1017,7 @@
       "name": "Google: Gemini 3 Flash Preview (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5625,
       "latestBlendedPer1M": 0.5625
@@ -1036,16 +1036,16 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0468,
-      "latestBlendedPer1M": 0.525
+      "latestBlendedPer1M": 0.2625
     },
     "deepseek/deepseek-v4.1-flash-1214:batch": {
       "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0565,
       "latestBlendedPer1M": 0.075
@@ -1054,7 +1054,7 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.7625,
       "latestBlendedPer1M": 0.4325
@@ -1063,7 +1063,7 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.147,
       "latestBlendedPer1M": 0.105
@@ -1072,7 +1072,7 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0635,
       "latestBlendedPer1M": 0.0635
@@ -1081,7 +1081,7 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -1090,16 +1090,16 @@
       "name": "DeepSeek: DeepSeek V4.1 Flash",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.245,
-      "latestBlendedPer1M": 0.0975
+      "latestBlendedPer1M": 0.245
     },
     "deepseek/deepseek-v4.1-flash:batch": {
       "name": "DeepSeek: DeepSeek V4.1 Flash (batch)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.075,
       "latestBlendedPer1M": 0.075
@@ -1108,7 +1108,7 @@
       "name": "DeepSeek: DeepSeek V4 Flash Vision Exp",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3234,
       "latestBlendedPer1M": 0.3234
@@ -1117,7 +1117,7 @@
       "name": "DeepSeek: DeepSeek V4 Pro 0813",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.98,
       "latestBlendedPer1M": 1.98
@@ -1126,7 +1126,7 @@
       "name": "DeepSeek: DeepSeek V4 Flash 0731",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.09,
       "latestBlendedPer1M": 0.09
@@ -1135,7 +1135,7 @@
       "name": "DeepSeek: DeepSeek V4 Flash 0731 (batch)",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.072,
       "latestBlendedPer1M": 0.072
@@ -1144,7 +1144,7 @@
       "name": "DeepSeek: DeepSeek V4 Pro 0423",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.0432,
       "latestBlendedPer1M": 1.625
@@ -1153,7 +1153,7 @@
       "name": "DeepSeek: DeepSeek V4 Flash 0423",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1125,
       "latestBlendedPer1M": 0.1125
@@ -1162,7 +1162,7 @@
       "name": "DeepSeek: DeepSeek V3.2",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.29,
       "latestBlendedPer1M": 0.29
@@ -1171,7 +1171,7 @@
       "name": "DeepSeek: DeepSeek V3.2 Exp",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.305,
       "latestBlendedPer1M": 0.305
@@ -1180,7 +1180,7 @@
       "name": "DeepSeek: DeepSeek V3.1 Terminus",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4525,
       "latestBlendedPer1M": 0.4525
@@ -1189,7 +1189,7 @@
       "name": "DeepSeek: DeepSeek V3.1",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.425,
       "latestBlendedPer1M": 0.425
@@ -1198,7 +1198,7 @@
       "name": "DeepSeek: R1 0528",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.9125,
       "latestBlendedPer1M": 0.9125
@@ -1207,7 +1207,7 @@
       "name": "DeepSeek: DeepSeek V3 0324",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4375,
       "latestBlendedPer1M": 0.4375
@@ -1216,7 +1216,7 @@
       "name": "Meta: Llama 4 Maverick",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5125,
       "latestBlendedPer1M": 0.5125
@@ -1225,7 +1225,7 @@
       "name": "Meta: Llama 4 Scout",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.15,
       "latestBlendedPer1M": 0.15
@@ -1234,7 +1234,7 @@
       "name": "SpaceXSI: Grok 4.7",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1243,7 +1243,7 @@
       "name": "SpaceXSI: Grok 4.7 (batch)",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.4,
       "latestBlendedPer1M": 2.4
@@ -1252,7 +1252,7 @@
       "name": "SpaceXSI: Grok 4.6",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1261,7 +1261,7 @@
       "name": "SpaceXSI: Grok 4.6 (batch)",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.4,
       "latestBlendedPer1M": 2.4
@@ -1270,7 +1270,7 @@
       "name": "SpaceXSI: Grok 4.5",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1279,7 +1279,7 @@
       "name": "SpaceXSI: Grok 4.3",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5625,
       "latestBlendedPer1M": 1.5625
@@ -1288,7 +1288,7 @@
       "name": "SpaceXSI: Grok 4.3 (batch)",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.25,
       "latestBlendedPer1M": 1.25
@@ -1297,7 +1297,7 @@
       "name": "SpaceXSI: Grok 4.20 Multi-Agent",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5625,
       "latestBlendedPer1M": 1.5625
@@ -1306,7 +1306,7 @@
       "name": "SpaceXSI: Grok 4.20",
       "provider": "x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5625,
       "latestBlendedPer1M": 1.5625
@@ -1315,7 +1315,7 @@
       "name": "DeepSeek: DeepSeek V3",
       "provider": "deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4502,
       "latestBlendedPer1M": 0.4502
@@ -1324,16 +1324,16 @@
       "name": "Qwen: Qwen4 35B A3B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0525,
-      "latestBlendedPer1M": 0.135
+      "latestBlendedPer1M": 0.0525
     },
     "qwen/qwen4-35b-a3b:batch": {
       "name": "Qwen: Qwen4 35B A3B (batch)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0675,
       "latestBlendedPer1M": 0.0675
@@ -1342,7 +1342,7 @@
       "name": "Qwen: Qwen4 35B A3B (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0655,
       "latestBlendedPer1M": 0.0655
@@ -1351,7 +1351,7 @@
       "name": "Qwen: Qwen4 Max",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.1375,
       "latestBlendedPer1M": 2.1375
@@ -1360,7 +1360,7 @@
       "name": "Qwen: Qwen3.8 Max Prime",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -1369,7 +1369,7 @@
       "name": "Qwen: Qwen3.8 Omni Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.23,
       "latestBlendedPer1M": 0.23
@@ -1378,7 +1378,7 @@
       "name": "Qwen: Qwen3.8 Max (0902)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1387,7 +1387,7 @@
       "name": "Qwen: Qwen3.8 Max (0902) (batch)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.725,
       "latestBlendedPer1M": 1.725
@@ -1396,7 +1396,7 @@
       "name": "Qwen: Qwen3.8 Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.23,
       "latestBlendedPer1M": 0.23
@@ -1405,7 +1405,7 @@
       "name": "Qwen: Qwen3.8 27B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.535,
       "latestBlendedPer1M": 0.535
@@ -1414,7 +1414,7 @@
       "name": "Qwen: Qwen3.8 27B (batch)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.62,
       "latestBlendedPer1M": 0.465
@@ -1423,7 +1423,7 @@
       "name": "Qwen: Qwen3.8 27B (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3425,
       "latestBlendedPer1M": 0.3425
@@ -1432,7 +1432,7 @@
       "name": "Qwen: Qwen3.8 2.4T A95B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1441,7 +1441,7 @@
       "name": "Qwen: Qwen3.7 Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.055,
       "latestBlendedPer1M": 0.055
@@ -1450,7 +1450,7 @@
       "name": "Qwen: Qwen3.7 Plus",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.56,
       "latestBlendedPer1M": 0.56
@@ -1459,7 +1459,7 @@
       "name": "Qwen: Qwen3.7 Plus (batch)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4025,
       "latestBlendedPer1M": 0.4025
@@ -1468,7 +1468,7 @@
       "name": "Qwen: Qwen3.7 Max",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.2125,
       "latestBlendedPer1M": 2.2125
@@ -1477,7 +1477,7 @@
       "name": "Qwen: Qwen3.5 Plus 2026-04-20",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.675,
       "latestBlendedPer1M": 0.675
@@ -1486,7 +1486,7 @@
       "name": "Qwen: Qwen3.6 Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4219,
       "latestBlendedPer1M": 0.4219
@@ -1495,7 +1495,7 @@
       "name": "Qwen: Qwen3.6 35B A3B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.315,
       "latestBlendedPer1M": 0.315
@@ -1504,16 +1504,16 @@
       "name": "Qwen: Qwen3.6 27B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.1375,
-      "latestBlendedPer1M": 1.1375
+      "latestBlendedPer1M": 1.04
     },
     "qwen/qwen3.6-27b:tee": {
       "name": "Qwen: Qwen3.6 27B (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.9925,
       "latestBlendedPer1M": 0.9925
@@ -1522,7 +1522,7 @@
       "name": "Qwen: Qwen3.6 Plus",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.7313,
       "latestBlendedPer1M": 0.7313
@@ -1531,7 +1531,7 @@
       "name": "Qwen: Qwen3.5-9B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.095,
       "latestBlendedPer1M": 0.095
@@ -1540,7 +1540,7 @@
       "name": "Qwen: Qwen3.5-35B-A3B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3625,
       "latestBlendedPer1M": 0.355
@@ -1549,16 +1549,16 @@
       "name": "Qwen: Qwen3.5-27B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.845,
-      "latestBlendedPer1M": 0.845
+      "latestBlendedPer1M": 0.5363
     },
     "qwen/qwen3.5-27b:tee": {
       "name": "Qwen: Qwen3.5-27B (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6387,
       "latestBlendedPer1M": 0.6387
@@ -1567,7 +1567,7 @@
       "name": "Qwen: Qwen3.5-122B-A10B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.715,
       "latestBlendedPer1M": 0.715
@@ -1576,7 +1576,7 @@
       "name": "Qwen: Qwen3.5-Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1138,
       "latestBlendedPer1M": 0.1138
@@ -1585,7 +1585,7 @@
       "name": "Qwen: Qwen3.5 Plus 2026-02-15",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.585,
       "latestBlendedPer1M": 0.585
@@ -1594,7 +1594,7 @@
       "name": "Qwen: Qwen3.5 397B A17B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.0875,
       "latestBlendedPer1M": 1.275
@@ -1603,7 +1603,7 @@
       "name": "Qwen: Qwen3 Coder Next",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.29,
       "latestBlendedPer1M": 0.29
@@ -1612,7 +1612,7 @@
       "name": "Qwen: Qwen3 VL 8B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.375,
       "latestBlendedPer1M": 0.375
@@ -1621,7 +1621,7 @@
       "name": "Qwen: Qwen3 VL 30B A3B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -1630,7 +1630,7 @@
       "name": "Qwen: Qwen3 VL 235B A22B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6325,
       "latestBlendedPer1M": 0.6325
@@ -1639,7 +1639,7 @@
       "name": "Qwen: Qwen3 Coder Flash",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.39,
       "latestBlendedPer1M": 0.39
@@ -1648,7 +1648,7 @@
       "name": "Qwen: Qwen3 Next 80B A3B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3425,
       "latestBlendedPer1M": 0.3425
@@ -1657,7 +1657,7 @@
       "name": "Qwen: Qwen3 Coder 30B A3B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.1225
@@ -1666,7 +1666,7 @@
       "name": "Qwen: Qwen3 30B A3B Instruct 2507",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.15,
       "latestBlendedPer1M": 0.155
@@ -1675,7 +1675,7 @@
       "name": "Qwen: Qwen3 Coder 480B A35B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.475,
       "latestBlendedPer1M": 0.475
@@ -1684,7 +1684,7 @@
       "name": "Qwen: Qwen3 235B A22B Instruct 2507",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.305,
       "latestBlendedPer1M": 0.205
@@ -1693,7 +1693,7 @@
       "name": "Qwen: Qwen3 30B A3B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.215,
       "latestBlendedPer1M": 0.215
@@ -1702,7 +1702,7 @@
       "name": "Qwen: Qwen3 14B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.15,
       "latestBlendedPer1M": 0.15
@@ -1711,7 +1711,7 @@
       "name": "Qwen: Qwen3 32B",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.13,
       "latestBlendedPer1M": 0.13
@@ -1720,7 +1720,7 @@
       "name": "Qwen: Qwen2.5 VL 72B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.85,
       "latestBlendedPer1M": 0.85
@@ -1729,7 +1729,7 @@
       "name": "Qwen: Qwen-Plus",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.39,
       "latestBlendedPer1M": 0.39
@@ -1738,7 +1738,7 @@
       "name": "Mistral: Mistral 5 Flash",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.123,
       "latestBlendedPer1M": 0.123
@@ -1747,7 +1747,7 @@
       "name": "Mistral: Mistral 5 Nano",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0615,
       "latestBlendedPer1M": 0.0615
@@ -1756,7 +1756,7 @@
       "name": "Mistral: Mistral Large 4",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.05,
       "latestBlendedPer1M": 1.05
@@ -1765,7 +1765,7 @@
       "name": "Mistral: Mistral Medium 3.5",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1774,7 +1774,7 @@
       "name": "Mistral: Mistral Medium 3.5 (batch)",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -1783,7 +1783,7 @@
       "name": "Mistral: Mistral Small 4",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -1792,7 +1792,7 @@
       "name": "Mistral: Mistral Small 4 (batch)",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1312,
       "latestBlendedPer1M": 0.1312
@@ -1801,7 +1801,7 @@
       "name": "Mistral: Mistral Large 3 2512",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.75,
       "latestBlendedPer1M": 0.75
@@ -1810,7 +1810,7 @@
       "name": "Mistral: Mistral Large 3 2512 (batch)",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.375,
       "latestBlendedPer1M": 0.375
@@ -1819,7 +1819,7 @@
       "name": "Mistral: Mistral Small 3.2 24B",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1063,
       "latestBlendedPer1M": 0.1063
@@ -1828,7 +1828,7 @@
       "name": "Mistral: Mistral Small 3.1 24B",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.402,
       "latestBlendedPer1M": 0.402
@@ -1837,7 +1837,7 @@
       "name": "Mistral: Mistral Small 3",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0575,
       "latestBlendedPer1M": 0.0575
@@ -1846,7 +1846,7 @@
       "name": "Meta: Llama 3.3 70B Instruct",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.64,
       "latestBlendedPer1M": 0.64
@@ -1855,7 +1855,7 @@
       "name": "Qwen2.5 Coder 32B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.745,
       "latestBlendedPer1M": 0.745
@@ -1864,7 +1864,7 @@
       "name": "Qwen2.5 72B Instruct",
       "provider": "qwen",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.37,
       "latestBlendedPer1M": 0.37
@@ -1873,7 +1873,7 @@
       "name": "Mistral: Mistral Nemo",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0293,
       "latestBlendedPer1M": 0.0293
@@ -1882,7 +1882,7 @@
       "name": "OpenAI: GPT-6.2 Cyber",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 80,
       "latestBlendedPer1M": 80
@@ -1891,7 +1891,7 @@
       "name": "Subquadratic: SubQ Savant 1.5",
       "provider": "subquadratic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -1900,7 +1900,7 @@
       "name": "Prime Intellect: INTELLECT-4",
       "provider": "prime-intellect",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.175,
       "latestBlendedPer1M": 0.175
@@ -1909,7 +1909,7 @@
       "name": "Prime Intellect: INTELLECT-4 (free)",
       "provider": "prime-intellect",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -1918,7 +1918,7 @@
       "name": "Meta: Muse Glimmer 1.5",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -1927,7 +1927,7 @@
       "name": "Google: Gemini Helium Latest",
       "provider": "~google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1936,7 +1936,7 @@
       "name": "Google: Gemini Helium",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -1945,7 +1945,7 @@
       "name": "Google: Gemini Helium (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -1954,7 +1954,7 @@
       "name": "Nex AGI: Nex-IC",
       "provider": "nex-agi",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.05,
       "latestBlendedPer1M": 1.05
@@ -1963,7 +1963,7 @@
       "name": "Google: Lyria 4",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -1972,7 +1972,7 @@
       "name": "MagicPath: Juice 1",
       "provider": "juice",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6.8,
       "latestBlendedPer1M": 8.5
@@ -1981,7 +1981,7 @@
       "name": "OpenAI: GPT-6.3 Astra",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -1990,7 +1990,7 @@
       "name": "OpenAI: GPT-6.3 Astra (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -1999,7 +1999,7 @@
       "name": "Google: Nano Banana 3",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -2008,7 +2008,7 @@
       "name": "Google: Nano Banana 3 (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -2017,7 +2017,7 @@
       "name": "Meta: Muse Ember 1.1",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.14,
       "latestBlendedPer1M": 0.14
@@ -2026,7 +2026,7 @@
       "name": "MiniMax: MiniMax M4",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.375,
       "latestBlendedPer1M": 1.375
@@ -2035,7 +2035,7 @@
       "name": "Recursive: Flint Latest (free)",
       "provider": "~recursive",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2044,7 +2044,7 @@
       "name": "Recursive: Flint 1.1 (free)",
       "provider": "recursive",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2053,7 +2053,7 @@
       "name": "Z.ai: GLM 5.4",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.15,
       "latestBlendedPer1M": 2.15
@@ -2062,7 +2062,7 @@
       "name": "Amazon Ergo",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -2071,16 +2071,16 @@
       "name": "Amazon Ergo (batch)",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6753,
-      "latestBlendedPer1M": 0.678
+      "latestBlendedPer1M": 0.6593
     },
     "amazon/ergo-1.0:tee": {
       "name": "Amazon Ergo (TEE)",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.3,
       "latestBlendedPer1M": 2.4625
@@ -2089,7 +2089,7 @@
       "name": "ScaleDown: Toolcall (free)",
       "provider": "scaledown",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2098,7 +2098,7 @@
       "name": "Google: Gemini Carbon Latest",
       "provider": "~google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2107,7 +2107,7 @@
       "name": "Google: Gemini Neon Latest",
       "provider": "~google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -2116,7 +2116,7 @@
       "name": "MoonshotAI: Kimi Pro Latest",
       "provider": "~moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.225,
       "latestBlendedPer1M": 2.225
@@ -2125,7 +2125,7 @@
       "name": "MoonshotAI: Kimi Pro Latest (TEE)",
       "provider": "~moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 5.4
@@ -2134,7 +2134,7 @@
       "name": "StepFun: Step 5",
       "provider": "stepfun",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.425,
       "latestBlendedPer1M": 1.425
@@ -2143,7 +2143,7 @@
       "name": "inclusionAI: LingSante 3.1 Air VL",
       "provider": "inclusionai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.18,
       "latestBlendedPer1M": 0.18
@@ -2152,7 +2152,7 @@
       "name": "inclusionAI: Ling 3.2 Air",
       "provider": "inclusionai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.625,
       "latestBlendedPer1M": 0.625
@@ -2161,7 +2161,7 @@
       "name": "Upstage: Solar Mini 4.5",
       "provider": "upstage",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0525,
       "latestBlendedPer1M": 0.0525
@@ -2170,7 +2170,7 @@
       "name": "Upstage: Solar Pro 4 Contributor",
       "provider": "upstage",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1575,
       "latestBlendedPer1M": 0.1575
@@ -2179,7 +2179,7 @@
       "name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
       "provider": "xiaomi",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.625,
       "latestBlendedPer1M": 0.625
@@ -2188,7 +2188,7 @@
       "name": "Thinking Machines: Inkling 2 Mini",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.105,
       "latestBlendedPer1M": 0.0434
@@ -2197,7 +2197,7 @@
       "name": "Thinking Machines: Inkling 2 Mini (TEE)",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.105,
       "latestBlendedPer1M": 0.105
@@ -2206,7 +2206,7 @@
       "name": "RadixArk: DaisyRose 27B",
       "provider": "radixark",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.775,
       "latestBlendedPer1M": 0.775
@@ -2215,7 +2215,7 @@
       "name": "Mistral: Pixtral Large 2502",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -2224,7 +2224,7 @@
       "name": "Google: Gemini 4 Neon",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -2233,7 +2233,7 @@
       "name": "Google: Gemini 4 Neon (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -2242,7 +2242,7 @@
       "name": "OpenAI: GPT-6.2 Astra Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -2251,7 +2251,7 @@
       "name": "OpenAI: GPT-6.2 Astra Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2260,7 +2260,7 @@
       "name": "OpenAI: GPT-6.2 Astra",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -2269,7 +2269,7 @@
       "name": "OpenAI: GPT-6.2 Astra (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2278,7 +2278,7 @@
       "name": "OpenAI: GPT-6.2 Sol Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2287,7 +2287,7 @@
       "name": "OpenAI: GPT-6.2 Sol Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2296,7 +2296,7 @@
       "name": "OpenAI: GPT-6.2 Sol",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2305,7 +2305,7 @@
       "name": "OpenAI: GPT-6.2 Sol (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2314,7 +2314,7 @@
       "name": "Tencent: Hy4 flash",
       "provider": "tencent",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1228,
       "latestBlendedPer1M": 0.0875
@@ -2323,7 +2323,7 @@
       "name": "inclusionAI: Ling 3.2 Flash",
       "provider": "inclusionai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.45,
       "latestBlendedPer1M": 0.45
@@ -2332,7 +2332,7 @@
       "name": "Google: Gemini 4 Hydrogen",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -2341,7 +2341,7 @@
       "name": "Google: Gemini 4 Hydrogen (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -2350,7 +2350,7 @@
       "name": "Baidu: ERNIE-5.5-Flash-Preview",
       "provider": "baidu",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4925,
       "latestBlendedPer1M": 0.4925
@@ -2359,7 +2359,7 @@
       "name": "Baidu: ERNIE-Light-DT-1.0",
       "provider": "baidu",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.8325,
       "latestBlendedPer1M": 1.8325
@@ -2368,7 +2368,7 @@
       "name": "Google: Gemini 4 Carbon",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2377,7 +2377,7 @@
       "name": "Google: Gemini 4 Carbon (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2386,7 +2386,7 @@
       "name": "Thinking Machines: Inkling 2 Small",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2375,
       "latestBlendedPer1M": 0.5175
@@ -2395,7 +2395,7 @@
       "name": "Thinking Machines: Inkling 2 Small (TEE)",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.475,
       "latestBlendedPer1M": 0.475
@@ -2404,7 +2404,7 @@
       "name": "Meta: Muse Ember",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -2413,7 +2413,7 @@
       "name": "LiquidAI: LFM3-1.7B",
       "provider": "liquid",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.11,
       "latestBlendedPer1M": 0.11
@@ -2422,7 +2422,7 @@
       "name": "LiquidAI: LFM3-1.7B (free)",
       "provider": "liquid",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2431,7 +2431,7 @@
       "name": "Google: Gemini Omni 1.2 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.375,
       "latestBlendedPer1M": 3.375
@@ -2440,7 +2440,7 @@
       "name": "KT: Mi:dm K 3.0 Pro",
       "provider": "kt",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.35,
       "latestBlendedPer1M": 0.35
@@ -2449,7 +2449,7 @@
       "name": "Google: Gemini Omni 1.1 Flash",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.375,
       "latestBlendedPer1M": 3.375
@@ -2458,7 +2458,7 @@
       "name": "Ricursive: Ripple 65B Preview",
       "provider": "ricursiveai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3,
       "latestBlendedPer1M": 0.3
@@ -2467,7 +2467,7 @@
       "name": "Tencent: Hy4",
       "provider": "tencent",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6254,
       "latestBlendedPer1M": 0.6254
@@ -2476,7 +2476,7 @@
       "name": "Motif Technologies: Motif 3",
       "provider": "motif-technologies",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -2485,7 +2485,7 @@
       "name": "Z.ai: GLM 5.3 FlashX Legal",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.59,
       "latestBlendedPer1M": 0.59
@@ -2494,7 +2494,7 @@
       "name": "Particle AI: Particle-1",
       "provider": "particle-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1775,
       "latestBlendedPer1M": 0.1775
@@ -2503,7 +2503,7 @@
       "name": "Particle AI: Particle-1 (free)",
       "provider": "particle-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2512,7 +2512,7 @@
       "name": "OpenAI: GPT-6.1 Terra Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2521,7 +2521,7 @@
       "name": "OpenAI: GPT-6.1 Terra Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -2530,7 +2530,7 @@
       "name": "OpenAI: GPT-6.1 Terra",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2539,7 +2539,7 @@
       "name": "OpenAI: GPT-6.1 Terra (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -2548,7 +2548,7 @@
       "name": "MoonshotAI: Kimi K3.1 Pro",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.225,
       "latestBlendedPer1M": 2.225
@@ -2557,7 +2557,7 @@
       "name": "MoonshotAI: Kimi K3.1 Pro (batch)",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.6748,
       "latestBlendedPer1M": 1.6748
@@ -2566,7 +2566,7 @@
       "name": "MoonshotAI: Kimi K3.1 Pro (TEE)",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 5.4
@@ -2575,7 +2575,7 @@
       "name": "MiniMax: MiniMax M3.1 Flash",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -2584,7 +2584,7 @@
       "name": "Elorian: Glimpse",
       "provider": "elorian",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.2,
       "latestBlendedPer1M": 1.2
@@ -2593,16 +2593,16 @@
       "name": "Reflection: Beam 1.0 501B A23B",
       "provider": "reflection",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1938,
-      "latestBlendedPer1M": 0.1938
+      "latestBlendedPer1M": 0.445
     },
     "prism-ml/ternary-bonsai-2-9b": {
       "name": "PrismML: Ternary Bonsai 2 9B",
       "provider": "prism-ml",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0925,
       "latestBlendedPer1M": 0.0925
@@ -2611,7 +2611,7 @@
       "name": "Meta: Muse Spark Open",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2620,7 +2620,7 @@
       "name": "NVIDIA: Nemotron 3.5 Super VL",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.23,
       "latestBlendedPer1M": 0.23
@@ -2629,7 +2629,7 @@
       "name": "NVIDIA: Nemotron 3.5 Super VL (free)",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -2638,7 +2638,7 @@
       "name": "LiquidAI: LFM2.5-24B-A2B",
       "provider": "liquid",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2125,
       "latestBlendedPer1M": 0.2125
@@ -2647,7 +2647,7 @@
       "name": "Google: Gemini 4 Argon",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2656,7 +2656,7 @@
       "name": "Google: Gemini 4 Argon (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2665,7 +2665,7 @@
       "name": "ScaleDown: Summarize",
       "provider": "scaledown",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.03,
       "latestBlendedPer1M": 0.03
@@ -2674,7 +2674,7 @@
       "name": "ScaleDown: Extract",
       "provider": "scaledown",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.03,
       "latestBlendedPer1M": 0.03
@@ -2683,7 +2683,7 @@
       "name": "Meta: Muse Wonder",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -2692,7 +2692,7 @@
       "name": "Google: Nano Banana 2.1",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -2701,7 +2701,7 @@
       "name": "Google: Nano Banana 2.1 (batch)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -2710,7 +2710,7 @@
       "name": "inclusionAI: Ling 3.1 Flash",
       "provider": "inclusionai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1125,
       "latestBlendedPer1M": 0.6
@@ -2719,7 +2719,7 @@
       "name": "OpenAI: GPT-6.1 Sol Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2728,7 +2728,7 @@
       "name": "OpenAI: GPT-6.1 Sol Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2737,7 +2737,7 @@
       "name": "OpenAI: GPT-6.1 Sol",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2746,7 +2746,7 @@
       "name": "OpenAI: GPT-6.1 Sol (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2755,7 +2755,7 @@
       "name": "Perceptron: Perceptron Mk1.5",
       "provider": "perceptron",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4875,
       "latestBlendedPer1M": 0.4875
@@ -2764,7 +2764,7 @@
       "name": "Fireworks: Ember-1",
       "provider": "fireworks",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -2773,7 +2773,7 @@
       "name": "Z.ai: GLM 5.3 Prime",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.58,
       "latestBlendedPer1M": 2.58
@@ -2782,7 +2782,7 @@
       "name": "AionLabs: Aion 3.5 Mini",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.875,
       "latestBlendedPer1M": 0.875
@@ -2791,7 +2791,7 @@
       "name": "AionLabs: Aion 3.5",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.75,
       "latestBlendedPer1M": 3.75
@@ -2800,7 +2800,7 @@
       "name": "Cohere: Command A+",
       "provider": "cohere",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6,
       "latestBlendedPer1M": 0.6
@@ -2809,7 +2809,7 @@
       "name": "OpenAI: GPT-6 Luna Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -2818,7 +2818,7 @@
       "name": "OpenAI: GPT-6 Luna Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -2827,7 +2827,7 @@
       "name": "OpenAI: GPT-6 Luna",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -2836,7 +2836,7 @@
       "name": "OpenAI: GPT-6 Luna (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -2845,7 +2845,7 @@
       "name": "OpenAI: GPT-6 Sol Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2854,7 +2854,7 @@
       "name": "OpenAI: GPT-6 Sol Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2863,7 +2863,7 @@
       "name": "OpenAI: GPT-6 Sol",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2872,7 +2872,7 @@
       "name": "OpenAI: GPT-6 Sol (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2881,7 +2881,7 @@
       "name": "Xiaomi: MiMo-V2.6-Pro-UltraSpeed",
       "provider": "xiaomi",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 5.4375,
       "latestBlendedPer1M": 5.4375
@@ -2890,7 +2890,7 @@
       "name": "Xiaomi: MiMo-V2.6-Flash",
       "provider": "xiaomi",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.175,
       "latestBlendedPer1M": 0.175
@@ -2899,7 +2899,7 @@
       "name": "Xiaomi: MiMo-V2.6-Pro",
       "provider": "xiaomi",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5438,
       "latestBlendedPer1M": 0.5438
@@ -2908,7 +2908,7 @@
       "name": "PrismML: Ternary Bonsai 2 27B",
       "provider": "prism-ml",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1813,
       "latestBlendedPer1M": 0.1813
@@ -2917,7 +2917,7 @@
       "name": "Z.ai: GLM 5.3 FlashX",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.59,
       "latestBlendedPer1M": 0.59
@@ -2926,7 +2926,7 @@
       "name": "DeepSeek: DeepSeek Pro Latest",
       "provider": "~deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.98,
       "latestBlendedPer1M": 1.98
@@ -2935,16 +2935,16 @@
       "name": "DeepSeek: DeepSeek Flash Latest",
       "provider": "~deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0468,
-      "latestBlendedPer1M": 0.525
+      "latestBlendedPer1M": 0.2625
     },
     "~deepseek/deepseek-flash-latest:tee": {
       "name": "DeepSeek: DeepSeek Flash Latest (TEE)",
       "provider": "~deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.7625,
       "latestBlendedPer1M": 0.4325
@@ -2953,7 +2953,7 @@
       "name": "Inference.net: Schematron V2 Turbo",
       "provider": "inference-net",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.06,
       "latestBlendedPer1M": 0.06
@@ -2962,7 +2962,7 @@
       "name": "Inference.net: Schematron V2 Small",
       "provider": "inference-net",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.095,
       "latestBlendedPer1M": 0.095
@@ -2971,7 +2971,7 @@
       "name": "OpenAI: GPT Astra Latest",
       "provider": "~openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -2980,7 +2980,7 @@
       "name": "OpenAI: GPT Sol Latest",
       "provider": "~openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -2989,7 +2989,7 @@
       "name": "OpenAI: GPT Terra Latest",
       "provider": "~openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -2998,7 +2998,7 @@
       "name": "OpenAI: GPT Luna Latest",
       "provider": "~openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -3007,7 +3007,7 @@
       "name": "Sakana: Fugu Ultra v2",
       "provider": "sakana",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 11.25,
       "latestBlendedPer1M": 11.25
@@ -3016,7 +3016,7 @@
       "name": "Sakana: Fugu Max",
       "provider": "sakana",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -3025,7 +3025,7 @@
       "name": "OpenAI: GPT-6 Astra",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -3034,7 +3034,7 @@
       "name": "OpenAI: GPT-6 Astra (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -3043,7 +3043,7 @@
       "name": "OpenAI: GPT-6 Astra Pro",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 20,
       "latestBlendedPer1M": 20
@@ -3052,7 +3052,7 @@
       "name": "OpenAI: GPT-6 Astra Pro (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 10,
       "latestBlendedPer1M": 10
@@ -3061,7 +3061,7 @@
       "name": "Meta: Muse Spark 1.3",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -3070,7 +3070,7 @@
       "name": "IBM: Granite 4.2 8B",
       "provider": "ibm-granite",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0825,
       "latestBlendedPer1M": 0.0825
@@ -3079,7 +3079,7 @@
       "name": "Z.ai: GLM Flash Latest",
       "provider": "~z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1188,
       "latestBlendedPer1M": 0.1188
@@ -3088,7 +3088,7 @@
       "name": "Z.ai: GLM Flash Latest (TEE)",
       "provider": "~z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.185,
       "latestBlendedPer1M": 0.185
@@ -3097,7 +3097,7 @@
       "name": "Z.ai: GLM 5.3 Flash",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1188,
       "latestBlendedPer1M": 0.1188
@@ -3106,7 +3106,7 @@
       "name": "Z.ai: GLM 5.3 Flash (batch)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0343,
       "latestBlendedPer1M": 0.0343
@@ -3115,7 +3115,7 @@
       "name": "Z.ai: GLM 5.3 Flash (TEE)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.185,
       "latestBlendedPer1M": 0.185
@@ -3124,7 +3124,7 @@
       "name": "Tencent: Hy-MT2-1.8B",
       "provider": "tencent",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0773,
       "latestBlendedPer1M": 0.0773
@@ -3133,7 +3133,7 @@
       "name": "Tencent: Hy-MT2-30B-A3B",
       "provider": "tencent",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1292,
       "latestBlendedPer1M": 0.1292
@@ -3142,7 +3142,7 @@
       "name": "Z.ai: GLM Latest",
       "provider": "~z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.15,
       "latestBlendedPer1M": 2.15
@@ -3151,7 +3151,7 @@
       "name": "Z.ai: GLM Latest (free)",
       "provider": "~z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3160,16 +3160,16 @@
       "name": "Z.ai: GLM Latest (TEE)",
       "provider": "~z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.7875,
-      "latestBlendedPer1M": 2.7875
+      "latestBlendedPer1M": 2.15
     },
     "tencent/hy-mt2-7b": {
       "name": "Tencent: Hy-MT2-7B",
       "provider": "tencent",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1292,
       "latestBlendedPer1M": 0.1292
@@ -3178,7 +3178,7 @@
       "name": "Z.ai: GLM 5.3",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4466,
       "latestBlendedPer1M": 0.4466
@@ -3187,7 +3187,7 @@
       "name": "Z.ai: GLM 5.3 (batch)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.5223,
       "latestBlendedPer1M": 0.5223
@@ -3196,7 +3196,7 @@
       "name": "Z.ai: GLM 5.3 (free)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3205,7 +3205,7 @@
       "name": "Z.ai: GLM 5.3 (TEE)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.7875,
       "latestBlendedPer1M": 2.7875
@@ -3214,7 +3214,7 @@
       "name": "ByteDance Seed: Seed 2.1 Turbo",
       "provider": "bytedance-seed",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -3223,7 +3223,7 @@
       "name": "NVIDIA: Nemotron 3.5 Lightning",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0438,
       "latestBlendedPer1M": 0.0775
@@ -3232,7 +3232,7 @@
       "name": "NVIDIA: Nemotron 3.5 Lightning (free)",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3241,7 +3241,7 @@
       "name": "Sakana: Sakana Namazu",
       "provider": "sakana",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.925,
       "latestBlendedPer1M": 2.925
@@ -3250,7 +3250,7 @@
       "name": "Upstage: Solar Pro 4",
       "provider": "upstage",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -3259,7 +3259,7 @@
       "name": "Meta: Muse Glimmer 30B",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -3268,7 +3268,7 @@
       "name": "Meta: Muse Glimmer 30B (batch)",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.42,
       "latestBlendedPer1M": 0.42
@@ -3277,7 +3277,7 @@
       "name": "Meta: Muse Spark 1.2",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -3286,7 +3286,7 @@
       "name": "DeepSeek: DeepSeek V4 Flash Latest",
       "provider": "~deepseek",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.09,
       "latestBlendedPer1M": 0.09
@@ -3305,7 +3305,7 @@
       "name": "Thinking Machines: Inkling Small (batch)",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.51,
       "latestBlendedPer1M": 0.51
@@ -3314,7 +3314,7 @@
       "name": "Thinking Machines: Inkling",
       "provider": "thinkingmachines",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2.15,
       "latestBlendedPer1M": 2.15
@@ -3323,7 +3323,7 @@
       "name": "MoonshotAI: Kimi K3",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.119,
       "latestBlendedPer1M": 4.119
@@ -3332,7 +3332,7 @@
       "name": "MoonshotAI: Kimi K3 (batch)",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.56,
       "latestBlendedPer1M": 4.56
@@ -3351,7 +3351,7 @@
       "name": "Meta: Muse Spark 1.1",
       "provider": "meta",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 2,
       "latestBlendedPer1M": 2
@@ -3360,7 +3360,7 @@
       "name": "xAI: Grok Latest",
       "provider": "~x-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -3369,7 +3369,7 @@
       "name": "AionLabs: Aion-3.0-Mini",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.875,
       "latestBlendedPer1M": 0.875
@@ -3378,7 +3378,7 @@
       "name": "AionLabs: Aion-3.0",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.75,
       "latestBlendedPer1M": 3.75
@@ -3387,7 +3387,7 @@
       "name": "Sakana: Fugu Ultra",
       "provider": "sakana",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 11.25,
       "latestBlendedPer1M": 11.25
@@ -3396,7 +3396,7 @@
       "name": "Z.ai: GLM 5.2",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.07,
       "latestBlendedPer1M": 1.3488
@@ -3405,7 +3405,7 @@
       "name": "MoonshotAI: Kimi K2.7 Code",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.3475,
       "latestBlendedPer1M": 1.3475
@@ -3414,7 +3414,7 @@
       "name": "Anthropic: Claude Fable Latest",
       "provider": "~anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 16,
       "latestBlendedPer1M": 16
@@ -3423,7 +3423,7 @@
       "name": "NVIDIA: Nemotron 3 Ultra",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -3432,7 +3432,7 @@
       "name": "NVIDIA: Nemotron 3 Ultra (free)",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3441,7 +3441,7 @@
       "name": "MiniMax: MiniMax M3",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -3450,7 +3450,7 @@
       "name": "MiniMax: MiniMax M3 (batch)",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.388,
       "latestBlendedPer1M": 0.388
@@ -3459,7 +3459,7 @@
       "name": "StepFun: Step 3.7 Flash",
       "provider": "stepfun",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4375,
       "latestBlendedPer1M": 0.4375
@@ -3468,7 +3468,7 @@
       "name": "Perceptron: Perceptron Mk1",
       "provider": "perceptron",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4875,
       "latestBlendedPer1M": 0.4875
@@ -3477,7 +3477,7 @@
       "name": "OpenAI: GPT Chat Latest",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 11.25,
       "latestBlendedPer1M": 11.25
@@ -3486,7 +3486,7 @@
       "name": "NVIDIA: Nemotron 3 Nano Omni (free)",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3495,7 +3495,7 @@
       "name": "Anthropic: Claude Haiku Latest",
       "provider": "~anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -3504,7 +3504,7 @@
       "name": "OpenAI: GPT Mini Latest",
       "provider": "~openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.6875,
       "latestBlendedPer1M": 1.6875
@@ -3513,7 +3513,7 @@
       "name": "Google: Gemini Pro Latest",
       "provider": "~google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -3522,7 +3522,7 @@
       "name": "MoonshotAI: Kimi Latest",
       "provider": "~moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.119,
       "latestBlendedPer1M": 4.119
@@ -3541,7 +3541,7 @@
       "name": "Google: Gemini Flash Latest",
       "provider": "~google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3,
       "latestBlendedPer1M": 3
@@ -3550,7 +3550,7 @@
       "name": "Anthropic: Claude Sonnet Latest",
       "provider": "~anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4,
       "latestBlendedPer1M": 4
@@ -3559,7 +3559,7 @@
       "name": "Anthropic: Claude Opus Latest",
       "provider": "~anthropic",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 8,
       "latestBlendedPer1M": 8
@@ -3568,7 +3568,7 @@
       "name": "MoonshotAI: Kimi K2.6",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.34,
       "latestBlendedPer1M": 1.34
@@ -3577,7 +3577,7 @@
       "name": "Z.ai: GLM 5.1",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.4835,
       "latestBlendedPer1M": 3.0125
@@ -3586,7 +3586,7 @@
       "name": "Z.ai: GLM 5.1 (TEE)",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.9375,
       "latestBlendedPer1M": 3.0125
@@ -3595,7 +3595,7 @@
       "name": "Google: Gemma 4 26B A4B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1125,
       "latestBlendedPer1M": 0.0548
@@ -3604,7 +3604,7 @@
       "name": "Google: Gemma 4 26B A4B  (free)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3613,7 +3613,7 @@
       "name": "Google: Gemma 4 26B A4B  (TEE)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0533,
       "latestBlendedPer1M": 0.0533
@@ -3622,16 +3622,16 @@
       "name": "Google: Gemma 4 31B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.25,
-      "latestBlendedPer1M": 0.1253
+      "latestBlendedPer1M": 0.0923
     },
     "google/gemma-4-31b-it:free": {
       "name": "Google: Gemma 4 31B (free)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3640,7 +3640,7 @@
       "name": "Google: Gemma 4 31B (TEE)",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.146,
       "latestBlendedPer1M": 0.1438
@@ -3649,7 +3649,7 @@
       "name": "Z.ai: GLM 5V Turbo",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.9,
       "latestBlendedPer1M": 1.9
@@ -3658,7 +3658,7 @@
       "name": "Google: Lyria 3 Pro Preview",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3667,7 +3667,7 @@
       "name": "Google: Lyria 3 Clip Preview",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3676,7 +3676,7 @@
       "name": "Reka Edge",
       "provider": "rekaai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -3685,7 +3685,7 @@
       "name": "MiniMax: MiniMax M2.7",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.9,
       "latestBlendedPer1M": 0.9
@@ -3694,7 +3694,7 @@
       "name": "NVIDIA: Nemotron 3 Super",
       "provider": "nvidia",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1563,
       "latestBlendedPer1M": 0.1563
@@ -3703,7 +3703,7 @@
       "name": "ByteDance Seed: Seed-2.0-Lite",
       "provider": "bytedance-seed",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6875,
       "latestBlendedPer1M": 0.6875
@@ -3712,7 +3712,7 @@
       "name": "ByteDance Seed: Seed-2.0-Mini",
       "provider": "bytedance-seed",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.175,
       "latestBlendedPer1M": 0.175
@@ -3721,7 +3721,7 @@
       "name": "AionLabs: Aion-2.0",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -3730,7 +3730,7 @@
       "name": "MiniMax: MiniMax M2.5",
       "provider": "minimax",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -3739,7 +3739,7 @@
       "name": "Z.ai: GLM 5",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.93,
       "latestBlendedPer1M": 0.93
@@ -3748,7 +3748,7 @@
       "name": "Free Models Router",
       "provider": "openrouter",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0,
       "latestBlendedPer1M": 0
@@ -3757,7 +3757,7 @@
       "name": "MoonshotAI: Kimi K2.5",
       "provider": "moonshotai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.2,
       "latestBlendedPer1M": 1.2
@@ -3766,7 +3766,7 @@
       "name": "Writer: Palmyra X5",
       "provider": "writer",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.95,
       "latestBlendedPer1M": 1.95
@@ -3775,7 +3775,7 @@
       "name": "OpenAI: GPT Audio",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -3784,7 +3784,7 @@
       "name": "OpenAI: GPT Audio Mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.05,
       "latestBlendedPer1M": 1.05
@@ -3793,7 +3793,7 @@
       "name": "Z.ai: GLM 4.7 Flash",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1454,
       "latestBlendedPer1M": 0.1454
@@ -3802,7 +3802,7 @@
       "name": "Z.ai: GLM 4.7",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.7375,
       "latestBlendedPer1M": 0.7375
@@ -3811,7 +3811,7 @@
       "name": "Relace: Relace Search",
       "provider": "relace",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.5,
       "latestBlendedPer1M": 1.5
@@ -3820,7 +3820,7 @@
       "name": "Z.ai: GLM 4.6V",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.45,
       "latestBlendedPer1M": 0.45
@@ -3829,7 +3829,7 @@
       "name": "Amazon: Nova 2 Lite",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.935,
       "latestBlendedPer1M": 0.935
@@ -3838,7 +3838,7 @@
       "name": "Mistral: Ministral 3 14B 2512",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2,
       "latestBlendedPer1M": 0.2
@@ -3847,7 +3847,7 @@
       "name": "Mistral: Ministral 3 8B 2512",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.15,
       "latestBlendedPer1M": 0.15
@@ -3856,7 +3856,7 @@
       "name": "Mistral: Ministral 3 8B 2512 (batch)",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.075,
       "latestBlendedPer1M": 0.075
@@ -3865,7 +3865,7 @@
       "name": "Mistral: Ministral 3 3B 2512",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1
@@ -3874,7 +3874,7 @@
       "name": "Perplexity: Sonar Pro Search",
       "provider": "perplexity",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -3883,7 +3883,7 @@
       "name": "Mistral: Voxtral Small 24B 2507",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.15,
       "latestBlendedPer1M": 0.15
@@ -3892,7 +3892,7 @@
       "name": "OpenAI: gpt-oss-safeguard-20b",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2175,
       "latestBlendedPer1M": 0.2175
@@ -3901,7 +3901,7 @@
       "name": "Z.ai: GLM 4.6",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.875,
       "latestBlendedPer1M": 0.875
@@ -3910,7 +3910,7 @@
       "name": "TheDrummer: Cydonia 24B V4.1",
       "provider": "thedrummer",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.35,
       "latestBlendedPer1M": 0.35
@@ -3919,7 +3919,7 @@
       "name": "Relace: Relace Apply 3",
       "provider": "relace",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.95,
       "latestBlendedPer1M": 0.95
@@ -3928,7 +3928,7 @@
       "name": "OpenAI: gpt-oss-120b",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1575,
       "latestBlendedPer1M": 0.1575
@@ -3937,7 +3937,7 @@
       "name": "OpenAI: gpt-oss-120b (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0562,
       "latestBlendedPer1M": 0.0562
@@ -3946,7 +3946,7 @@
       "name": "OpenAI: gpt-oss-20b",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.055,
       "latestBlendedPer1M": 0.055
@@ -3955,7 +3955,7 @@
       "name": "OpenAI: gpt-oss-20b (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.046,
       "latestBlendedPer1M": 0.046
@@ -3965,24 +3965,26 @@
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
       "lastSeen": "2026-12-31",
-      "status": "active",
+      "status": "delisted",
       "initialBlendedPer1M": 0.45,
-      "latestBlendedPer1M": 0.45
+      "latestBlendedPer1M": 0.45,
+      "delistedAt": "2027-01-01"
     },
     "mistralai/codestral-2508:batch": {
       "name": "Mistral: Codestral 2508 (batch)",
       "provider": "mistralai",
       "firstSeen": "2026-12-23",
       "lastSeen": "2026-12-31",
-      "status": "active",
+      "status": "delisted",
       "initialBlendedPer1M": 0.225,
-      "latestBlendedPer1M": 0.225
+      "latestBlendedPer1M": 0.225,
+      "delistedAt": "2027-01-01"
     },
     "z-ai/glm-4.5-air": {
       "name": "Z.ai: GLM 4.5 Air",
       "provider": "z-ai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.425,
       "latestBlendedPer1M": 0.425
@@ -3991,7 +3993,7 @@
       "name": "ByteDance: UI-TARS 7B",
       "provider": "bytedance",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.125,
       "latestBlendedPer1M": 0.125
@@ -4000,7 +4002,7 @@
       "name": "Venice: Uncensored",
       "provider": "cognitivecomputations",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1875,
       "latestBlendedPer1M": 0.1875
@@ -4009,7 +4011,7 @@
       "name": "TNG: DeepSeek R1T2 Chimera",
       "provider": "tngtech",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.4063,
       "latestBlendedPer1M": 1.4063
@@ -4018,7 +4020,7 @@
       "name": "Morph: Morph V3 Large",
       "provider": "morph",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.15,
       "latestBlendedPer1M": 1.15
@@ -4027,7 +4029,7 @@
       "name": "Morph: Morph V3 Large (batch)",
       "provider": "morph",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.575,
       "latestBlendedPer1M": 0.575
@@ -4036,7 +4038,7 @@
       "name": "Morph: Morph V3 Fast",
       "provider": "morph",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.9,
       "latestBlendedPer1M": 0.9
@@ -4045,7 +4047,7 @@
       "name": "Meta: Llama Guard 4 12B",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.18,
       "latestBlendedPer1M": 0.18
@@ -4054,7 +4056,7 @@
       "name": "OpenAI: GPT-4.1",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.5,
       "latestBlendedPer1M": 3.5
@@ -4063,7 +4065,7 @@
       "name": "OpenAI: GPT-4.1 (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.75,
       "latestBlendedPer1M": 1.75
@@ -4072,7 +4074,7 @@
       "name": "OpenAI: GPT-4.1 Mini",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.7,
       "latestBlendedPer1M": 0.7
@@ -4081,7 +4083,7 @@
       "name": "OpenAI: GPT-4.1 Mini (batch)",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.35,
       "latestBlendedPer1M": 0.35
@@ -4090,7 +4092,7 @@
       "name": "OpenAI: GPT-4.1 Nano",
       "provider": "openai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.175,
       "latestBlendedPer1M": 0.175
@@ -4099,7 +4101,7 @@
       "name": "Google: Gemma 3 4B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0425,
       "latestBlendedPer1M": 0.0425
@@ -4108,7 +4110,7 @@
       "name": "Google: Gemma 3 12B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.075,
       "latestBlendedPer1M": 0.075
@@ -4117,7 +4119,7 @@
       "name": "Cohere: Command A",
       "provider": "cohere",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -4126,7 +4128,7 @@
       "name": "Reka Flash 3",
       "provider": "rekaai",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.125,
       "latestBlendedPer1M": 0.125
@@ -4135,7 +4137,7 @@
       "name": "Google: Gemma 3 27B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1,
       "latestBlendedPer1M": 0.1725
@@ -4144,7 +4146,7 @@
       "name": "TheDrummer: Skyfall 36B V2",
       "provider": "thedrummer",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.6125,
       "latestBlendedPer1M": 0.6125
@@ -4153,7 +4155,7 @@
       "name": "Perplexity: Sonar Reasoning Pro",
       "provider": "perplexity",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.5,
       "latestBlendedPer1M": 3.5
@@ -4162,7 +4164,7 @@
       "name": "Perplexity: Sonar Pro",
       "provider": "perplexity",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 6,
       "latestBlendedPer1M": 6
@@ -4171,7 +4173,7 @@
       "name": "Perplexity: Sonar Deep Research",
       "provider": "perplexity",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 3.5,
       "latestBlendedPer1M": 3.5
@@ -4180,7 +4182,7 @@
       "name": "AionLabs: Aion-RP 1.0 (8B)",
       "provider": "aion-labs",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -4189,7 +4191,7 @@
       "name": "Perplexity: Sonar",
       "provider": "perplexity",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1,
       "latestBlendedPer1M": 1
@@ -4199,15 +4201,16 @@
       "provider": "microsoft",
       "firstSeen": "2026-12-23",
       "lastSeen": "2026-12-31",
-      "status": "active",
+      "status": "delisted",
       "initialBlendedPer1M": 0.0875,
-      "latestBlendedPer1M": 0.0875
+      "latestBlendedPer1M": 0.0875,
+      "delistedAt": "2027-01-01"
     },
     "cohere/command-r7b-12-2024": {
       "name": "Cohere: Command R7B (12-2024)",
       "provider": "cohere",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0656,
       "latestBlendedPer1M": 0.0656
@@ -4216,7 +4219,7 @@
       "name": "Amazon: Nova Lite 1.0",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.105,
       "latestBlendedPer1M": 0.105
@@ -4225,7 +4228,7 @@
       "name": "Amazon: Nova Micro 1.0",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0613,
       "latestBlendedPer1M": 0.0613
@@ -4234,7 +4237,7 @@
       "name": "Amazon: Nova Pro 1.0",
       "provider": "amazon",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 1.4,
       "latestBlendedPer1M": 1.4
@@ -4243,7 +4246,7 @@
       "name": "TheDrummer: UnslopNemo 12B",
       "provider": "thedrummer",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.4,
       "latestBlendedPer1M": 0.4
@@ -4252,7 +4255,7 @@
       "name": "Meta: Llama 3.2 3B Instruct",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.12,
       "latestBlendedPer1M": 0.12
@@ -4261,7 +4264,7 @@
       "name": "Cohere: Command R (08-2024)",
       "provider": "cohere",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 0.2625
@@ -4270,7 +4273,7 @@
       "name": "Cohere: Command R+ (08-2024)",
       "provider": "cohere",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 4.375,
       "latestBlendedPer1M": 4.375
@@ -4279,7 +4282,7 @@
       "name": "Sao10K: Llama 3 8B Lunaris",
       "provider": "sao10k",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0425,
       "latestBlendedPer1M": 0.0425
@@ -4288,7 +4291,7 @@
       "name": "Meta: Llama 3.1 70B Instruct",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.72,
       "latestBlendedPer1M": 0.72
@@ -4297,16 +4300,16 @@
       "name": "Meta: Llama 3.1 8B Instruct",
       "provider": "meta-llama",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0575,
-      "latestBlendedPer1M": 0.025
+      "latestBlendedPer1M": 0.0575
     },
     "google/gemma-2-27b-it": {
       "name": "Google: Gemma 2 27B",
       "provider": "google",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.65,
       "latestBlendedPer1M": 0.65
@@ -4315,7 +4318,7 @@
       "name": "MythoMax 13B",
       "provider": "gryphe",
       "firstSeen": "2026-12-23",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0875,
       "latestBlendedPer1M": 0.0875
@@ -4324,7 +4327,7 @@
       "name": "ScaleDown: Toolcall Fast",
       "provider": "scaledown",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.03,
       "latestBlendedPer1M": 0.03
@@ -4333,7 +4336,7 @@
       "name": "Tencent: Hy4.1 flash",
       "provider": "tencent",
       "firstSeen": "2026-12-24",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.0614,
       "latestBlendedPer1M": 0.0614
@@ -4342,7 +4345,7 @@
       "name": "MoonshotAI: Kimi K3.2 Flash",
       "provider": "moonshotai",
       "firstSeen": "2026-12-26",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
@@ -4351,7 +4354,7 @@
       "name": "DeepSeek: DeepSeek V3.2 (TEE)",
       "provider": "deepseek",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.3,
       "latestBlendedPer1M": 2.24
@@ -4360,7 +4363,7 @@
       "name": "Qwen: Qwen3 Coder Next (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2825,
       "latestBlendedPer1M": 0.2825
@@ -4369,7 +4372,7 @@
       "name": "Qwen: Qwen3 VL 30B A3B Instruct (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.29,
       "latestBlendedPer1M": 0.29
@@ -4378,7 +4381,7 @@
       "name": "Qwen: Qwen3 30B A3B Instruct 2507 (TEE)",
       "provider": "qwen",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.155,
       "latestBlendedPer1M": 0.155
@@ -4387,7 +4390,7 @@
       "name": "Mistral: Mistral Nemo (TEE)",
       "provider": "mistralai",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.03,
       "latestBlendedPer1M": 0.03
@@ -4396,7 +4399,7 @@
       "name": "Tencent: Hy4.1 flash (TEE)",
       "provider": "tencent",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.2625,
       "latestBlendedPer1M": 1.05
@@ -4405,7 +4408,7 @@
       "name": "OpenAI: gpt-oss-120b (TEE)",
       "provider": "openai",
       "firstSeen": "2026-12-27",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.1575,
       "latestBlendedPer1M": 0.215
@@ -4414,13 +4417,126 @@
       "name": "Meta: Muse Glimmer 1.5 (TEE)",
       "provider": "meta",
       "firstSeen": "2026-12-28",
-      "lastSeen": "2026-12-31",
+      "lastSeen": "2027-01-01",
       "status": "active",
       "initialBlendedPer1M": 0.525,
       "latestBlendedPer1M": 0.525
+    },
+    "z-ai/glm-5.4:tee": {
+      "name": "Z.ai: GLM 5.4 (TEE)",
+      "provider": "z-ai",
+      "firstSeen": "2027-01-01",
+      "lastSeen": "2027-01-01",
+      "status": "active",
+      "initialBlendedPer1M": 2.15,
+      "latestBlendedPer1M": 2.15
     }
   },
   "events": [
+    {
+      "date": "2027-01-01",
+      "type": "price_increase",
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "name": "Meta: Llama 3.1 8B Instruct",
+      "oldBlended": 0.025,
+      "newBlended": 0.0575,
+      "deltaPct": 130
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_increase",
+      "id": "reflection/beam-1.0-501b-a23b",
+      "name": "Reflection: Beam 1.0 501B A23B",
+      "oldBlended": 0.1938,
+      "newBlended": 0.445,
+      "deltaPct": 129.6
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_increase",
+      "id": "deepseek/deepseek-v4.1-flash",
+      "name": "DeepSeek: DeepSeek V4.1 Flash",
+      "oldBlended": 0.0975,
+      "newBlended": 0.245,
+      "deltaPct": 151.3
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "google/gemma-4-31b-it",
+      "name": "Google: Gemma 4 31B",
+      "oldBlended": 0.1253,
+      "newBlended": 0.0923,
+      "deltaPct": -26.3
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "~z-ai/glm-latest:tee",
+      "name": "Z.ai: GLM Latest (TEE)",
+      "oldBlended": 2.7875,
+      "newBlended": 2.15,
+      "deltaPct": -22.9
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "~deepseek/deepseek-flash-latest",
+      "name": "DeepSeek: DeepSeek Flash Latest",
+      "oldBlended": 0.525,
+      "newBlended": 0.2625,
+      "deltaPct": -50
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "qwen/qwen3.5-27b",
+      "name": "Qwen: Qwen3.5-27B",
+      "oldBlended": 0.845,
+      "newBlended": 0.5363,
+      "deltaPct": -36.5
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "qwen/qwen3.6-27b",
+      "name": "Qwen: Qwen3.6 27B",
+      "oldBlended": 1.1375,
+      "newBlended": 1.04,
+      "deltaPct": -8.6
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "qwen/qwen4-35b-a3b",
+      "name": "Qwen: Qwen4 35B A3B",
+      "oldBlended": 0.135,
+      "newBlended": 0.0525,
+      "deltaPct": -61.1
+    },
+    {
+      "date": "2027-01-01",
+      "type": "price_drop",
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
+      "oldBlended": 0.525,
+      "newBlended": 0.2625,
+      "deltaPct": -50
+    },
+    {
+      "date": "2027-01-01",
+      "type": "delisted",
+      "id": "microsoft/phi-4",
+      "name": "Microsoft: Phi 4",
+      "oldBlended": 0.0875
+    },
+    {
+      "date": "2027-01-01",
+      "type": "delisted",
+      "id": "mistralai/codestral-2508",
+      "name": "Mistral: Codestral 2508",
+      "oldBlended": 0.45
+    },
     {
       "date": "2026-12-31",
       "type": "price_increase",
